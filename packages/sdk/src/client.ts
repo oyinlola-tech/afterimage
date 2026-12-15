@@ -5,10 +5,13 @@ import {
   connectorListResponseSchema,
   connectorResponseSchema,
   createProjectSchema,
+  deletionResponseSchema,
+  getDeletionSchema,
   getSourceLineageSchema,
   listConnectorsSchema,
   listProjectsSchema,
   recordArtifactSchema,
+  requestDeletionSchema,
   registerConnectorSchema,
   projectListResponseSchema,
   projectResponseSchema,
@@ -23,6 +26,8 @@ import type {
   ConnectorListResponse,
   ConnectorResponse,
   CreateProjectInput,
+  DeletionResponse,
+  GetDeletionInput,
   GetSourceLineageInput,
   ListConnectorsInput,
   ListProjectsInput,
@@ -31,6 +36,7 @@ import type {
   ProjectResponse,
   RegisterConnectorInput,
   RecordArtifactInput,
+  RequestDeletionInput,
   RegisterSourceInput,
   SourceListResponse,
   SourceResponse,
@@ -120,6 +126,23 @@ export class AfterimageClient {
     const query = new URLSearchParams({ sourceId: parsed.sourceId });
     const path = `${API_PATHS.lineage.slice(API_V1_PREFIX.length)}?${query}`;
     return sourceLineageResponseSchema.parse(await this.request<unknown>(path));
+  }
+
+  async requestDeletion(input: RequestDeletionInput): Promise<DeletionResponse> {
+    const request = requestDeletionSchema.parse(input);
+    const path = API_PATHS.deletions.slice(API_V1_PREFIX.length);
+    const response = await this.request<unknown>(path, {
+      method: API_METHODS.Post,
+      body: JSON.stringify(request),
+    });
+    return deletionResponseSchema.parse(response);
+  }
+
+  async getDeletion(input: GetDeletionInput): Promise<DeletionResponse> {
+    const parsed = getDeletionSchema.parse(input);
+    const query = new URLSearchParams({ deletionId: parsed.deletionId });
+    const path = `${API_PATHS.deletions.slice(API_V1_PREFIX.length)}?${query}`;
+    return deletionResponseSchema.parse(await this.request<unknown>(path));
   }
 
   async registerSource(input: RegisterSourceInput): Promise<SourceResponse> {

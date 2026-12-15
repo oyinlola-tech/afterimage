@@ -10,9 +10,11 @@ import {
   listConnectors,
   listProjects,
   listSources,
+  requestDeletion,
   recordLineageArtifact,
   runDoctor,
   showLineage,
+  showDeletion,
   showStatus,
 } from "./commands";
 import { formatCliError } from "./errors";
@@ -82,6 +84,17 @@ lineageCommand.command("record <source-id>")
   .option("--parent-artifact-id <id...>", "Parent artifact ID(s); defaults to the source")
   .option("--json", "Print machine-readable JSON")
   .action(recordLineageArtifact);
+const deletionCommand = program.command("deletion").description("Request and inspect deletion records");
+deletionCommand.command("request <source-id>")
+  .description("Record a scoped deletion request and persistent tombstone")
+  .requiredOption("--reason <reason>", "Reason for the deletion request")
+  .requiredOption("--idempotency-key <key>", "Stable key for safe request retries")
+  .option("--json", "Print machine-readable JSON")
+  .action(requestDeletion);
+deletionCommand.command("get <deletion-id>")
+  .description("Inspect a deletion request, its recorded scope, and checks")
+  .option("--json", "Print machine-readable JSON")
+  .action(showDeletion);
 const projectCommand = program.command("project").description("Manage projects in the selected organization");
 projectCommand.command("list")
   .description("List projects")

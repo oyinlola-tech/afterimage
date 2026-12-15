@@ -42,6 +42,7 @@ export const API_PATHS = {
   connectors: `${API_V1_PREFIX}/connectors`,
   artifacts: `${API_V1_PREFIX}/artifacts`,
   lineage: `${API_V1_PREFIX}/lineage`,
+  deletions: `${API_V1_PREFIX}/deletions`,
 } as const;
 
 export const HEADERS = {

@@ -9,6 +9,8 @@ import {
   registerSourceController,
   registerConnectorController,
   recordArtifactController,
+  getDeletionController,
+  requestDeletionController,
 } from "../controllers";
 import { writeErrorResponse } from "../controllers/http.controller";
 import { notFound } from "../errors";
@@ -34,6 +36,12 @@ export async function routeApiRequest(
   }
   if (request.method === API_METHODS.Post && url.pathname === API_PATHS.artifacts && dependencies) {
     return recordArtifactController(request, requestId, dependencies);
+  }
+  if (request.method === API_METHODS.Get && url.pathname === API_PATHS.deletions && dependencies) {
+    return getDeletionController(request, requestId, dependencies);
+  }
+  if (request.method === API_METHODS.Post && url.pathname === API_PATHS.deletions && dependencies) {
+    return requestDeletionController(request, requestId, dependencies);
   }
   if (request.method === API_METHODS.Post && url.pathname === API_PATHS.connectors && dependencies) {
     return registerConnectorController(request, requestId, dependencies);

@@ -11,6 +11,9 @@ export const API_FIXTURE_IDS = {
   audit: "10000000-0000-4000-8000-000000000105",
   artifact: "10000000-0000-4000-8000-000000000106",
   artifactAudit: "10000000-0000-4000-8000-000000000107",
+  deletion: "10000000-0000-4000-8000-000000000108",
+  tombstone: "10000000-0000-4000-8000-000000000109",
+  deletionAudit: "10000000-0000-4000-8000-000000000110",
 } as const;
 
 export async function createApiFixture(
@@ -66,6 +69,7 @@ export async function createApiFixture(
       },
       memberships: repositories.memberships,
       unitOfWork,
+      deletionUnitOfWork: unitOfWork,
       ids: {
         next: () => {
           const id = generatedIds[nextId];

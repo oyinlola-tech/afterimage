@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { API_INFO, LIMITS } from "../constants";
-import { ArtifactKind, ObservationOutcome, Role, SystemKind } from "../enums";
+import { ArtifactKind, ArtifactVerdict, DeletionStatus, ObservationOutcome, Role, SystemKind } from "../enums";
 
 const id = z.uuid();
 const name = z.string().trim().min(1).max(LIMITS.nameMaxLength);
@@ -64,6 +64,19 @@ export const requestDeletionSchema = z.strictObject({
   reason: z.string().trim().min(1).max(LIMITS.reasonMaxLength),
   idempotencyKey: z.string().min(1).max(LIMITS.idempotencyKeyMaxLength),
 });
+export const deletionStatusSchema = z.enum(DeletionStatus);
+export const artifactCheckSchema = z.strictObject({
+  artifactId: id,
+  connectorId: id.nullable(),
+  outcome: observationOutcomeSchema,
+  verdict: z.enum(ArtifactVerdict),
+  observedAt: z.string().datetime(),
+});
+export const deletionScopeSchema = z.strictObject({
+  artifactIds: z.array(id),
+  checks: z.array(artifactCheckSchema),
+});
+export const getDeletionSchema = z.strictObject({ deletionId: id });
 
 export const tenantIdSchema = z.uuid();
 
@@ -176,6 +189,20 @@ export const sourceLineageResponseSchema = z.strictObject({
   data: z.strictObject({
     source: sourceViewSchema,
     artifacts: z.array(artifactViewSchema),
+  }),
+  requestId: z.string().min(1),
+});
+export const deletionResponseSchema = z.strictObject({
+  data: z.strictObject({
+    id,
+    projectId: id,
+    sourceId: id,
+    status: deletionStatusSchema,
+    reason: z.string(),
+    artifactIds: z.array(id),
+    checks: z.array(artifactCheckSchema),
+    requestedAt: z.string().datetime(),
+    completedAt: z.string().datetime().nullable(),
   }),
   requestId: z.string().min(1),
 });

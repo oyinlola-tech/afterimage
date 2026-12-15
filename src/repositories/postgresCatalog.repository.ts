@@ -3,6 +3,7 @@ import { MembershipStatus } from "../../packages/contracts/src/enums";
 import { roleSchema } from "../../packages/contracts/src/schemas";
 import { withTenantTransaction, type PostgresDatabase, type PostgresTransaction } from "../databases";
 import type {
+  DeletionUnitOfWork,
   MembershipRepository,
   CatalogRepositories,
   CatalogUnitOfWork,
@@ -12,12 +13,15 @@ import type { PageRequest } from "../types";
 import { createPostgresProjectRepository } from "./postgresProject.repository";
 import { createPostgresConnectorRepository } from "./postgresConnector.repository";
 import { createPostgresArtifactRepository } from "./postgresArtifact.repository";
+import { createPostgresDeletionRepositories } from "./postgresDeletion.repository";
+import { findPostgresUser } from "./postgresIdentity.repository";
 import { auditEvents, organizationMembers, sources, users } from "../databases/schema";
 import { notFound } from "../errors";
 
 export function createPostgresCatalogPorts(database: PostgresDatabase): {
   memberships: MembershipRepository;
   unitOfWork: CatalogUnitOfWork;
+  deletionUnitOfWork: DeletionUnitOfWork;
 } {
   return {
     memberships: createMembershipRepository(database),
@@ -27,6 +31,19 @@ export function createPostgresCatalogPorts(database: PostgresDatabase): {
           work(createSourceRepositories(transaction)));
       },
     },
+    deletionUnitOfWork: {
+      transaction<T>(organizationId, work) {
+        return withTenantTransaction(database, organizationId, (transaction) => {
+          const catalogRepositories = createSourceRepositories(transaction);
+          return work({
+            sources: catalogRepositories.sources,
+            artifacts: catalogRepositories.artifacts,
+            auditEvents: catalogRepositories.auditEvents,
+            ...createPostgresDeletionRepositories(transaction),
+          });
+        });
+      },
+    },
   };
 }
 
@@ -34,7 +51,7 @@ function createMembershipRepository(database: PostgresDatabase): MembershipRepos
   return {
     async upsert(membership) {
       await withTenantTransaction(database, membership.organizationId, async (transaction) => {
-        const user = await findUser(transaction, membership.userId);
+        const user = await findPostgresUser(transaction, membership.userId);
         if (!user) throw notFound("User identity");
         await transaction.insert(organizationMembers).values({
           organizationId: membership.organizationId,
@@ -127,7 +144,7 @@ function createSourceRepositories(transaction: PostgresTransaction): CatalogRepo
     },
     auditEvents: {
       async insert(event) {
-        const actor = await findUser(transaction, event.actorId);
+        const actor = await findPostgresUser(transaction, event.actorId);
         if (!actor) throw notFound("User identity");
         await transaction.insert(auditEvents).values({
           id: event.id,
@@ -156,12 +173,6 @@ function sourceConditions(organizationId: string, filter?: Partial<Source>): SQL
   else if (filter?.deletedAt) conditions.push(eq(sources.deletedAt, new Date(filter.deletedAt)));
   if (filter?.createdAt) conditions.push(eq(sources.createdAt, new Date(filter.createdAt)));
   return conditions;
-}
-
-async function findUser(transaction: PostgresTransaction, identitySubject: string) {
-  const rows = await transaction.select({ id: users.id }).from(users)
-    .where(eq(users.identitySubject, identitySubject)).limit(1);
-  return rows[0] ?? null;
 }
 
 function mapMembership(row: {

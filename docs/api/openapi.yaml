@@ -407,6 +407,114 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/ErrorResponse' }
+  /api/v1/deletions:
+    post:
+      operationId: requestDeletion
+      summary: Record a deletion request and durable tombstone
+      description: Accepts and records a scoped request. It does not dispatch provider operations or verify deletion.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: x-afterimage-organization
+          in: header
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/RequestDeletionRequest' }
+      responses:
+        '201':
+          description: Request, artifact scope, tombstone and audit event recorded in one tenant-scoped transaction.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/DeletionResponse' }
+        '400':
+          description: Invalid request.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+        '401':
+          description: Authentication is missing or invalid.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+        '403':
+          description: The user lacks deletion-request permission.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+        '404':
+          description: The source is unavailable in the selected organization.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+        '409':
+          description: The idempotency key conflicts with another request or a tombstone already exists.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+        '423':
+          description: The source is under legal hold.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+        '413':
+          description: Request body exceeds the configured size limit.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+        '503':
+          description: Cognito or database runtime configuration is unavailable.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+    get:
+      operationId: getDeletion
+      summary: Read a deletion request and its recorded checks
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: x-afterimage-organization
+          in: header
+          required: true
+          schema: { type: string, format: uuid }
+        - name: deletionId
+          in: query
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: Tenant-scoped request state and recorded evidence summary.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/DeletionResponse' }
+        '400':
+          description: Invalid deletion identifier.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+        '401':
+          description: Authentication is missing or invalid.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+        '403':
+          description: The user lacks deletion-read permission.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+        '404':
+          description: The deletion request does not exist in the selected organization.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+        '503':
+          description: Cognito or database runtime configuration is unavailable.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
 components:
   securitySchemes:
     bearerAuth:
@@ -606,6 +714,48 @@ components:
             artifacts:
               type: array
               items: { $ref: '#/components/schemas/ArtifactView' }
+        requestId: { type: string, minLength: 1 }
+    RequestDeletionRequest:
+      type: object
+      additionalProperties: false
+      required: [sourceId, reason, idempotencyKey]
+      properties:
+        sourceId: { type: string, format: uuid }
+        reason: { type: string, minLength: 1, maxLength: 1000 }
+        idempotencyKey: { type: string, minLength: 1, maxLength: 128 }
+    ArtifactCheckView:
+      type: object
+      additionalProperties: false
+      required: [artifactId, connectorId, outcome, verdict, observedAt]
+      properties:
+        artifactId: { type: string, format: uuid }
+        connectorId: { type: [string, 'null'], format: uuid }
+        outcome: { type: string, enum: [absent, present, unreachable] }
+        verdict: { type: string, enum: [gone, lingering, unverified] }
+        observedAt: { type: string, format: date-time }
+    DeletionResponse:
+      type: object
+      additionalProperties: false
+      required: [data, requestId]
+      properties:
+        data:
+          type: object
+          additionalProperties: false
+          required: [id, projectId, sourceId, status, reason, artifactIds, checks, requestedAt, completedAt]
+          properties:
+            id: { type: string, format: uuid }
+            projectId: { type: string, format: uuid }
+            sourceId: { type: string, format: uuid }
+            status: { type: string, enum: [requested, verifying, verified, partially_verified, failed, held] }
+            reason: { type: string }
+            artifactIds:
+              type: array
+              items: { type: string, format: uuid }
+            checks:
+              type: array
+              items: { $ref: '#/components/schemas/ArtifactCheckView' }
+            requestedAt: { type: string, format: date-time }
+            completedAt: { type: [string, 'null'], format: date-time }
         requestId: { type: string, minLength: 1 }
     ErrorResponse:
       type: object

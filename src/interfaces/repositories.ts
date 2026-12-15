@@ -41,6 +41,7 @@ export type FeatureRouteDependencies = {
   authenticator: Authenticator;
   memberships: MembershipRepository;
   unitOfWork: CatalogUnitOfWork;
+  deletionUnitOfWork: DeletionUnitOfWork;
   ids: IdGenerator;
   clock: Clock;
 };
@@ -64,6 +65,21 @@ export interface UnitOfWork {
   transaction<T>(
     organizationId: string,
     work: (repositories: Repositories) => Promise<T>,
+  ): Promise<T>;
+}
+
+export type DeletionRepositories = {
+  sources: Pick<TenantRepository<Source>, "findById">;
+  artifacts: Pick<TenantRepository<Artifact>, "findAll">;
+  deletions: Pick<TenantRepository<Deletion>, "insert" | "findById" | "findAll">;
+  tombstones: Pick<TenantRepository<Tombstone>, "insert" | "findAll">;
+  auditEvents: Pick<TenantRepository<AuditEvent>, "insert">;
+};
+
+export interface DeletionUnitOfWork {
+  transaction<T>(
+    organizationId: string,
+    work: (repositories: DeletionRepositories) => Promise<T>,
   ): Promise<T>;
 }
 

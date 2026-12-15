@@ -23,6 +23,7 @@ export type RegisterConnectorInput = z.infer<typeof schemas.registerConnectorSch
 export type RecordArtifactInput = z.input<typeof schemas.recordArtifactSchema>;
 export type GetSourceLineageInput = z.infer<typeof schemas.getSourceLineageSchema>;
 export type RequestDeletionInput = z.infer<typeof schemas.requestDeletionSchema>;
+export type GetDeletionInput = z.infer<typeof schemas.getDeletionSchema>;
 export type RunVerificationInput = z.infer<typeof schemas.runVerificationSchema>;
 export type IssueReceiptInput = z.infer<typeof schemas.issueReceiptSchema>;
 export type SetLegalHoldInput = z.infer<typeof schemas.setLegalHoldSchema>;
@@ -38,6 +39,7 @@ export type ConnectorResponse = z.infer<typeof schemas.connectorResponseSchema>;
 export type ConnectorListResponse = z.infer<typeof schemas.connectorListResponseSchema>;
 export type ArtifactResponse = z.infer<typeof schemas.artifactResponseSchema>;
 export type SourceLineageResponse = z.infer<typeof schemas.sourceLineageResponseSchema>;
+export type DeletionResponse = z.infer<typeof schemas.deletionResponseSchema>;
 
 export type Page<T> = { items: T[]; total: number; limit: number; offset: number };
 

@@ -2,12 +2,12 @@ import { getDescendantIds } from "../../../../packages/engine/src";
 import { ROLE_PERMISSIONS } from "../../../constants";
 import { AuditAction, DeletionStatus, Permission } from "../../../enums";
 import { conflict, ERROR_MESSAGES, forbidden, legalHold, notFound } from "../../../errors";
-import type { Clock, IdGenerator, UnitOfWork } from "../../../interfaces";
+import type { Clock, DeletionUnitOfWork, IdGenerator } from "../../../interfaces";
 import type { Deletion, Tombstone } from "../../../models";
 import type { TenantContext } from "../../../types";
 import { parseInput, requestDeletionSchema } from "../../../validators";
 
-type Dependencies = { unitOfWork: UnitOfWork; ids: IdGenerator; clock: Clock };
+type Dependencies = { unitOfWork: DeletionUnitOfWork; ids: IdGenerator; clock: Clock };
 
 export async function requestDeletionCommand(
   context: TenantContext,

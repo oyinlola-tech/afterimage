@@ -12,6 +12,7 @@ export function createCatalogRouteRuntime() {
     authenticator: createCognitoAuthenticator(auth.userPoolId, auth.appClientId),
     memberships: ports.memberships,
     unitOfWork: ports.unitOfWork,
+    deletionUnitOfWork: ports.deletionUnitOfWork,
     ids: { next: randomUUID },
     clock: { now: () => new Date() },
   };
