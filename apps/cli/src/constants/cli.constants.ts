@@ -8,6 +8,7 @@ export const CLI_ERROR_MESSAGES = {
   ConfigExists: "already exists; use --force to replace it",
   NonInteractiveInit: "Non-interactive init requires --api-url and --project-name",
   InitializationCancelled: "Initialization cancelled",
+  ConnectorProjectRequired: "Set --project-id or configure a default project with afterimage init",
 } as const;
 
 export const CLI_RUNTIME = { minimumNodeMajor: 24 } as const;

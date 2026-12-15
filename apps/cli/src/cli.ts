@@ -2,7 +2,7 @@
 import { Command } from "commander";
 import { readFile } from "node:fs/promises";
 import { LIMITS } from "@afterimage/contracts";
-import { createProject, initializeProject, listProjects, listSources, runDoctor, showStatus } from "./commands";
+import { connectorKinds, createConnector, createProject, initializeProject, listConnectors, listProjects, listSources, runDoctor, showStatus } from "./commands";
 import { formatCliError } from "./errors";
 
 const metadata = JSON.parse(
@@ -40,6 +40,22 @@ program.command("sources")
   .option("--offset <number>", "Page offset", "0")
   .option("--json", "Print machine-readable JSON")
   .action(listSources);
+const connectorCommand = program.command("connectors").description("Manage configured connector inventory");
+connectorCommand.command("list")
+  .description("List connectors for a project")
+  .option("--project-id <id>", "Filter by project ID")
+  .option("--limit <number>", `Page size (1-${LIMITS.pageSizeMax})`)
+  .option("--offset <number>", "Page offset")
+  .option("--json", "Print machine-readable JSON")
+  .action(listConnectors);
+connectorCommand.command("create")
+  .description("Register a connector reference")
+  .option("--project-id <id>", "Project ID (defaults to the configured project)")
+  .requiredOption("--name <name>", "Connector name")
+  .requiredOption("--kind <kind>", `System kind (${connectorKinds.join(", ")})`)
+  .requiredOption("--endpoint-ref <reference>", "Non-secret connector endpoint reference")
+  .option("--json", "Print machine-readable JSON")
+  .action(createConnector);
 const projectCommand = program.command("project").description("Manage projects in the selected organization");
 projectCommand.command("list")
   .description("List projects")

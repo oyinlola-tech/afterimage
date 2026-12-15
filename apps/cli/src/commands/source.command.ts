@@ -20,7 +20,11 @@ export async function listSources(options: ListOptions): Promise<void> {
     return;
   }
   for (const source of response.data.items) {
-    const state = source.legalHold ? "legal hold" : source.deletedAt ? ResourceStatus.Deleted : ResourceStatus.Active;
+    const state = source.legalHold
+      ? ResourceStatus.LegalHold
+      : source.deletedAt
+        ? ResourceStatus.Deleted
+        : ResourceStatus.Active;
     console.log(`${source.id}\t${source.name}\t${source.externalRef}\t${state}`);
   }
   console.log(`Showing ${response.data.items.length} of ${response.data.total} sources.`);
