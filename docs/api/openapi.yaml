@@ -351,6 +351,11 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/ErrorResponse' }
+        '413':
+          description: Request body exceeds the configured size limit.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
         '503':
           description: Cognito or database runtime configuration is unavailable.
           content:
