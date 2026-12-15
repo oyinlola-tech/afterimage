@@ -2,7 +2,7 @@
 
 ## Does Afterimage delete data itself?
 
-Not yet. These are planned workflows; the current product is a concept preview and has no operational connectors. The intended design is to request deletion through each system’s own operation and then check named retrieval paths.
+Not through a live product workflow. A partial in-memory request use case exists, but there are no provider connectors or feature API routes. The intended design is to request deletion through each system’s own operation and then check named retrieval paths.
 
 ## Is a clear verification proof of erasure?
 
@@ -10,15 +10,15 @@ No. A clear check means no match on a named path at a specific time. See [verifi
 
 ## Why keep a tombstone after deletion?
 
-The design uses tombstones so future ingestion and restore workflows could recognize a previously deleted source. Tombstone behavior is not implemented yet.
+Tombstones are the intended way for future ingestion and restore workflows to recognize a previously deleted source. Matching and in-memory tombstone records exist, but durable protection and provider-side blocking/quarantine are not implemented.
 
 ## Does Afterimage store my documents?
 
-There is no Afterimage backend storing customer documents or metadata today. The planned design minimizes retained data and uses references needed for recognition.
+No source document contents are accepted by the source-registration API. When configured, the current feature API persists project and source metadata, including provider references and SHA-256 digests, in PostgreSQL; the schema migration is not yet applied or deployment verified. Use synthetic records for this preview.
 
 ## Can I use the dashboard and the CLI together?
 
-Not currently. The dashboard and CLI are static interface concepts; no shared API or live state is implemented.
+Partially. The CLI can create/list projects and list sources through the shared API; the dashboard remains illustrative and is not connected. Deletion, verification, resurrection, and receipt workflows are not exposed through the API.
 
 ## What happens when a legal hold applies?
 

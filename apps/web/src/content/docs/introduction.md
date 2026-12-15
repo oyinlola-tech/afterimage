@@ -1,6 +1,6 @@
 # Introduction to Afterimage
 
-Afterimage is a data lifecycle security product concept for AI applications. It is being designed to trace where information may have travelled, coordinate deletion across known copies, and check whether it later resurfaces. The current repository contains a marketing site, documentation, synthetic scenarios and illustrative interface mockups; it does not yet perform these workflows.
+Afterimage is a data lifecycle security product for AI applications. It is being built to trace where information may have travelled, coordinate deletion across known copies, and check whether it later resurfaces. The current API supports project and source inventory operations, backed by early PostgreSQL adapters when configured. Lifecycle use cases remain partial and in-memory, no provider connector is implemented, and the screens on this site remain illustrative.
 
 > Deletion isn’t done until it stays gone.
 
@@ -16,27 +16,27 @@ When an AI assistant ingests a document, it rarely keeps just one copy. A single
 - cached answers and conversation memory,
 - backup copies that can be restored later.
 
-Deleting the original file leaves every derived copy behind. A nightly sync or a backup restore can also bring the original back. Afterimage treats deletion as a lifecycle, not a single API call.
+Deleting the original file may leave derived copies behind. A sync or backup restore may also recreate data. Afterimage treats deletion as a lifecycle, not a single API call.
 
 ## What Afterimage is designed to do
 
-1. **Maps lineage.** Connectors report each source and the artifacts derived from it, so you can see every known copy.
-2. **Records a tombstone.** Every deletion request creates a durable tombstone that outlives the jobs that carry it out.
-3. **Coordinates deletion.** Idempotent workers send deletion instructions to each connected system and record every attempt.
-4. **Verifies the outcome.** Independent checks query each retrieval path to see whether the information is still retrievable.
-5. **Watches for resurrection.** New ingestions and restores are compared against active tombstones.
-6. **Issues a receipt.** A scoped receipt lists what was checked, what succeeded, what failed and what remains unverified.
+1. **Maps lineage.** Connected providers can report sources and derived artifacts; coverage is limited to what they expose.
+2. **Records a tombstone.** A durable tombstone is the design goal; current tombstone code uses in-memory storage.
+3. **Coordinates deletion.** Workers should send deletion instructions and record attempts; provider workers are not implemented.
+4. **Verifies the outcome.** Independent checks should query named retrieval paths; the current API has no verification endpoint.
+5. **Watches for resurrection.** Matching logic exists in memory; scheduled ingestion protection is not implemented.
+6. **Issues a receipt.** Partial receipt code can summarize stored checks; it is not yet available through a durable API.
 
 ## Two interfaces, one platform
 
 - The [dashboard](dashboard.md) is where you explore lineage, request deletion, monitor progress and inspect evidence.
 - The [CLI](cli.md) is where developers connect applications, register sources and automate deletion in their workflows.
 
-The dashboard and CLI are interface concepts. They do not currently connect to an Afterimage API or share live request state.
+The dashboard is an interface concept. The CLI can create/list projects and list sources through the shared API; it still lacks OAuth login. Lifecycle data and deletion workflows are not connected between the clients.
 
 ## Where to go next
 
-- Follow the [quickstart](quickstart.md) to run your first deletion end to end.
+- Follow the [quickstart](quickstart.md) to configure the current API and CLI slice.
 - Learn the vocabulary in [core concepts](concepts.md).
 - Read [verification limits](limits.md) before sharing a receipt.
 

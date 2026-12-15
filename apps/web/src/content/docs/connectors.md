@@ -27,11 +27,7 @@ If a connector lacks a capability, the affected systems appear as unsupported in
 
 ## Adding a connector
 
-```sh
-afterimage connect --type vector-index --name hr-embeddings
-```
-
-Credentials are stored server-side and never sent to the browser. Use the least privileges each capability needs.
+Connector management endpoints and credential storage are not implemented yet. When added, secrets will be stored server-side, and integrations will use only the permissions their declared capabilities require.
 
 ## Real and simulated connectors
 

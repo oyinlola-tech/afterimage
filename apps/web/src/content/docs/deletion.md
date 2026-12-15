@@ -1,6 +1,6 @@
 # Deletion requests
 
-A deletion request records your intent to remove a source and everything derived from it.
+This page describes the intended workflow. A partial deletion-request command exists in memory, but there is no feature API, durable tombstone store, dispatch worker, or UI action yet. It does not remove a source or its artifacts today.
 
 ## Creating a request
 

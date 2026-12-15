@@ -1,6 +1,6 @@
 # Receipts
 
-A receipt is a shareable summary of one deletion request and the evidence behind it.
+A receipt is designed to summarize one deletion request and its evidence. A code-level command can canonicalize and sign in-memory checks, but no receipt API, durable receipt store, KMS signer, or download workflow is available yet.
 
 ## What a receipt contains
 

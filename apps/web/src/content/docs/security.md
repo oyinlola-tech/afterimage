@@ -1,14 +1,14 @@
 # Security and privacy
 
-Afterimage is intended for sensitive operations. The controls below describe design goals; there is no operational backend or tenant data store in the current preview.
+Afterimage is intended for sensitive operations. These are engineering requirements, not guarantees of the current preview. Feature routes, identity-provider integration, and durable tenant storage are not deployed.
 
 ## Tenant isolation
 
-Your organization is derived from your authenticated session on the server. Every read and every change is authorised against that context, and storage queries are scoped to it. Error messages do not reveal whether another tenant’s data exists.
+The design resolves organization access from authenticated server-side membership and scopes repository queries to that tenant. Partial context-resolution and database-policy code exists, but no production identity provider or feature API currently enforces this flow.
 
 ## Data minimisation
 
-Afterimage stores identifiers, versions and relationships, not document contents. Tombstones keep only what is needed to recognise a source if it reappears. Reasons and references must not contain the deleted content.
+The target data model stores identifiers, versions and relationships rather than source document bodies. Current examples are synthetic; no deployed customer data store exists. Reasons and references should not contain deleted content.
 
 ## Logs
 

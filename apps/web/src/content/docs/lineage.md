@@ -1,6 +1,6 @@
 # Lineage
 
-Lineage answers one question: where did this information go?
+Lineage answers one question: where did this information go? The current UI is illustrative; a multi-parent traversal and in-memory artifact commands exist, but source discovery and provider-reported graph data are not connected.
 
 ## How lineage is built
 

@@ -1,54 +1,34 @@
 # CLI reference
 
-The CLI described here is a proposed interface. No Afterimage CLI, API or deletion workflow is implemented yet; command examples are illustrative and cannot currently be run.
+The CLI supports project configuration, API availability, project creation/listing, and source listing. It uses the shared `@afterimage/sdk` HTTP client. OAuth login, connector, deletion, verification, resurrection, and receipt commands are not implemented yet.
 
-## Authentication
-
-The authentication flow below is a proposal only; the current preview has no login service or token handling.
+## Install and run from this workspace
 
 ```sh
-afterimage login
+pnpm --filter @afterimage/cli build
+node apps/cli/dist/cli.mjs --help
 ```
 
-The proposed CLI would use a device sign-in flow and a scoped token for an organization.
+## Available commands
 
-## Commands
+| Command | Description |
+| --- | --- |
+| `afterimage --help` | Show implemented CLI commands. |
+| `afterimage --version` | Show the package version. |
+| `afterimage init` | Create a private, validated `afterimage.config.json`. |
+| `afterimage status` | Request the unauthenticated `/api/v1/status` endpoint. |
+| `afterimage doctor` | Check Node.js 24+, configuration, and API availability. |
+| `afterimage project list` | List projects in the selected organization. |
+| `afterimage project create --name <name>` | Create a project (requires project-management permission). |
+| `afterimage sources list` | List source metadata, optionally filtered with `--project-id`. |
 
-| Command                                 | Description                                                        |
-| --------------------------------------- | ------------------------------------------------------------------ |
-| `afterimage init`                       | Create or link a project in the current directory                  |
-| `afterimage connect`                    | Register a connector for a storage, vector, search or cache system |
-| `afterimage sources list`               | List sources and their artifact counts                             |
-| `afterimage delete --source <id>`       | Create a deletion request                                          |
-| `afterimage status <request>`           | Show attempts and state for a request                              |
-| `afterimage verify --request <request>` | Run verification checks                                            |
-| `afterimage receipt <request>`          | Print or save the receipt                                          |
-
-## Common flags
-
-| Flag                      | Applies to | Description                                         |
-| ------------------------- | ---------- | --------------------------------------------------- |
-| `--project <name>`        | all        | Target a project other than the linked one          |
-| `--reason <text>`         | delete     | Reason or ticket reference, never document contents |
-| `--dry-run`               | delete     | Preview the scope without creating a request        |
-| `--idempotency-key <key>` | delete     | Make retries return the original request            |
-| `--output <file>`         | receipt    | Write the receipt JSON to a file                    |
-| `--json`                  | all        | Machine-readable output                             |
-
-## Exit codes
-
-| Code | Meaning                         |
-| ---- | ------------------------------- |
-| 0    | Success                         |
-| 1    | Validation or usage error       |
-| 2    | Blocked by policy or legal hold |
-| 3    | Verification found a match      |
-| 4    | Verification inconclusive       |
-
-## Using the CLI in CI
+For CI, initialize without prompts:
 
 ```sh
-afterimage verify --request "$REQUEST_ID" --json
+afterimage init --api-url https://api.example.com --project-name "Example AI App" --organization-id <uuid>
+afterimage status --json
 ```
 
-Exit code 3 lets a pipeline fail when deleted data is still retrievable.
+For feature commands, provide a short-lived Cognito access token as `AFTERIMAGE_TOKEN` through a secure environment mechanism. Use `AFTERIMAGE_ORGANIZATION_ID` to override the configured organization, `AFTERIMAGE_API_URL` to override the API URL, and `AFTERIMAGE_CONFIG` to select another config path. The CLI does not yet implement OAuth login or token storage.
+
+The API also implements authenticated project create/list and source register/list. The status response confirms only that the status route handled the request; it does not indicate database readiness or prove that deletion workflows are available. Feature commands require Cognito and PostgreSQL configuration, plus provisioned user and organization membership rows.

@@ -1,6 +1,6 @@
 # Verification
 
-Verification checks, independently of the deletion instructions, whether deleted information is still retrievable.
+Verification is designed to check, independently of deletion instructions, whether information is retrievable on named paths. Partial probe interfaces and in-memory result classification exist; no provider probe or feature API is available yet.
 
 ## Checks
 
