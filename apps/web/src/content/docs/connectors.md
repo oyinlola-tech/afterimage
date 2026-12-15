@@ -27,8 +27,8 @@ If a connector lacks a capability, the affected systems appear as unsupported in
 
 ## Adding a connector
 
-Connector management endpoints and credential storage are not implemented yet. When added, secrets will be stored server-side, and integrations will use only the permissions their declared capabilities require.
+The API can register and list connector metadata for a project. Registration stores only a non-secret endpoint reference; it does not validate the provider, connect to it, or discover data. Credential storage and provider operations are not implemented. When added, secrets must remain server-side, and integrations should use only permissions required by their declared capabilities.
 
 ## Real and simulated connectors
 
-No live or simulated connectors are implemented in the current preview. Connector types and behaviors on this page describe the proposed design only. See [availability](availability.md).
+No live or simulated connector operations are implemented in the current preview. The current API supports connector inventory metadata only; the capability descriptions above are proposed design. See [availability](availability.md).

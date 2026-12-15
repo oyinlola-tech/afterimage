@@ -23,3 +23,4 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 - Do not put backend or AWS business logic, credentials, or secrets in this package.
 - Keep synthetic demonstration data explicitly labeled and avoid claims of production integrations.
 - Keep source files below 250 handwritten lines.
+- Every source-code module directory must provide an `index.ts` barrel that re-exports its public files. Reuse shared constants, enums, errors, and public contracts from their designated directories; do not redeclare them in components or feature modules. Keep route files and static assets aligned with the framework conventions.
