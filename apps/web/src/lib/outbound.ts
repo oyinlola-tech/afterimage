@@ -1,12 +1,10 @@
-import { REPOSITORY_URL } from "../content/site";
-
-const ALLOWED_PREFIXES = [REPOSITORY_URL];
+import { ALLOWED_OUTBOUND_URLS } from "../constants";
 
 export function isAllowedOutbound(url: string): boolean {
   try {
     const parsed = new URL(url);
     if (parsed.protocol !== "https:") return false;
-    return ALLOWED_PREFIXES.some((prefix) => {
+    return ALLOWED_OUTBOUND_URLS.some((prefix) => {
       const allowed = new URL(prefix);
       return (
         parsed.origin === allowed.origin &&

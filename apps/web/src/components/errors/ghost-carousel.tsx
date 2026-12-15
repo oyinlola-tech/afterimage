@@ -1,5 +1,5 @@
 import type { CSSProperties } from "react";
-import { GHOST_CARDS } from "../../content/errors";
+import { GHOST_CARDS } from "../../errors";
 import { Icon } from "../icon";
 
 const STEP = 360 / GHOST_CARDS.length;

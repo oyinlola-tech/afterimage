@@ -214,3 +214,22 @@
     grid-template-columns: 1fr;
   }
 }
+
+@media (max-width: 639px) {
+  .docs {
+    padding-bottom: 72px;
+  }
+
+  .docs-pager {
+    gap: 12px;
+  }
+
+  .docs-pager-link {
+    max-width: 48%;
+    font-size: 18px;
+  }
+
+  .docs-pager-link span {
+    font-size: 12px;
+  }
+}

@@ -1,4 +1,4 @@
-import type { ErrorCopy } from "../../content/errors";
+import type { ErrorCopy } from "../../errors";
 import { GhostCarousel } from "./ghost-carousel";
 
 type ErrorSceneProps = { copy: ErrorCopy; children: React.ReactNode; note?: React.ReactNode };

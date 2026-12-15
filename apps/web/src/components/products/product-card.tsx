@@ -5,8 +5,7 @@ import type { Product } from "../../content/products";
 import { SmartLink } from "../button-link";
 import { Icon } from "../icon";
 import { ProductMock } from "./product-mock";
-
-const ROTATE_MS = 6000;
+import { UI_TIMING } from "../../constants";
 
 export function ProductCard({ product }: { product: Product }) {
   const [tab, setTab] = useState(0);
@@ -16,7 +15,7 @@ export function ProductCard({ product }: { product: Product }) {
     if (paused || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const timer = window.setTimeout(
       () => setTab((current) => (current + 1) % product.tabs.length),
-      ROTATE_MS,
+      UI_TIMING.carouselRotationMs,
     );
     return () => window.clearTimeout(timer);
   }, [tab, paused, product.tabs.length]);

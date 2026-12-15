@@ -8,8 +8,7 @@ import { LINKS } from "../../content/site";
 import { ButtonLink, SmartLink } from "../button-link";
 import { Icon } from "../icon";
 import { ScenarioArt } from "./scenario-art";
-
-const ROTATE_MS = 6000;
+import { UI_TIMING } from "../../constants";
 
 export function ScenariosSection() {
   const [index, setIndex] = useState(0);
@@ -21,7 +20,7 @@ export function ScenariosSection() {
     if (paused || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const timer = window.setTimeout(
       () => setIndex((current) => (current + 1) % SCENARIO_LIST.length),
-      ROTATE_MS,
+      UI_TIMING.carouselRotationMs,
     );
     return () => window.clearTimeout(timer);
   }, [index, paused]);

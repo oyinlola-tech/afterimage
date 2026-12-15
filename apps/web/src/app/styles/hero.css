@@ -105,6 +105,28 @@
 }
 
 @media (max-width: 639px) {
+  .hero {
+    padding-top: 32px;
+  }
+
+  .hero-title {
+    font-size: clamp(44px, 12vw, 58px);
+    line-height: 0.98;
+    letter-spacing: -1.8px;
+  }
+
+  .hero-mobile {
+    margin-top: 28px;
+    padding-inline: 12px;
+  }
+
+  .hero-mobile-stage {
+    container-type: inline-size;
+    padding: 12px;
+    border: 1px solid var(--stroke-primary);
+    background: var(--surface-tertiary);
+  }
+
   .hero-actions {
     flex-direction: column;
   }

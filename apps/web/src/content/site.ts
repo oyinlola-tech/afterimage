@@ -1,4 +1,6 @@
-export const REPOSITORY_URL = "https://github.com/oyinlola-tech/afterimage";
+import { REPOSITORY_URL } from "../constants";
+
+export { REPOSITORY_URL } from "../constants";
 
 export const LINKS = {
   home: "/",
@@ -45,7 +47,7 @@ export type NavEntry = { label: string; href?: string; groups?: NavGroup[]; icon
 
 export const ANNOUNCEMENT = {
   prefix: "CONCEPT PREVIEW",
-  label: "Illustrative screens · No live backend",
+  label: "Illustrative screens · No live workflows",
   href: LINKS.availability,
 };
 

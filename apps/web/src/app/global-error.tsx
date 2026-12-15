@@ -3,7 +3,7 @@
 import Link from "next/link";
 import "./globals.css";
 import { ErrorScene } from "../components/errors/error-scene";
-import { ERROR_PAGES } from "../content/errors";
+import { ERROR_PAGES } from "../errors";
 
 export default function GlobalError({ retry }: { error: unknown; retry: () => void }) {
   return (

@@ -4,7 +4,7 @@ import { HomeLink, SecondaryLinks } from "../../../components/errors/error-actio
 import { ErrorScene } from "../../../components/errors/error-scene";
 import { ErrorShell } from "../../../components/errors/error-shell";
 import { RetryLater } from "../../../components/errors/retry-later";
-import { ERROR_CODES, ERROR_PAGES } from "../../../content/errors";
+import { ERROR_CODES, ERROR_PAGES } from "../../../errors";
 
 type Props = { params: Promise<{ code: string }> };
 

@@ -3,7 +3,7 @@ import { HomeLink } from "../../components/errors/error-actions";
 import { ErrorScene } from "../../components/errors/error-scene";
 import { ErrorShell } from "../../components/errors/error-shell";
 import { RedirectCountdown } from "../../components/errors/redirect-countdown";
-import { ERROR_PAGES, REDIRECT_COPY } from "../../content/errors";
+import { ERROR_PAGES, REDIRECT_COPY } from "../../errors";
 import { isAllowedOutbound } from "../../lib/outbound";
 
 export const metadata: Metadata = { title: "Redirecting — Afterimage", robots: { index: false } };

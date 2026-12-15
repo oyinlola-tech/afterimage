@@ -23,7 +23,7 @@ export const ERROR_PAGES: Record<string, ErrorCopy> = {
     code: "404",
     label: "Not found",
     title: ["This page left no afterimage.", "But you can enjoy the copies."],
-    body: "The page you’re looking for was deleted, moved, or never existed. Unlike your data, it really is gone.",
+    body: "This page address was not found. It does not indicate whether any data lifecycle record exists.",
   },
   "408": {
     code: "408",
@@ -34,8 +34,8 @@ export const ERROR_PAGES: Record<string, ErrorCopy> = {
   "410": {
     code: "410",
     label: "Gone",
-    title: ["Deleted, verified, and gone for good.", "This one stayed gone."],
-    body: "This resource was removed on purpose and won’t be coming back.",
+    title: ["This page is no longer available.", "The address has been retired."],
+    body: "This status applies to the web resource only; it is not evidence that data was deleted or verified.",
   },
   "429": {
     code: "429",
@@ -52,13 +52,13 @@ export const ERROR_PAGES: Record<string, ErrorCopy> = {
   "502": {
     code: "502",
     label: "Bad gateway",
-    title: ["A connector sent back nonsense.", "We’re retrying upstream."],
+    title: ["An upstream response was invalid.", "The request could not be completed."],
     body: "An upstream service returned an invalid response.",
   },
   "503": {
     code: "503",
     label: "Service unavailable",
-    title: ["Afterimage is taking a short break.", "Your tombstones are still safe."],
+    title: ["Afterimage is temporarily unavailable.", "We cannot confirm service state."],
     body: "The service is temporarily unavailable, usually for maintenance. Please check back soon.",
   },
   "504": {
