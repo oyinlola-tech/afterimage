@@ -40,6 +40,8 @@ export const API_PATHS = {
   sources: `${API_V1_PREFIX}/sources`,
   projects: `${API_V1_PREFIX}/projects`,
   connectors: `${API_V1_PREFIX}/connectors`,
+  artifacts: `${API_V1_PREFIX}/artifacts`,
+  lineage: `${API_V1_PREFIX}/lineage`,
 } as const;
 
 export const HEADERS = {

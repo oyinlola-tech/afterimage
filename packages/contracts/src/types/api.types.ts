@@ -21,6 +21,7 @@ export type RegisterSourceInput = z.infer<typeof schemas.registerSourceSchema>;
 export type ListSourcesInput = z.input<typeof schemas.listSourcesSchema>;
 export type RegisterConnectorInput = z.infer<typeof schemas.registerConnectorSchema>;
 export type RecordArtifactInput = z.infer<typeof schemas.recordArtifactSchema>;
+export type GetSourceLineageInput = z.infer<typeof schemas.getSourceLineageSchema>;
 export type RequestDeletionInput = z.infer<typeof schemas.requestDeletionSchema>;
 export type RunVerificationInput = z.infer<typeof schemas.runVerificationSchema>;
 export type IssueReceiptInput = z.infer<typeof schemas.issueReceiptSchema>;
@@ -35,6 +36,8 @@ export type ProjectResponse = z.infer<typeof schemas.projectResponseSchema>;
 export type ProjectListResponse = z.infer<typeof schemas.projectListResponseSchema>;
 export type ConnectorResponse = z.infer<typeof schemas.connectorResponseSchema>;
 export type ConnectorListResponse = z.infer<typeof schemas.connectorListResponseSchema>;
+export type ArtifactResponse = z.infer<typeof schemas.artifactResponseSchema>;
+export type SourceLineageResponse = z.infer<typeof schemas.sourceLineageResponseSchema>;
 
 export type Page<T> = { items: T[]; total: number; limit: number; offset: number };
 

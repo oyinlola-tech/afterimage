@@ -57,6 +57,7 @@ export const recordArtifactSchema = z.strictObject({
   kind: artifactKindSchema,
   locator: externalRef,
 });
+export const getSourceLineageSchema = z.strictObject({ sourceId: id });
 
 export const requestDeletionSchema = z.strictObject({
   sourceId: id,
@@ -154,6 +155,27 @@ export const connectorListResponseSchema = z.strictObject({
     total: z.number().int().nonnegative(),
     limit: z.number().int().positive(),
     offset: z.number().int().nonnegative(),
+  }),
+  requestId: z.string().min(1),
+});
+export const artifactViewSchema = z.strictObject({
+  id,
+  projectId: id,
+  sourceId: id,
+  parentArtifactIds: z.array(id),
+  connectorId: id,
+  kind: artifactKindSchema,
+  locator: externalRef,
+  createdAt: z.string().datetime(),
+});
+export const artifactResponseSchema = z.strictObject({
+  data: artifactViewSchema,
+  requestId: z.string().min(1),
+});
+export const sourceLineageResponseSchema = z.strictObject({
+  data: z.strictObject({
+    source: sourceViewSchema,
+    artifacts: z.array(artifactViewSchema),
   }),
   requestId: z.string().min(1),
 });
