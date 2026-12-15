@@ -1,5 +1,4 @@
 import { and, eq } from "drizzle-orm";
-import { ArtifactKind } from "../../packages/contracts/src/enums";
 import { artifactKindSchema } from "../../packages/contracts/src/schemas";
 import { artifacts, lineageEdges } from "../databases/schema";
 import type { PostgresTransaction } from "../databases";
@@ -54,7 +53,7 @@ export function createPostgresArtifactRepository(transaction: PostgresTransactio
         projectId: row.projectId,
         sourceId: row.sourceId,
         connectorId: row.connectorId,
-        kind: artifactKindSchema.parse(row.kind ?? ArtifactKind.SourceDocument),
+        kind: artifactKindSchema.parse(row.kind),
         locator: row.locator,
         parentArtifactIds: parentsByChild.get(row.id) ?? [],
         createdAt: row.createdAt.toISOString(),

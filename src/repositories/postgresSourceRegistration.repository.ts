@@ -11,6 +11,7 @@ import type { Membership, Source } from "../models";
 import type { PageRequest } from "../types";
 import { createPostgresProjectRepository } from "./postgresProject.repository";
 import { createPostgresConnectorRepository } from "./postgresConnector.repository";
+import { createPostgresArtifactRepository } from "./postgresArtifact.repository";
 import { auditEvents, organizationMembers, sources, users } from "../databases/schema";
 import { notFound } from "../errors";
 
@@ -87,6 +88,7 @@ function createSourceRepositories(transaction: PostgresTransaction): CatalogRepo
   return {
     projects: createPostgresProjectRepository(transaction),
     connectors: createPostgresConnectorRepository(transaction),
+    artifacts: createPostgresArtifactRepository(transaction),
     sources: {
       async findAll(organizationId, filter) {
         const rows = await transaction.select().from(sources)
