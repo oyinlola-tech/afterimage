@@ -1,0 +1,29 @@
+import { Permission, Role } from "../enums";
+
+const read = [
+  Permission.ProjectRead,
+  Permission.LineageRead,
+  Permission.DeletionRead,
+  Permission.ReceiptRead,
+  Permission.ResurrectionRead,
+  Permission.AuditRead,
+];
+
+const operate = [
+  ...read,
+  Permission.SourceManage,
+  Permission.LineageWrite,
+  Permission.DeletionRequest,
+  Permission.VerificationRun,
+  Permission.ReceiptIssue,
+  Permission.ResurrectionCheck,
+];
+
+const administer = [...operate, Permission.ProjectManage, Permission.ConnectorManage];
+
+export const ROLE_PERMISSIONS: Readonly<Record<Role, readonly Permission[]>> = {
+  [Role.Owner]: [...administer, Permission.OrganizationManage],
+  [Role.Admin]: administer,
+  [Role.Operator]: operate,
+  [Role.Auditor]: read,
+};

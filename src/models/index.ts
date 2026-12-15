@@ -1,0 +1,110 @@
+import type {
+  ArtifactKind,
+  ArtifactVerdict,
+  AuditAction,
+  DeletionStatus,
+  ObservationOutcome,
+  Role,
+  ResurrectionDisposition,
+  SystemKind,
+  VerificationStatus,
+} from "../enums";
+
+export type TenantRecord = { id: string; organizationId: string };
+
+export type Organization = { id: string; name: string; createdAt: string };
+export type Membership = { organizationId: string; userId: string; role: Role; createdAt: string };
+
+export type Project = TenantRecord & { name: string; description: string; createdAt: string };
+
+export type Source = TenantRecord & {
+  projectId: string;
+  name: string;
+  externalRef: string;
+  fingerprintDigest: string;
+  legalHold: boolean;
+  deletedAt: string | null;
+  createdAt: string;
+};
+
+export type Connector = TenantRecord & {
+  projectId: string;
+  name: string;
+  systemKind: SystemKind;
+  endpointRef: string;
+  createdAt: string;
+};
+
+export type Artifact = TenantRecord & {
+  projectId: string;
+  sourceId: string;
+  parentArtifactId: string | null;
+  connectorId: string;
+  kind: ArtifactKind;
+  locator: string;
+  createdAt: string;
+};
+
+export type ArtifactCheck = {
+  artifactId: string;
+  connectorId: string | null;
+  outcome: ObservationOutcome;
+  verdict: ArtifactVerdict;
+  observedAt: string;
+};
+
+export type Deletion = TenantRecord & {
+  projectId: string;
+  sourceId: string;
+  status: DeletionStatus;
+  reason: string;
+  idempotencyKey: string;
+  requestedBy: string;
+  artifactIds: string[];
+  checks: ArtifactCheck[];
+  requestedAt: string;
+  completedAt: string | null;
+};
+
+export type Tombstone = TenantRecord & {
+  projectId: string;
+  sourceId: string;
+  deletionId: string;
+  fingerprintDigest: string;
+  createdAt: string;
+};
+
+export type VerificationRun = TenantRecord & {
+  projectId: string;
+  deletionId: string;
+  status: VerificationStatus;
+  checks: ArtifactCheck[];
+  startedAt: string;
+  completedAt: string;
+};
+
+export type ResurrectionEvent = TenantRecord & {
+  projectId: string;
+  sourceId: string;
+  tombstoneId: string;
+  fingerprintDigest: string;
+  disposition: ResurrectionDisposition;
+  detectedAt: string;
+};
+
+export type Receipt = TenantRecord & {
+  deletionId: string;
+  version: string;
+  payload: string;
+  digest: string;
+  signature: string;
+  issuedAt: string;
+};
+
+export type AuditEvent = TenantRecord & {
+  action: AuditAction;
+  actorId: string;
+  subjectId: string;
+  requestId: string;
+  occurredAt: string;
+};
