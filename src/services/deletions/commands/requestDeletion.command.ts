@@ -1,7 +1,7 @@
 import { getDescendantIds } from "../../../../packages/engine/src";
 import { ROLE_PERMISSIONS } from "../../../constants";
 import { AuditAction, DeletionStatus, Permission } from "../../../enums";
-import { conflict, forbidden, legalHold, notFound } from "../../../errors";
+import { conflict, ERROR_MESSAGES, forbidden, legalHold, notFound } from "../../../errors";
 import type { Clock, IdGenerator, UnitOfWork } from "../../../interfaces";
 import type { Deletion, Tombstone } from "../../../models";
 import type { TenantContext } from "../../../types";
@@ -23,7 +23,7 @@ export async function requestDeletionCommand(
     }))[0];
     if (existing) {
       if (existing.sourceId !== request.sourceId || existing.reason !== request.reason) {
-        throw conflict("Idempotency key was already used for a different request");
+        throw conflict(ERROR_MESSAGES.IdempotencyKeyReused);
       }
       return existing;
     }
@@ -34,7 +34,7 @@ export async function requestDeletionCommand(
     const priorTombstone = (await repositories.tombstones.findAll(context.organizationId, {
       sourceId: source.id,
     }))[0];
-    if (priorTombstone) throw conflict("A deletion tombstone already exists for this source");
+    if (priorTombstone) throw conflict(ERROR_MESSAGES.TombstoneAlreadyExists);
 
     const artifacts = await repositories.artifacts.findAll(context.organizationId, {
       sourceId: source.id,

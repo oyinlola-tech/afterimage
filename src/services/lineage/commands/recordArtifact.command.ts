@@ -1,6 +1,6 @@
 import { ROLE_PERMISSIONS } from "../../../constants";
 import { AuditAction, Permission } from "../../../enums";
-import { forbidden, invalid, notFound } from "../../../errors";
+import { ERROR_MESSAGES, forbidden, invalid, notFound } from "../../../errors";
 import type { Clock, IdGenerator, UnitOfWork } from "../../../interfaces";
 import type { Artifact } from "../../../models";
 import type { TenantContext } from "../../../types";
@@ -22,7 +22,7 @@ export async function recordArtifactCommand(
     const project = await repositories.projects.findById(context.organizationId, request.projectId);
     if (!source || !connector || !project) throw notFound("Lineage parent");
     if (source.projectId !== project.id || connector.projectId !== project.id) {
-      throw invalid("Source, connector, and project must share the same tenant and project");
+      throw invalid(ERROR_MESSAGES.ArtifactProjectMismatch);
     }
 
     const artifacts = await repositories.artifacts.findAll(context.organizationId, {
@@ -30,17 +30,17 @@ export async function recordArtifactCommand(
       projectId: project.id,
     });
     const parentArtifactIds = request.parentArtifactIds.length ? request.parentArtifactIds : [source.id];
-    if (new Set(parentArtifactIds).size !== parentArtifactIds.length) throw invalid("Parent artifacts must be unique");
+    if (new Set(parentArtifactIds).size !== parentArtifactIds.length) throw invalid(ERROR_MESSAGES.DuplicateParentArtifacts);
     const knownArtifactIds = new Set(artifacts.map(({ id }) => id));
     const artifactsById = new Map(artifacts.map((artifact) => [artifact.id, artifact]));
     for (const parentId of parentArtifactIds) {
       if (parentId === source.id) continue;
       if (!knownArtifactIds.has(parentId)) throw notFound("Parent artifact");
-      if (artifactsById.get(parentId)?.sourceId !== source.id) throw invalid("Parent artifact must belong to this source");
+      if (artifactsById.get(parentId)?.sourceId !== source.id) throw invalid(ERROR_MESSAGES.ParentArtifactSourceMismatch);
     }
     const artifactId = dependencies.ids.next();
     if (artifactId === source.id || knownArtifactIds.has(artifactId)) {
-      throw invalid("Artifact identifier already exists");
+      throw invalid(ERROR_MESSAGES.ArtifactIdentifierAlreadyExists);
     }
 
     const artifact: Artifact = {

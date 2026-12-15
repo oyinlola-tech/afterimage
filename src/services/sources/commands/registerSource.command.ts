@@ -1,6 +1,6 @@
 import { ROLE_PERMISSIONS } from "../../../constants";
 import { AuditAction, Permission } from "../../../enums";
-import { conflict, forbidden, notFound } from "../../../errors";
+import { conflict, ERROR_MESSAGES, forbidden, notFound } from "../../../errors";
 import type { Clock, IdGenerator, CatalogUnitOfWork } from "../../../interfaces";
 import type { Source } from "../../../models";
 import type { TenantContext } from "../../../types";
@@ -31,7 +31,7 @@ export async function registerSourceCommand(
       connectorId: connector.id,
       externalRef: request.externalRef,
     }))[0];
-    if (existing) throw conflict("Source reference is already registered by this connector");
+    if (existing) throw conflict(ERROR_MESSAGES.SourceAlreadyRegistered);
 
     const createdAt = dependencies.clock.now().toISOString();
     const source: Source = {

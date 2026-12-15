@@ -1,7 +1,7 @@
 import { evaluateVerification } from "../../../../packages/engine/src";
 import { LIMITS, ROLE_PERMISSIONS } from "../../../constants";
 import { AuditAction, ObservationOutcome, Permission } from "../../../enums";
-import { forbidden, invalid, notFound } from "../../../errors";
+import { ERROR_MESSAGES, forbidden, invalid, notFound } from "../../../errors";
 import type { Clock, ConnectorProbe, IdGenerator, SourceProbe, UnitOfWork } from "../../../interfaces";
 import type { Artifact, ArtifactCheck, Connector, Deletion, Source, VerificationRun } from "../../../models";
 import type { TenantContext } from "../../../types";
@@ -30,10 +30,10 @@ export async function runVerificationCommand(
   if (!ROLE_PERMISSIONS[context.role].includes(Permission.VerificationRun)) throw forbidden();
   const scope = await loadScope(context, request.deletionId, dependencies.unitOfWork);
   if (!scope.deletion.artifactIds.includes(scope.source.id)) {
-    throw invalid("Verification scope must include the source identity");
+    throw invalid(ERROR_MESSAGES.VerificationScopeMissingIdentity);
   }
   if (scope.deletion.artifactIds.length > LIMITS.verificationScopeMax) {
-    throw invalid("Verification scope exceeds the configured maximum");
+    throw invalid(ERROR_MESSAGES.VerificationScopeTooLarge);
   }
 
   const startedAt = dependencies.clock.now().toISOString();
