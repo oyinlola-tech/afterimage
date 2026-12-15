@@ -1,2 +1,2 @@
-export * from "./commands";
-export * from "./queries";
+export { runVerificationCommand } from "./commands";
+export { getVerificationRunQuery } from "./queries";

@@ -1,1 +1,1 @@
-export {};
+export { listProjectsQuery } from "./listProjects.query";

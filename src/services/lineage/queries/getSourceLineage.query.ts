@@ -21,7 +21,7 @@ export async function getSourceLineageQuery(
     projectId: source.projectId,
   });
   const order = getDescendantIds(
-    artifacts.map(({ id, parentArtifactId }) => ({ id, parentId: parentArtifactId })),
+    artifacts.map(({ id, parentArtifactIds }) => ({ id, parentIds: parentArtifactIds })),
     sourceId,
   );
   const byId = new Map(artifacts.map((artifact) => [artifact.id, artifact]));

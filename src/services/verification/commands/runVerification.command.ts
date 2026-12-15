@@ -68,7 +68,7 @@ export async function runVerificationCommand(
 }
 
 async function loadScope(context: TenantContext, deletionId: string, unitOfWork: UnitOfWork): Promise<Scope> {
-  return unitOfWork.transaction(async (repositories) => {
+  return unitOfWork.transaction(context.organizationId, async (repositories) => {
     const deletion = await repositories.deletions.findById(context.organizationId, deletionId);
     if (!deletion) throw notFound("Deletion request");
     const source = await repositories.sources.findById(context.organizationId, deletion.sourceId);
@@ -123,7 +123,7 @@ async function persistRun(
   run: VerificationRun,
   dependencies: Dependencies,
 ): Promise<void> {
-  await dependencies.unitOfWork.transaction(async (repositories) => {
+  await dependencies.unitOfWork.transaction(context.organizationId, async (repositories) => {
     const current = await repositories.deletions.findById(context.organizationId, deletion.id);
     if (!current) throw notFound("Deletion request");
     await repositories.verificationRuns.insert(run);

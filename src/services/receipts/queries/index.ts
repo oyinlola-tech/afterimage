@@ -1,1 +1,1 @@
-export {};
+export * from "./getReceipt.query";

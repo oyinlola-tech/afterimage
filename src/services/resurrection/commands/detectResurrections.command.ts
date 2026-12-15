@@ -17,7 +17,7 @@ export async function detectResurrectionsCommand(
   const request = parseInput(checkResurrectionSchema, input);
   if (!ROLE_PERMISSIONS[context.role].includes(Permission.ResurrectionCheck)) throw forbidden();
 
-  return dependencies.unitOfWork.transaction(async (repositories) => {
+  return dependencies.unitOfWork.transaction(context.organizationId, async (repositories) => {
     const project = await repositories.projects.findById(context.organizationId, request.projectId);
     if (!project) throw notFound("Project");
     const tombstones = await repositories.tombstones.findAll(context.organizationId, {

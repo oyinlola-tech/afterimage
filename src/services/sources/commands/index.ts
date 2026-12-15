@@ -1,1 +1,1 @@
-export {};
+export { registerSourceCommand } from "./registerSource.command";

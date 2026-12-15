@@ -1,2 +1,2 @@
-export * from "./commands";
-export * from "./queries";
+export { recordArtifactCommand } from "./commands";
+export { getSourceLineageQuery, type SourceLineage } from "./queries";

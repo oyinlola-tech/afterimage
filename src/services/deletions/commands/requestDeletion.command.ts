@@ -17,7 +17,7 @@ export async function requestDeletionCommand(
   const request = parseInput(requestDeletionSchema, input);
   if (!ROLE_PERMISSIONS[context.role].includes(Permission.DeletionRequest)) throw forbidden();
 
-  return dependencies.unitOfWork.transaction(async (repositories) => {
+  return dependencies.unitOfWork.transaction(context.organizationId, async (repositories) => {
     const existing = (await repositories.deletions.findAll(context.organizationId, {
       idempotencyKey: request.idempotencyKey,
     }))[0];
@@ -41,7 +41,7 @@ export async function requestDeletionCommand(
       projectId: source.projectId,
     });
     const descendantIds = getDescendantIds(
-      artifacts.map(({ id, parentArtifactId }) => ({ id, parentId: parentArtifactId })),
+      artifacts.map(({ id, parentArtifactIds }) => ({ id, parentIds: parentArtifactIds })),
       source.id,
     );
     const requestedAt = dependencies.clock.now().toISOString();

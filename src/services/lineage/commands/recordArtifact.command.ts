@@ -1,4 +1,3 @@
-import { wouldCreateCycle } from "../../../../packages/engine/src";
 import { ROLE_PERMISSIONS } from "../../../constants";
 import { AuditAction, Permission } from "../../../enums";
 import { forbidden, invalid, notFound } from "../../../errors";
@@ -17,7 +16,7 @@ export async function recordArtifactCommand(
   const request = parseInput(recordArtifactSchema, input);
   if (!ROLE_PERMISSIONS[context.role].includes(Permission.LineageWrite)) throw forbidden();
 
-  return dependencies.unitOfWork.transaction(async (repositories) => {
+  return dependencies.unitOfWork.transaction(context.organizationId, async (repositories) => {
     const source = await repositories.sources.findById(context.organizationId, request.sourceId);
     const connector = await repositories.connectors.findById(context.organizationId, request.connectorId);
     const project = await repositories.projects.findById(context.organizationId, request.projectId);
@@ -30,22 +29,26 @@ export async function recordArtifactCommand(
       sourceId: source.id,
       projectId: project.id,
     });
-    if (request.parentArtifactId && !artifacts.some(({ id }) => id === request.parentArtifactId)) {
-      throw notFound("Parent artifact");
+    const parentArtifactIds = request.parentArtifactIds.length ? request.parentArtifactIds : [source.id];
+    if (new Set(parentArtifactIds).size !== parentArtifactIds.length) throw invalid("Parent artifacts must be unique");
+    const knownArtifactIds = new Set(artifacts.map(({ id }) => id));
+    const artifactsById = new Map(artifacts.map((artifact) => [artifact.id, artifact]));
+    for (const parentId of parentArtifactIds) {
+      if (parentId === source.id) continue;
+      if (!knownArtifactIds.has(parentId)) throw notFound("Parent artifact");
+      if (artifactsById.get(parentId)?.sourceId !== source.id) throw invalid("Parent artifact must belong to this source");
     }
     const artifactId = dependencies.ids.next();
-    if (request.parentArtifactId && wouldCreateCycle(
-      artifacts.map(({ id, parentArtifactId }) => ({ id, parentId: parentArtifactId })),
-      artifactId,
-      request.parentArtifactId,
-    )) throw invalid("Artifact relationship would create a cycle");
+    if (artifactId === source.id || knownArtifactIds.has(artifactId)) {
+      throw invalid("Artifact identifier already exists");
+    }
 
     const artifact: Artifact = {
       id: artifactId,
       organizationId: context.organizationId,
       projectId: project.id,
       sourceId: source.id,
-      parentArtifactId: request.parentArtifactId ?? source.id,
+      parentArtifactIds,
       connectorId: connector.id,
       kind: request.kind,
       locator: request.locator,

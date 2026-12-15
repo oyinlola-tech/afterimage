@@ -1,2 +1,2 @@
-export * from "./commands";
-export * from "./queries";
+export { detectResurrectionsCommand } from "./commands";
+export { listResurrectionEventsQuery } from "./queries";

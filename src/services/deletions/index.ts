@@ -1,2 +1,2 @@
-export * from "./commands";
-export * from "./queries";
+export { requestDeletionCommand } from "./commands";
+export { getDeletionQuery } from "./queries";
