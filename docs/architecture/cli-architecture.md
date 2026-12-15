@@ -42,4 +42,4 @@ The CLI may format responses and manage local configuration. Authorization decis
 
 ## Current limitation
 
-The API currently provides status, project list/create, and source list/register operations only. Other lifecycle commands remain pending until their shared API operations are implemented.
+The API currently provides status, project and connector metadata list/create, source list/register, artifact registration, and source-lineage reads. Deletion, verification, resurrection, and receipt CLI commands remain pending until their shared API operations are implemented.

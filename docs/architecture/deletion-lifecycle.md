@@ -18,7 +18,7 @@ This document describes the intended lifecycle and the narrower behavior impleme
 
 The in-memory deletion command checks permission, request idempotency, source existence, legal hold, and an existing tombstone. It traverses known artifact descendants, then inserts a requested deletion, tombstone, and audit event in the memory unit of work. It does not call providers, verify retrieval, enqueue jobs, persist records across process restarts, or prove physical erasure.
 
-The engine and in-memory use cases include verification classification, tombstone matching, and canonical receipt construction. These are primitives, not a deployed lifecycle. The current HTTP API provides status, project create/list, connector metadata create/list, and source register/list operations; deletion, verification, resurrection, and receipt operations are not exposed.
+The engine and in-memory use cases include verification classification, tombstone matching, and canonical receipt construction. These are primitives, not a deployed lifecycle. The current HTTP API provides status, project and connector metadata create/list, source register/list, artifact record, and source-lineage read operations; deletion, verification, resurrection, and receipt operations are not exposed.
 
 ## Outcome language
 

@@ -2,7 +2,19 @@
 import { Command } from "commander";
 import { readFile } from "node:fs/promises";
 import { ArtifactKind, LIMITS } from "@afterimage/contracts";
-import { connectorKinds, createConnector, createProject, initializeProject, listConnectors, listProjects, listSources, recordLineageArtifact, runDoctor, showLineage, showStatus } from "./commands";
+import {
+  connectorKinds,
+  createConnector,
+  createProject,
+  initializeProject,
+  listConnectors,
+  listProjects,
+  listSources,
+  recordLineageArtifact,
+  runDoctor,
+  showLineage,
+  showStatus,
+} from "./commands";
 import { formatCliError } from "./errors";
 
 const metadata = JSON.parse(

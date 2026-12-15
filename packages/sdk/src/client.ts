@@ -8,8 +8,8 @@ import {
   getSourceLineageSchema,
   listConnectorsSchema,
   listProjectsSchema,
-  registerConnectorSchema,
   recordArtifactSchema,
+  registerConnectorSchema,
   projectListResponseSchema,
   projectResponseSchema,
   registerSourceSchema,
@@ -36,7 +36,13 @@ import type {
   SourceResponse,
   SourceLineageResponse,
 } from "../../contracts/src/types";
-import { API_METHODS, API_V1_PREFIX, API_PATHS, HEADERS, HTTP_STATUS } from "../../contracts/src/constants";
+import {
+  API_METHODS,
+  API_PATHS,
+  API_V1_PREFIX,
+  HEADERS,
+  HTTP_STATUS,
+} from "../../contracts/src/constants";
 import { AfterimageApiError, SDK_ERROR_CODES, SDK_ERROR_MESSAGES } from "./errors";
 
 export type ClientOptions = {

@@ -1,6 +1,6 @@
 # Data flow and deletion lifecycle
 
-This document describes the intended product behavior. Tenant-context resolution, multi-parent lineage, deletion, verification, resurrection matching, and receipt commands have code-level implementations over an in-memory repository. The HTTP API exposes status, project creation/listing, and Cognito-authenticated source registration/listing; project and source records have PostgreSQL adapters, but the migration is unapplied and lifecycle workflows have no durable adapters or routes. No external connector or background worker is available, so lifecycle workflows are not yet a deployable product. See [implementation status](../development/implementation-status.md).
+This document describes the intended product behavior. Tenant-context resolution, multi-parent lineage, deletion, verification, resurrection matching, and receipt commands have code-level implementations over an in-memory repository. The HTTP API exposes status, project and connector metadata create/list, source register/list, artifact registration, and source-lineage reads. Tenant-scoped PostgreSQL adapters now cover project, connector, source, artifact, lineage-edge, membership, and audit data, but the migration has not been applied or verified; deletion, verification, receipt, and resurrection workflows have no durable adapters or routes. No external connector or background worker is available, so lifecycle execution is not yet deployable. See [implementation status](../development/implementation-status.md).
 
 ## 1. Inventory and lineage
 
