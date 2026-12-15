@@ -1,54 +1,14 @@
 import { describe, expect, it } from "vitest";
 import { AfterimageClient } from "../../packages/sdk/src";
-import { createMemoryDatabase } from "../../src/databases";
-import { Role, SystemKind } from "../../src/enums";
-import type { UnitOfWork } from "../../src/interfaces";
-import { createMemoryRepositories, createMemoryUnitOfWork } from "../../src/repositories";
+import { Role } from "../../src/enums";
 import { routeApiRequest } from "../../src/routes";
+import { API_FIXTURE_IDS, createApiFixture } from "./fixtures";
 
-const organizationId = "10000000-0000-4000-8000-000000000101";
-const projectId = "10000000-0000-4000-8000-000000000102";
-
-async function createProjectApiFixture(role: Role) {
-  const database = createMemoryDatabase();
-  const repositories = createMemoryRepositories(database);
-  await repositories.organizations.insert({ id: organizationId, name: "Synthetic organization", createdAt: "2026-01-01T00:00:00.000Z" });
-  await repositories.memberships.upsert({ organizationId, userId: "synthetic-user-01", role, createdAt: "2026-01-01T00:00:00.000Z" });
-  await repositories.projects.insert({ id: projectId, organizationId, name: "Existing project", description: "Fixture", createdAt: "2026-01-01T00:00:00.000Z" });
-  await repositories.connectors.insert({
-    id: "10000000-0000-4000-8000-000000000103",
-    organizationId,
-    projectId,
-    name: "Synthetic connector",
-    systemKind: SystemKind.ObjectStore,
-    endpointRef: "fixture/store",
-    createdAt: "2026-01-01T00:00:00.000Z",
-  });
-  let nextId = 0;
-  let lastOrganizationId: string | null = null;
-  const unitOfWork: UnitOfWork = {
-    transaction(tenantId, work) {
-      lastOrganizationId = tenantId;
-      return createMemoryUnitOfWork(database).transaction(tenantId, work);
-    },
-  };
-  return {
-    database,
-    repositories,
-    getLastOrganizationId: () => lastOrganizationId,
-    dependencies: {
-      authenticator: { authenticate: async (token: string | null) => token === "synthetic-token" ? { userId: "synthetic-user-01" } : null },
-      memberships: repositories.memberships,
-      unitOfWork,
-      ids: { next: () => `10000000-0000-4000-8000-${String(200 + nextId++).padStart(12, "0")}` },
-      clock: { now: () => new Date("2026-01-02T00:00:00.000Z") },
-    },
-  };
-}
+const { organization: organizationId } = API_FIXTURE_IDS;
 
 describe("project API and shared SDK", () => {
   it("creates and lists projects for an authenticated administrator", async () => {
-    const fixture = await createProjectApiFixture(Role.Admin);
+    const fixture = await createApiFixture(Role.Admin);
     const client = new AfterimageClient({
       baseUrl: "https://api.test",
       getAccessToken: async () => "synthetic-token",
@@ -63,11 +23,11 @@ describe("project API and shared SDK", () => {
     expect(listed.data.total).toBe(2);
     expect(listed.data.items.map((project) => project.name)).toContain("Synthetic processing pipeline");
     expect(fixture.database.auditEvents.size).toBe(1);
-    expect(fixture.getLastOrganizationId()).toBe(organizationId);
+    expect(fixture.getTransactionOrganizationId()).toBe(organizationId);
   });
 
   it("rejects project creation by an operator without project-management permission", async () => {
-    const fixture = await createProjectApiFixture(Role.Operator);
+    const fixture = await createApiFixture();
     const request = new Request("https://api.test/api/v1/projects", {
       method: "POST",
       headers: {

@@ -1,79 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { Role, SystemKind } from "../../src/enums";
-import { createMemoryDatabase } from "../../src/databases";
-import { createMemoryRepositories, createMemoryUnitOfWork } from "../../src/repositories";
-import type { UnitOfWork } from "../../src/interfaces";
+import { Role } from "../../src/enums";
 import { AfterimageClient } from "../../packages/sdk/src";
 import { routeApiRequest } from "../../src/routes";
-
-const ids = {
-  organization: "10000000-0000-4000-8000-000000000101",
-  project: "10000000-0000-4000-8000-000000000102",
-  connector: "10000000-0000-4000-8000-000000000103",
-  source: "10000000-0000-4000-8000-000000000104",
-  audit: "10000000-0000-4000-8000-000000000105",
-};
-
-async function createDependencies() {
-  const database = createMemoryDatabase();
-  const repositories = createMemoryRepositories(database);
-  await repositories.organizations.insert({
-    id: ids.organization,
-    name: "Synthetic organization",
-    createdAt: "2026-01-01T00:00:00.000Z",
-  });
-  await repositories.memberships.upsert({
-    organizationId: ids.organization,
-    userId: "synthetic-user-01",
-    role: Role.Operator,
-    createdAt: "2026-01-01T00:00:00.000Z",
-  });
-  await repositories.projects.insert({
-    id: ids.project,
-    organizationId: ids.organization,
-    name: "Synthetic project",
-    description: "Test fixture",
-    createdAt: "2026-01-01T00:00:00.000Z",
-  });
-  await repositories.connectors.insert({
-    id: ids.connector,
-    organizationId: ids.organization,
-    projectId: ids.project,
-    name: "Synthetic source connector",
-    systemKind: SystemKind.ObjectStore,
-    endpointRef: "fixture/source-store",
-    createdAt: "2026-01-01T00:00:00.000Z",
-  });
-  let idIndex = 0;
-  const generatedIds = [ids.source, ids.audit];
-  let transactionOrganizationId: string | null = null;
-  const memoryUnitOfWork = createMemoryUnitOfWork(database);
-  const unitOfWork: UnitOfWork = {
-    transaction<T>(organizationId, work) {
-      transactionOrganizationId = organizationId;
-      return memoryUnitOfWork.transaction(organizationId, work);
-    },
-  };
-  return {
-    database,
-    repositories,
-    getTransactionOrganizationId: () => transactionOrganizationId,
-    dependencies: {
-      authenticator: {
-        authenticate: async (credential: string | null) =>
-          credential === "synthetic-token" ? { userId: "synthetic-user-01" } : null,
-      },
-      memberships: repositories.memberships,
-      unitOfWork,
-      ids: { next: () => generatedIds[idIndex++] ?? ids.audit },
-      clock: { now: () => new Date("2026-01-01T00:00:00.000Z") },
-    },
-  };
-}
+import { API_FIXTURE_IDS as ids, createApiFixture } from "./fixtures";
 
 describe("authenticated source registration API", () => {
   it("registers a source through the shared SDK and returns a safe view", async () => {
-    const { database, dependencies, getTransactionOrganizationId } = await createDependencies();
+    const { database, dependencies, getTransactionOrganizationId } = await createApiFixture();
     const client = new AfterimageClient({
       baseUrl: "https://api.test",
       requestId: () => "request-source-01",
@@ -114,7 +47,7 @@ describe("authenticated source registration API", () => {
   });
 
   it("lists tenant sources through the shared SDK with pagination and safe views", async () => {
-    const { database, repositories, dependencies, getTransactionOrganizationId } = await createDependencies();
+    const { database, repositories, dependencies, getTransactionOrganizationId } = await createApiFixture();
     await repositories.sources.insert({
       id: ids.source,
       organizationId: ids.organization,
@@ -164,7 +97,7 @@ describe("authenticated source registration API", () => {
   });
 
   it("requires authentication before reading tenant-scoped data", async () => {
-    const { dependencies } = await createDependencies();
+    const { dependencies } = await createApiFixture();
     const request = new Request("https://api.test/api/v1/sources", {
       method: "POST",
       headers: { "x-afterimage-organization": ids.organization },
@@ -186,7 +119,7 @@ describe("authenticated source registration API", () => {
   });
 
   it("does not treat a caller-selected organization as proof of membership", async () => {
-    const { database, dependencies } = await createDependencies();
+    const { database, dependencies } = await createApiFixture();
     const request = new Request("https://api.test/api/v1/sources", {
       method: "POST",
       headers: {
@@ -208,7 +141,7 @@ describe("authenticated source registration API", () => {
   });
 
   it("rejects a tenant member without source-management permission", async () => {
-    const { database, dependencies } = await createDependencies();
+    const { database, dependencies } = await createApiFixture();
     await dependencies.memberships.upsert({
       organizationId: ids.organization,
       userId: "synthetic-user-01",
