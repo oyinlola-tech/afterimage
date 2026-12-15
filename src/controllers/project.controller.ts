@@ -1,4 +1,4 @@
-import { HEADERS } from "../../packages/contracts/src/constants";
+import { HEADERS, HTTP_STATUS } from "../../packages/contracts/src/constants";
 import { projectListResponseSchema, projectResponseSchema } from "../../packages/contracts/src/schemas";
 import type { ProjectView } from "../../packages/contracts/src/types";
 import { listProjectsQuery, createProjectCommand } from "../services/projects";
@@ -19,7 +19,7 @@ export async function createProjectController(
     });
     const project = await createProjectCommand(context, await readJsonBody(request), dependencies);
     const response = projectResponseSchema.parse({ data: toProjectView(project), requestId });
-    return Response.json(response, { status: 201, headers: { [HEADERS.requestId]: requestId } });
+    return Response.json(response, { status: HTTP_STATUS.Created, headers: { [HEADERS.requestId]: requestId } });
   } catch (error) {
     return writeErrorResponse(error, requestId);
   }

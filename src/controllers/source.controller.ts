@@ -1,4 +1,4 @@
-import { HEADERS } from "../../packages/contracts/src/constants";
+import { HEADERS, HTTP_STATUS } from "../../packages/contracts/src/constants";
 import { sourceResponseSchema } from "../../packages/contracts/src/schemas";
 import type { SourceView } from "../../packages/contracts/src/types";
 import { registerSourceCommand } from "../services/sources";
@@ -30,7 +30,7 @@ export async function registerSourceController(
       createdAt: source.createdAt,
     };
     const response = sourceResponseSchema.parse({ data, requestId });
-    return Response.json(response, { status: 201, headers: { [HEADERS.requestId]: requestId } });
+    return Response.json(response, { status: HTTP_STATUS.Created, headers: { [HEADERS.requestId]: requestId } });
   } catch (error) {
     return writeErrorResponse(error, requestId);
   }

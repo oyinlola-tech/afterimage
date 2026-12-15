@@ -2,6 +2,7 @@ import { Permission, Role } from "../enums";
 
 const read = [
   Permission.ProjectRead,
+  Permission.ConnectorRead,
   Permission.LineageRead,
   Permission.DeletionRead,
   Permission.ReceiptRead,

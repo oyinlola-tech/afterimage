@@ -5,3 +5,4 @@ export * from "./resurrection";
 export * from "./receipts";
 export * from "./projects";
 export * from "./sources";
+export * from "./connectors";

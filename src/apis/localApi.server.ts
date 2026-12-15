@@ -1,6 +1,6 @@
 import { createServer, type IncomingMessage } from "node:http";
 import { randomUUID } from "node:crypto";
-import { HEADERS, LIMITS } from "../../packages/contracts/src/constants";
+import { API_METHODS, HEADERS, LIMITS } from "../../packages/contracts/src/constants";
 import { writeErrorResponse } from "../controllers/http.controller";
 import { invalidJson, payloadTooLarge } from "../errors";
 import { loadApiConfig } from "../configs";
@@ -29,8 +29,10 @@ const server = createServer(async (incoming, outgoing) => {
     const candidateId = headers.get(HEADERS.requestId);
     const requestId = candidateId && candidateId.length <= 128 ? candidateId : randomUUID();
     headers.set(HEADERS.requestId, requestId);
-    const method = incoming.method ?? "GET";
-    const body = method === "GET" || method === "HEAD" ? undefined : await readRequestBody(incoming);
+    const method = incoming.method ?? API_METHODS.Get;
+    const body = method === API_METHODS.Get || method === API_METHODS.Head
+      ? undefined
+      : await readRequestBody(incoming);
     const host = incoming.headers.host ?? "127.0.0.1";
     const request = new Request(`http://${host}${incoming.url ?? "/"}`, { method, headers, body });
     const response = await routeApiRequestWithRuntime(request, requestId);

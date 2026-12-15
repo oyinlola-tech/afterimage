@@ -1,5 +1,5 @@
 import type { APIGatewayProxyEventV2, APIGatewayProxyResultV2 } from "aws-lambda";
-import { HEADERS } from "../../../packages/contracts/src/constants";
+import { API_METHODS, HEADERS } from "../../../packages/contracts/src/constants";
 import { routeApiRequestWithRuntime } from "../apiRuntime";
 
 export async function handler(event: APIGatewayProxyEventV2): Promise<APIGatewayProxyResultV2> {
@@ -17,7 +17,7 @@ export async function handler(event: APIGatewayProxyEventV2): Promise<APIGateway
   const request = new Request(`${url}${event.rawQueryString ? `?${event.rawQueryString}` : ""}`, {
     method,
     headers,
-    body: method === "GET" || method === "HEAD" ? undefined : body,
+    body: method === API_METHODS.Get || method === API_METHODS.Head ? undefined : body,
   });
   const response = await routeApiRequestWithRuntime(request, requestId);
   return {

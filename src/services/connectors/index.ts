@@ -1,2 +1,2 @@
-export * from "./commands";
-export * from "./queries";
+export { registerConnectorCommand } from "./commands";
+export { listConnectorsQuery } from "./queries";
