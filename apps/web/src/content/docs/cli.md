@@ -1,6 +1,6 @@
 # CLI reference
 
-The CLI supports project configuration, API availability, project creation/listing, connector reference creation/listing, and source listing. It uses the shared `@afterimage/sdk` HTTP client. OAuth login, provider connections, deletion, verification, resurrection, and receipt commands are not implemented yet.
+The CLI supports project configuration, API availability, project creation/listing, connector reference creation/listing, source listing, and source lineage inspection/recording. It uses the shared `@afterimage/sdk` HTTP client. OAuth login, provider connections, deletion, verification, resurrection, and receipt commands are not implemented yet.
 
 ## Install and run from this workspace
 
@@ -23,6 +23,8 @@ node apps/cli/dist/cli.mjs --help
 | `afterimage connectors list` | List connector references for the configured or selected project. |
 | `afterimage connectors create --name <name> --kind <kind> --endpoint-ref <reference>` | Register non-secret connector metadata for a project. |
 | `afterimage sources list` | List source metadata, optionally filtered with `--project-id`. |
+| `afterimage lineage show <source-id>` | Show a source and its registered derived artifacts. |
+| `afterimage lineage record <source-id> --project-id <id> --connector-id <id> --kind <kind> --locator <reference>` | Record an artifact and its parent relationships. |
 
 For CI, initialize without prompts:
 
@@ -33,4 +35,4 @@ afterimage status --json
 
 For feature commands, provide a short-lived Cognito access token as `AFTERIMAGE_TOKEN` through a secure environment mechanism. Use `AFTERIMAGE_ORGANIZATION_ID` to override the configured organization, `AFTERIMAGE_API_URL` to override the API URL, and `AFTERIMAGE_CONFIG` to select another config path. The CLI does not yet implement OAuth login or token storage.
 
-The API also implements authenticated project create/list, connector reference create/list, and source register/list. Connector registration stores a non-secret endpoint reference and does not connect to a provider or discover data. The status response confirms only that the status route handled the request; it does not indicate database readiness or prove that deletion workflows are available. Feature commands require Cognito and PostgreSQL configuration, plus provisioned user and organization membership rows.
+The API also implements authenticated project create/list, connector reference create/list, source register/list, and artifact lineage record/read operations. Connector and artifact registration store metadata and non-secret references; they do not connect to providers or inspect document contents. The status response confirms only that the status route handled the request; it does not indicate database readiness or prove that deletion workflows are available. Feature commands require Cognito and PostgreSQL configuration, plus provisioned user and organization membership rows.

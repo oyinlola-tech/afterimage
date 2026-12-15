@@ -1,6 +1,6 @@
 # Availability
 
-Afterimage is in development. The marketing site and dashboard screens are illustrative previews. The API has Cognito-authenticated project and connector metadata create/list plus source register/list operations backed by PostgreSQL adapters when configured. The migration is unapplied, users and organization memberships must be provisioned separately, and there is no deployed product backend, provider connector, or operational deletion workflow.
+Afterimage is in development. The marketing site and dashboard screens are illustrative previews. The API has Cognito-authenticated project and connector metadata create/list, source register/list, and artifact lineage record/read operations backed by PostgreSQL adapters when configured. The migration is unapplied, users and organization memberships must be provisioned separately, and there is no deployed product backend, provider connector, or operational deletion workflow.
 
 ## In the preview demo
 
@@ -9,9 +9,9 @@ Afterimage is in development. The marketing site and dashboard screens are illus
 | Landing site and documentation        | Available as a local web app; public deployment is not verified |
 | Illustrative RAG scenario and screens | Static previews only, synthetic data |
 | Domain use cases                       | Partial in-memory lineage, deletion-request, verification and resurrection code; lifecycle routes are not implemented |
-| CLI                                   | `init`, `status`, `doctor`, `project list/create`, `connectors list/create`, and `sources list` exist; connector commands manage endpoint references only; build/runtime are not verified; OAuth login is absent |
-| API                                   | `GET /api/v1/status`; authenticated project, connector metadata, and source operations are composed in local/Lambda handlers when configured |
-| PostgreSQL                            | Initial Drizzle schema/migration and connection helper; project/connector/source/membership/audit adapters exist; migration unapplied and DB behavior unverified |
+| CLI                                   | `init`, `status`, `doctor`, `project list/create`, `connectors list/create`, `sources list`, and `lineage show/record` exist; connector commands manage endpoint references only; build/runtime are not verified; OAuth login is absent |
+| API                                   | `GET /api/v1/status`; authenticated project, connector metadata, source, and artifact lineage operations are composed in local/Lambda handlers when configured |
+| PostgreSQL                            | Initial Drizzle schema/migration and connection helper; project/connector/source/artifact/lineage-edge/membership/audit adapters exist; migration unapplied and DB behavior unverified |
 | Authentication                       | Cognito access-token validation on feature routes; user provisioning, organization membership workflows, and dashboard login are not implemented |
 | Connectors                            | Tenant-scoped metadata registration/listing is implemented; no real/simulated provider adapter or credential store is implemented |
 | Durable deletion and verification     | Not available; tombstones and outcomes are in memory only |
