@@ -14,6 +14,7 @@ import type {
   VerificationRun,
 } from "../models";
 import type { Page, PageRequest } from "../types";
+import type { Authenticator, Clock, IdGenerator } from "./ports";
 
 export type Filter<T> = Partial<Pick<T, Exclude<keyof T, "organizationId">>>;
 
@@ -36,6 +37,14 @@ export interface MembershipRepository {
   listByOrganization(organizationId: string): Promise<Membership[]>;
 }
 
+export type FeatureRouteDependencies = {
+  authenticator: Authenticator;
+  memberships: MembershipRepository;
+  unitOfWork: CatalogUnitOfWork;
+  ids: IdGenerator;
+  clock: Clock;
+};
+
 export interface Repositories {
   organizations: OrganizationRepository;
   memberships: MembershipRepository;
@@ -52,5 +61,22 @@ export interface Repositories {
 }
 
 export interface UnitOfWork {
-  transaction<T>(work: (repositories: Repositories) => Promise<T>): Promise<T>;
+  transaction<T>(
+    organizationId: string,
+    work: (repositories: Repositories) => Promise<T>,
+  ): Promise<T>;
+}
+
+export type CatalogRepositories = {
+  projects: Pick<TenantRepository<Project>, "insert" | "findById" | "list">;
+  sources: Pick<TenantRepository<Source>, "insert" | "findAll" | "list">;
+  connectors: Pick<TenantRepository<Connector>, "insert" | "findById" | "list">;
+  auditEvents: Pick<TenantRepository<AuditEvent>, "insert">;
+};
+
+export interface CatalogUnitOfWork {
+  transaction<T>(
+    organizationId: string,
+    work: (repositories: CatalogRepositories) => Promise<T>,
+  ): Promise<T>;
 }
