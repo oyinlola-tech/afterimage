@@ -34,6 +34,15 @@ export const ERROR_MESSAGES = {
   PermissionDenied: "Permission denied",
   AuthenticationRequired: "Authentication required",
   SourceLegalHold: "Source is under legal hold",
+  SourceAlreadyRegistered: "Source reference is already registered by this connector",
+  IdempotencyKeyReused: "Idempotency key was already used for a different request",
+  TombstoneAlreadyExists: "A deletion tombstone already exists for this source",
+  VerificationScopeMissingIdentity: "Verification scope must include the source identity",
+  VerificationScopeTooLarge: "Verification scope exceeds the configured maximum",
+  ArtifactProjectMismatch: "Source, connector, and project must share the same tenant and project",
+  DuplicateParentArtifacts: "Parent artifacts must be unique",
+  ParentArtifactSourceMismatch: "Parent artifact must belong to this source",
+  ArtifactIdentifierAlreadyExists: "Artifact identifier already exists",
 } as const;
 
 export const CONFIGURATION_ERROR_MESSAGES = {

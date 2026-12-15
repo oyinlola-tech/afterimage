@@ -29,7 +29,7 @@ import type {
   SourceResponse,
 } from "../../contracts/src/types";
 import { API_METHODS, API_V1_PREFIX, API_PATHS, HEADERS, HTTP_STATUS } from "../../contracts/src/constants";
-import { AfterimageApiError } from "./errors";
+import { AfterimageApiError, SDK_ERROR_CODES, SDK_ERROR_MESSAGES } from "./errors";
 
 export type ClientOptions = {
   baseUrl: string;
@@ -127,8 +127,8 @@ export class AfterimageClient {
       const parsed = apiErrorSchema.safeParse(payload);
       throw new AfterimageApiError(
         response.status,
-        parsed.success ? parsed.data.error.code : "unexpected_response",
-        parsed.success ? parsed.data.error.message : "The API request failed",
+        parsed.success ? parsed.data.error.code : SDK_ERROR_CODES.UnexpectedResponse,
+        parsed.success ? parsed.data.error.message : SDK_ERROR_MESSAGES.RequestFailed,
       );
     }
     return payload as T;
