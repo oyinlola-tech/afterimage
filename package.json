@@ -1,0 +1,26 @@
+{
+  "name": "afterimage",
+  "version": "0.1.0",
+  "private": true,
+  "packageManager": "pnpm@11.24.0",
+  "scripts": {
+    "dev": "pnpm --filter @afterimage/web dev",
+    "build": "pnpm --filter @afterimage/web build",
+    "lint": "eslint .",
+    "format:check": "prettier --check .",
+    "typecheck": "pnpm --filter @afterimage/web typecheck && pnpm --filter @afterimage/engine typecheck && pnpm --filter @afterimage/contracts typecheck",
+    "test": "vitest run",
+    "test:e2e": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.58.2",
+    "@types/node": "^22.19.0",
+    "@types/react": "^19.2.7",
+    "@types/react-dom": "^19.2.3",
+    "eslint": "^10.17.0",
+    "eslint-config-next": "^16.5.1",
+    "prettier": "^3.7.4",
+    "typescript": "^6.0.2",
+    "vitest": "^4.0.15"
+  }
+}
