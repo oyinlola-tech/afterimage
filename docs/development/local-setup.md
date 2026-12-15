@@ -2,7 +2,7 @@
 
 ## Prerequisites
 
-- Node.js 22 or later.
+- Node.js 24 or later.
 - pnpm 11.24.0 (matches `package.json`).
 - GitHub access for automated quality checks.
 
@@ -15,7 +15,9 @@ pnpm install
 pnpm dev
 ```
 
-Open `http://localhost:3000`. The marketing page runs without AWS credentials. It is not a deployed application console and does not execute deletion workflows.
+Open `http://localhost:3000`. The local API listens on `http://127.0.0.1:4000`. `GET /api/v1/status` works without external services. Project create/list and source list/register routes compose Cognito access-token verification with PostgreSQL membership and persistence when configured; they require `DATABASE_URL`, `COGNITO_USER_POOL_ID`, and `COGNITO_APP_CLIENT_ID`, plus matching user, organization, and membership rows. List routes support bounded pagination; source listing also supports a project filter. Other lifecycle workflows are not yet exposed.
+
+The CLI supports `afterimage sources list` through the same SDK route. Configure `organizationId` with `afterimage init --organization-id <uuid>` or `AFTERIMAGE_ORGANIZATION_ID`, and provide a short-lived Cognito access token through `AFTERIMAGE_TOKEN`. OAuth login and protected token storage are not implemented yet.
 
 ## Automated checks
 
@@ -23,8 +25,8 @@ Project instruction: run all tests, Playwright, lint, formatting, type checks, a
 
 ## Environment and AWS
 
-`.env.example` is a placeholder for future configuration. No database, authentication provider, AWS integration, or cloud environment is required to view the current page. Do not provision resources or add credentials until the deployment architecture and expected costs are reviewed. Never put AWS secrets in browser-visible variables.
+The PostgreSQL migration and Drizzle schema are an early database foundation; project, membership, connector lookup, source, and audit adapters exist, and no migration has been applied or verified. No database or AWS credentials are required to view the current page. Before using the feature routes, review the migration and apply it to a disposable database with `psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f migrations/0001_initial.sql`. Cognito access tokens are verified server-side; the API sets `app.organization_id` from the authenticated member context for each transaction. Do not provision resources or add credentials until the deployment architecture and expected costs are reviewed. Never put AWS secrets in browser-visible variables.
 
 ## Frontend implementation guidance
 
-Read [the frontend product brief](frontend-product-brief.md) and [system overview](../architecture/system-overview.md) before building app screens. The backend contracts are not complete yet. Use clearly labeled synthetic fixtures for UI development and avoid presenting fixtures or the current marketing visualization as live provider results.
+Read [the frontend product brief](frontend-product-brief.md) and [system architecture](../architecture/system-architecture.md) before building app screens. Shared schemas and transport are emerging, but the production API is not available yet. Use clearly labeled synthetic fixtures for UI development and avoid presenting fixtures or the current marketing visualization as live provider results.

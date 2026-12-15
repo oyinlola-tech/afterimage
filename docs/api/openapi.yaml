@@ -1,0 +1,480 @@
+openapi: 3.1.0
+info:
+  title: Afterimage API
+  version: 1.0.0
+  description: Versioned API contract. Status is public; project and source operations require Cognito authentication, organization membership, and PostgreSQL configuration.
+servers:
+  - url: https://api.example.invalid
+paths:
+  /api/v1/status:
+    get:
+      operationId: getApiStatus
+      summary: Check API process availability
+      responses:
+        '200':
+          description: The API route process handled the request.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StatusResponse'
+        '404':
+          description: The requested API route does not exist.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /api/v1/sources:
+    get:
+      operationId: listSources
+      summary: List sources visible in the selected organization
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: x-afterimage-organization
+          in: header
+          required: true
+          schema: { type: string, format: uuid }
+        - name: limit
+          in: query
+          required: false
+          schema: { type: integer, minimum: 1, maximum: 200, default: 50 }
+        - name: offset
+          in: query
+          required: false
+          schema: { type: integer, minimum: 0, default: 0 }
+        - name: projectId
+          in: query
+          required: false
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: A tenant-scoped page of source metadata; fingerprint digests are omitted.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SourceListResponse' }
+        '400':
+          description: Invalid pagination or project filter.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+        '401':
+          description: Authentication is missing or invalid.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+        '403':
+          description: The user lacks organization membership or project-read permission.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+        '503':
+          description: Cognito or database runtime configuration is unavailable.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+    post:
+      operationId: registerSource
+      summary: Register a source in a project
+      description: Requires an authenticated organization member and a configured API composition. Accepts a SHA-256 digest only; source document contents must not be sent.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: x-afterimage-organization
+          in: header
+          required: true
+          schema: { type: string, format: uuid }
+        - name: x-request-id
+          in: header
+          required: false
+          schema: { type: string, maxLength: 128 }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegisterSourceRequest'
+      responses:
+        '201':
+          description: Source registered and audit event recorded.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SourceResponse'
+        '400':
+          description: Invalid request.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+        '401':
+          description: Authentication is missing or invalid.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+        '403':
+          description: The user lacks organization membership or permission.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+        '409':
+          description: The source reference already exists for this connector.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+        '413':
+          description: Request body exceeds the configured size limit.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+        '503':
+          description: Cognito or database runtime configuration is unavailable.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+  /api/v1/projects:
+    get:
+      operationId: listProjects
+      summary: List projects in the selected organization
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: x-afterimage-organization
+          in: header
+          required: true
+          schema: { type: string, format: uuid }
+        - name: limit
+          in: query
+          required: false
+          schema: { type: integer, minimum: 1, maximum: 200, default: 50 }
+        - name: offset
+          in: query
+          required: false
+          schema: { type: integer, minimum: 0, default: 0 }
+      responses:
+        '200':
+          description: A page of projects visible to the authenticated organization member.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ProjectListResponse' }
+        '401':
+          description: Authentication is missing or invalid.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+        '403':
+          description: The user lacks organization membership or project-read permission.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+        '503':
+          description: Cognito or database runtime configuration is unavailable.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+    post:
+      operationId: createProject
+      summary: Create a project in the selected organization
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: x-afterimage-organization
+          in: header
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CreateProjectRequest' }
+      responses:
+        '201':
+          description: Project created.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ProjectResponse' }
+        '401':
+          description: Authentication is missing or invalid.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+        '403':
+          description: The user lacks project-management permission.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+        '503':
+          description: Cognito or database runtime configuration is unavailable.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+  /api/v1/connectors:
+    get:
+      operationId: listConnectors
+      summary: List configured connector references for a project
+      description: Lists endpoint references only. This does not establish a provider connection or perform source discovery.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: x-afterimage-organization
+          in: header
+          required: true
+          schema: { type: string, format: uuid }
+        - name: projectId
+          in: query
+          required: true
+          schema: { type: string, format: uuid }
+        - name: limit
+          in: query
+          required: false
+          schema: { type: integer, minimum: 1, maximum: 200, default: 50 }
+        - name: offset
+          in: query
+          required: false
+          schema: { type: integer, minimum: 0, default: 0 }
+      responses:
+        '200':
+          description: A tenant-scoped page of connector references.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ConnectorListResponse' }
+        '400':
+          description: Invalid project filter or pagination.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+        '401':
+          description: Authentication is missing or invalid.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+        '403':
+          description: The user lacks membership or connector-read permission.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+        '503':
+          description: Cognito or database runtime configuration is unavailable.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+    post:
+      operationId: registerConnector
+      summary: Register a connector endpoint reference
+      description: Stores connector metadata only. Credentials and provider operations are not accepted by this endpoint.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: x-afterimage-organization
+          in: header
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/RegisterConnectorRequest' }
+      responses:
+        '201':
+          description: Connector reference registered and audit event recorded.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ConnectorResponse' }
+        '400':
+          description: Invalid connector metadata.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+        '401':
+          description: Authentication is missing or invalid.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+        '403':
+          description: The user lacks connector-management permission.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+        '404':
+          description: The project is outside the selected organization or does not exist.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+        '413':
+          description: Request body exceeds the configured size limit.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+        '503':
+          description: Cognito or database runtime configuration is unavailable.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+  schemas:
+    StatusResponse:
+      type: object
+      additionalProperties: false
+      required: [data, requestId]
+      properties:
+        data:
+          type: object
+          additionalProperties: false
+          required: [service, status, apiVersion]
+          properties:
+            service: { const: afterimage-api }
+            status: { const: available }
+            apiVersion: { const: v1 }
+        requestId: { type: string, minLength: 1 }
+    RegisterSourceRequest:
+      type: object
+      additionalProperties: false
+      required: [projectId, connectorId, name, externalRef, fingerprintDigest]
+      properties:
+        projectId: { type: string, format: uuid }
+        connectorId: { type: string, format: uuid }
+        name: { type: string, minLength: 1, maxLength: 120 }
+        externalRef: { type: string, minLength: 1, maxLength: 512 }
+        fingerprintDigest: { type: string, pattern: '^[a-fA-F0-9]{64}$', description: SHA-256 hex digest; do not send source document contents. }
+    SourceResponse:
+      type: object
+      additionalProperties: false
+      required: [data, requestId]
+      properties:
+        requestId: { type: string, minLength: 1 }
+        data:
+          type: object
+          additionalProperties: false
+          required: [id, projectId, connectorId, name, externalRef, legalHold, deletedAt, createdAt]
+          properties:
+            id: { type: string, format: uuid }
+            projectId: { type: string, format: uuid }
+            connectorId: { type: string, format: uuid }
+            name: { type: string }
+            externalRef: { type: string }
+            legalHold: { type: boolean }
+            deletedAt: { type: [string, 'null'], format: date-time }
+            createdAt: { type: string, format: date-time }
+    SourceListResponse:
+      type: object
+      additionalProperties: false
+      required: [data, requestId]
+      properties:
+        requestId: { type: string, minLength: 1 }
+        data:
+          type: object
+          additionalProperties: false
+          required: [items, total, limit, offset]
+          properties:
+            items:
+              type: array
+              items: { $ref: '#/components/schemas/SourceResponse/properties/data' }
+            total: { type: integer, minimum: 0 }
+            limit: { type: integer, minimum: 1 }
+            offset: { type: integer, minimum: 0 }
+    CreateProjectRequest:
+      type: object
+      additionalProperties: false
+      required: [name]
+      properties:
+        name: { type: string, minLength: 1, maxLength: 120 }
+        description: { type: string, maxLength: 2000, default: '' }
+    ProjectView:
+      type: object
+      additionalProperties: false
+      required: [id, name, description, createdAt]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string, minLength: 1, maxLength: 120 }
+        description: { type: string }
+        createdAt: { type: string, format: date-time }
+    ProjectResponse:
+      type: object
+      additionalProperties: false
+      required: [data, requestId]
+      properties:
+        data: { $ref: '#/components/schemas/ProjectView' }
+        requestId: { type: string, minLength: 1 }
+    ProjectListResponse:
+      type: object
+      additionalProperties: false
+      required: [data, requestId]
+      properties:
+        data:
+          type: object
+          additionalProperties: false
+          required: [items, total, limit, offset]
+          properties:
+            items:
+              type: array
+              items: { $ref: '#/components/schemas/ProjectView' }
+            total: { type: integer, minimum: 0 }
+            limit: { type: integer, minimum: 1 }
+            offset: { type: integer, minimum: 0 }
+    RegisterConnectorRequest:
+      type: object
+      additionalProperties: false
+      required: [projectId, name, systemKind, endpointRef]
+      properties:
+        projectId: { type: string, format: uuid }
+        name: { type: string, minLength: 1, maxLength: 120 }
+        systemKind: { type: string, enum: [object_store, vector_store, search_index, cache, backup, other] }
+        endpointRef: { type: string, minLength: 1, maxLength: 512, description: Non-secret reference; do not put credentials here. }
+    ConnectorView:
+      type: object
+      additionalProperties: false
+      required: [id, projectId, name, systemKind, endpointRef, createdAt]
+      properties:
+        id: { type: string, format: uuid }
+        projectId: { type: string, format: uuid }
+        name: { type: string }
+        systemKind: { type: string, enum: [object_store, vector_store, search_index, cache, backup, other] }
+        endpointRef: { type: string }
+        createdAt: { type: string, format: date-time }
+    ConnectorResponse:
+      type: object
+      additionalProperties: false
+      required: [data, requestId]
+      properties:
+        data: { $ref: '#/components/schemas/ConnectorView' }
+        requestId: { type: string, minLength: 1 }
+    ConnectorListResponse:
+      type: object
+      additionalProperties: false
+      required: [data, requestId]
+      properties:
+        data:
+          type: object
+          additionalProperties: false
+          required: [items, total, limit, offset]
+          properties:
+            items:
+              type: array
+              items: { $ref: '#/components/schemas/ConnectorView' }
+            total: { type: integer, minimum: 0 }
+            limit: { type: integer, minimum: 1 }
+            offset: { type: integer, minimum: 0 }
+    ErrorResponse:
+      type: object
+      additionalProperties: false
+      required: [error, requestId]
+      properties:
+        requestId: { type: string, minLength: 1 }
+        error:
+          type: object
+          additionalProperties: false
+          required: [code, message, details]
+          properties:
+            code: { type: string, enum: [validation_error, unauthenticated, forbidden, not_found, conflict, legal_hold, payload_too_large, service_unavailable, internal_error] }
+            message: { type: string }
+            details:
+              type: array
+              items:
+                type: object
+                additionalProperties: false
+                required: [path, message]
+                properties:
+                  path: { type: string }
+                  message: { type: string }
