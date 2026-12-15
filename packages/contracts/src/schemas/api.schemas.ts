@@ -1,0 +1,161 @@
+import { z } from "zod";
+import { API_INFO, LIMITS } from "../constants";
+import { ArtifactKind, ObservationOutcome, Role, SystemKind } from "../enums";
+
+const id = z.uuid();
+const name = z.string().trim().min(1).max(LIMITS.nameMaxLength);
+const externalRef = z.string().trim().min(1).max(LIMITS.externalRefMaxLength);
+const fingerprintDigest = z.string().regex(/^[a-f0-9]{64}$/i);
+
+export const roleSchema = z.enum(Role);
+export const systemKindSchema = z.enum(SystemKind);
+export const artifactKindSchema = z.enum(ArtifactKind);
+export const observationOutcomeSchema = z.enum(ObservationOutcome);
+
+export const createOrganizationSchema = z.strictObject({ name });
+export const addMemberSchema = z.strictObject({ userId: externalRef, role: roleSchema });
+
+export const createProjectSchema = z.strictObject({
+  name,
+  description: z.string().trim().max(LIMITS.descriptionMaxLength).default(""),
+});
+export const listProjectsSchema = z.strictObject({
+  limit: z.coerce.number().int().min(1).max(LIMITS.pageSizeMax).default(LIMITS.pageSizeDefault),
+  offset: z.coerce.number().int().min(0).default(0),
+});
+export const listConnectorsSchema = z.strictObject({
+  projectId: id,
+  limit: z.coerce.number().int().min(1).max(LIMITS.pageSizeMax).default(LIMITS.pageSizeDefault),
+  offset: z.coerce.number().int().min(0).default(0),
+});
+
+export const registerSourceSchema = z.strictObject({
+  projectId: id,
+  connectorId: id,
+  name,
+  externalRef,
+  fingerprintDigest,
+});
+export const listSourcesSchema = z.strictObject({
+  projectId: id.optional(),
+  limit: z.coerce.number().int().min(1).max(LIMITS.pageSizeMax).default(LIMITS.pageSizeDefault),
+  offset: z.coerce.number().int().min(0).default(0),
+});
+
+export const registerConnectorSchema = z.strictObject({
+  projectId: id,
+  name,
+  systemKind: systemKindSchema,
+  endpointRef: externalRef,
+});
+
+export const recordArtifactSchema = z.strictObject({
+  projectId: id,
+  sourceId: id,
+  parentArtifactIds: z.array(id).max(LIMITS.lineageParentsMax).default([]),
+  connectorId: id,
+  kind: artifactKindSchema,
+  locator: externalRef,
+});
+
+export const requestDeletionSchema = z.strictObject({
+  sourceId: id,
+  reason: z.string().trim().min(1).max(LIMITS.reasonMaxLength),
+  idempotencyKey: z.string().min(1).max(LIMITS.idempotencyKeyMaxLength),
+});
+
+export const tenantIdSchema = z.uuid();
+
+export const runVerificationSchema = z.strictObject({ deletionId: id });
+export const issueReceiptSchema = z.strictObject({ deletionId: id });
+export const setLegalHoldSchema = z.strictObject({ sourceId: id, held: z.boolean() });
+
+export const checkResurrectionSchema = z.strictObject({
+  projectId: id,
+  fingerprintDigests: z.array(fingerprintDigest).min(1).max(LIMITS.pageSizeMax),
+});
+
+export const listResurrectionEventsSchema = z.strictObject({
+  projectId: id,
+  limit: z.coerce.number().int().min(1).max(LIMITS.pageSizeMax).default(LIMITS.pageSizeDefault),
+  offset: z.coerce.number().int().min(0).default(0),
+});
+
+export const pageSchema = z.strictObject({
+  limit: z.coerce.number().int().min(1).max(LIMITS.pageSizeMax).default(LIMITS.pageSizeDefault),
+  offset: z.coerce.number().int().min(0).default(0),
+});
+
+export const apiStatusSchema = z.strictObject({
+  data: z.strictObject({
+    service: z.literal(API_INFO.service),
+    status: z.literal(API_INFO.status),
+    apiVersion: z.literal(API_INFO.version),
+  }),
+  requestId: z.string().min(1),
+});
+
+export const sourceViewSchema = z.strictObject({
+  id,
+  projectId: id,
+  connectorId: id,
+  name,
+  externalRef,
+  legalHold: z.boolean(),
+  deletedAt: z.string().datetime().nullable(),
+  createdAt: z.string().datetime(),
+});
+
+export const sourceResponseSchema = z.strictObject({
+  data: sourceViewSchema,
+  requestId: z.string().min(1),
+});
+export const sourceListResponseSchema = z.strictObject({
+  data: z.strictObject({
+    items: z.array(sourceViewSchema),
+    total: z.number().int().nonnegative(),
+    limit: z.number().int().positive(),
+    offset: z.number().int().nonnegative(),
+  }),
+  requestId: z.string().min(1),
+});
+export const projectViewSchema = z.strictObject({
+  id,
+  name,
+  description: z.string(),
+  createdAt: z.string().datetime(),
+});
+export const projectResponseSchema = z.strictObject({ data: projectViewSchema, requestId: z.string().min(1) });
+export const projectListResponseSchema = z.strictObject({
+  data: z.strictObject({
+    items: z.array(projectViewSchema),
+    total: z.number().int().nonnegative(),
+    limit: z.number().int().positive(),
+    offset: z.number().int().nonnegative(),
+  }),
+  requestId: z.string().min(1),
+});
+
+export const connectorViewSchema = z.strictObject({
+  id,
+  projectId: id,
+  name,
+  systemKind: systemKindSchema,
+  endpointRef: externalRef,
+  createdAt: z.string().datetime(),
+});
+export const connectorResponseSchema = z.strictObject({
+  data: connectorViewSchema,
+  requestId: z.string().min(1),
+});
+export const connectorListResponseSchema = z.strictObject({
+  data: z.strictObject({
+    items: z.array(connectorViewSchema),
+    total: z.number().int().nonnegative(),
+    limit: z.number().int().positive(),
+    offset: z.number().int().nonnegative(),
+  }),
+  requestId: z.string().min(1),
+});
+
+export const idParamSchema = z.strictObject({ id });
