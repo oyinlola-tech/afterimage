@@ -10,3 +10,4 @@ export {
   SystemKind,
   type VerificationStatus,
 } from "../../packages/contracts/src/enums";
+export { RuntimeEnvironment } from "./runtime.enums";

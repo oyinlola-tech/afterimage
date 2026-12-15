@@ -5,8 +5,7 @@ import { writeErrorResponse } from "../controllers/http.controller";
 import { invalidJson, payloadTooLarge } from "../errors";
 import { loadApiConfig } from "../configs";
 import { routeApiRequestWithRuntime } from "./apiRuntime";
-
-class RequestBodyTooLargeError extends Error {}
+import { isAppError } from "../../packages/contracts/src/errors";
 
 async function readRequestBody(request: IncomingMessage): Promise<string | undefined> {
   const chunks: Buffer[] = [];
@@ -14,7 +13,7 @@ async function readRequestBody(request: IncomingMessage): Promise<string | undef
   for await (const chunk of request) {
     const buffer = Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk);
     bytes += buffer.byteLength;
-    if (bytes > LIMITS.apiRequestBytesMax) throw new RequestBodyTooLargeError();
+    if (bytes > LIMITS.apiRequestBytesMax) throw payloadTooLarge();
     chunks.push(buffer);
   }
   return bytes ? Buffer.concat(chunks).toString("utf8") : undefined;
@@ -38,10 +37,9 @@ const server = createServer(async (incoming, outgoing) => {
     outgoing.writeHead(response.status, Object.fromEntries(response.headers.entries()));
     outgoing.end(await response.text());
   } catch (error) {
-    const tooLarge = error instanceof RequestBodyTooLargeError;
     const requestId = randomUUID();
     const response = writeErrorResponse(
-      tooLarge ? payloadTooLarge() : invalidJson(),
+      isAppError(error) ? error : invalidJson(),
       requestId,
     );
     outgoing.writeHead(response.status, Object.fromEntries(response.headers.entries()));
