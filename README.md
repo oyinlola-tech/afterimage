@@ -4,18 +4,20 @@ Afterimage is a proposed data lifecycle security product for organizations using
 
 > Deletion isn't done until it stays gone.
 
-The first demo is intended to use a fictional enterprise RAG system and synthetic employee documents only. The current repository milestone is a marketing landing page and engineering scaffold; it does not yet perform production deletion, verification, resurrection monitoring, or receipt signing.
+The first demo is intended to use a fictional enterprise RAG system and synthetic employee documents only. The repository has an early CQRS foundation with in-memory lineage, deletion, verification and resurrection use cases, plus receipt signing primitives. These are not yet a production API or durable deletion system.
 
 ## Run the current landing page
 
-Requirements: Node.js 22+ and pnpm 11.24.0.
+Requirements: Node.js 24+ and pnpm 11.24.0.
 
 ```sh
 pnpm install
 pnpm dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000). No AWS credentials are needed for the local landing page.
+Open [http://localhost:3000](http://localhost:3000). `pnpm dev` starts the Next.js app and the local API on `http://127.0.0.1:4000`. `GET /api/v1/status` works without credentials. Authenticated source listing and registration can be enabled with PostgreSQL and Cognito configuration; see [local setup](docs/development/local-setup.md). No deletion or verification workflow is available through the API yet.
+
+The CLI also supports authenticated project listing/creation and source listing through the shared SDK. OAuth login is not implemented yet; see [CLI architecture](docs/architecture/cli-architecture.md) for current token setup and limitations.
 
 ## Website
 
@@ -23,10 +25,10 @@ The web app in `apps/web` includes the landing page, a page for each product and
 
 ## Product and system documentation
 
-- [Product and system overview](docs/architecture/system-overview.md) — problem, lifecycle, architecture, technologies, security boundaries, reliability, and hackathon context.
+- [System architecture](docs/architecture/system-architecture.md) — product, lifecycle, architecture, technologies, security boundaries, and reliability.
 - [Data flow and deletion lifecycle](docs/architecture/data-flow.md) — lineage, tombstones, async propagation, verification, evidence, and recovery states.
 - [Frontend product brief](docs/development/frontend-product-brief.md) — user journey, screen responsibilities, state language, domain concepts, and accessibility expectations for building the UI.
-- [Implementation status and submission checklist](docs/architecture/implementation-status.md) — implemented vs proposed work and supplied hackathon requirements.
+- [Implementation status and submission checklist](docs/development/implementation-status.md) — implemented vs proposed work and supplied hackathon requirements.
 - [Threat model](docs/security/threat-model.md) — assets, trust boundaries, threats, and required controls.
 - [Local setup](docs/development/local-setup.md) — developer setup and GitHub-only checks policy.
 - [Hosting decision](docs/architecture/decisions/0001-web-hosting.md) — current hosting boundary.
@@ -34,15 +36,17 @@ The web app in `apps/web` includes the landing page, a page for each product and
 ## Repository map
 
 - `apps/web`: Next.js App Router UI.
-- `src`: root Ansofra CQRS backend layers; currently scaffolding.
+- `src`: root Ansofra CQRS backend; partial use cases still use in-memory persistence.
 - `packages/engine`: provider-independent deterministic domain logic.
 - `packages/contracts`: shared client/server schema package.
+- `packages/sdk`: shared versioned HTTP transport for future CLI and dashboard clients.
+- `migrations`: versioned PostgreSQL SQL history; initial migration is not yet applied. Project, source, membership, connector lookup, and audit adapters are present; other entities remain memory-backed.
 - `infrastructure/cdk`: reserved for justified custom AWS resources.
 - `tests`: unit and browser tests.
 
 ## Technology direction
 
-The checked-in web stack uses Next.js 16.5.1, React 19, TypeScript, Tailwind CSS, and Lucide icons. The intended backend is a modular monolith using CQRS, PostgreSQL, Drizzle ORM, Zod contracts, and a pure TypeScript domain engine. The target cloud architecture uses AWS Amplify Gen 3 with selected AWS services such as S3, SQS, Lambda, EventBridge, Bedrock, KMS, and CloudWatch where the implemented workflow needs them. These are target choices, not proof of working integrations. See the status document before relying on any capability.
+The checked-in web stack uses Next.js 16.5.1, React 19, TypeScript, Tailwind CSS, and Lucide icons. The backend foundation uses CQRS, PostgreSQL, Drizzle ORM, Zod contracts, Cognito JWT verification, and a pure TypeScript domain engine. AWS Amplify Gen 3, complete production API workflows, connectors, background workers, and operational dashboard workflows are not wired yet. See the status document before relying on any capability.
 
 ## Quality checks
 
