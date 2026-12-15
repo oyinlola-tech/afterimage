@@ -16,9 +16,9 @@ This document describes the intended lifecycle and the narrower behavior impleme
 
 ## Current code behavior
 
-The in-memory deletion command checks permission, request idempotency, source existence, legal hold, and an existing tombstone. It traverses known artifact descendants, then inserts a requested deletion, tombstone, and audit event in the memory unit of work. It does not call providers, verify retrieval, enqueue jobs, persist records across process restarts, or prove physical erasure.
+The deletion command checks permission, request idempotency, source existence, legal hold, and an existing tombstone. It traverses known artifact descendants, then inserts a requested deletion, tombstone, and audit event. The authenticated API composes these writes in one tenant-scoped PostgreSQL unit of work when configured; an in-memory adapter is used by unit fixtures. Migration application and database execution remain unverified. It does not call providers, verify retrieval, enqueue jobs, or prove physical erasure.
 
-The engine and in-memory use cases include verification classification, tombstone matching, and canonical receipt construction. These are primitives, not a deployed lifecycle. The current HTTP API provides status, project and connector metadata create/list, source register/list, artifact record, and source-lineage read operations; deletion, verification, resurrection, and receipt operations are not exposed.
+The engine and in-memory use cases include verification classification, tombstone matching, and canonical receipt construction. These are primitives, not a deployed lifecycle. The HTTP API exposes status, project and connector metadata create/list, source register/list, artifact record, source-lineage read, and deletion request create/read operations. Verification, resurrection, and receipt operations are not exposed.
 
 ## Outcome language
 

@@ -1,6 +1,6 @@
 # Data flow and deletion lifecycle
 
-This document describes the intended product behavior. Tenant-context resolution, multi-parent lineage, deletion, verification, resurrection matching, and receipt commands have code-level implementations over an in-memory repository. The HTTP API exposes status, project and connector metadata create/list, source register/list, artifact registration, and source-lineage reads. Tenant-scoped PostgreSQL adapters now cover project, connector, source, artifact, lineage-edge, membership, and audit data, but the migration has not been applied or verified; deletion, verification, receipt, and resurrection workflows have no durable adapters or routes. No external connector or background worker is available, so lifecycle execution is not yet deployable. See [implementation status](../development/implementation-status.md).
+This document describes intended product behavior and identifies what is currently wired. The API exposes status, project and connector metadata create/list, source register/list, artifact registration, source-lineage reads, and deletion request create/read. Tenant-scoped PostgreSQL adapters cover project, connector, source, artifact, lineage-edge, deletion request, tombstone, membership, and audit data. The migration and database behavior have not been verified. Verification, receipt, and resurrection remain in-memory or engine-level capabilities without durable API workflows. No external connector or background worker is available, so provider lifecycle execution is not deployable. See [implementation status](../development/implementation-status.md).
 
 ## 1. Inventory and lineage
 
@@ -29,7 +29,7 @@ The graph is illustrative; actual artifact types and provider relationships must
 4. In a transaction, create the deletion request, durable tombstone, audit entry, and dispatch/outbox record (or equivalent reliable enqueue intent).
 5. Return a request ID and accepted/blocked status. “Accepted” means recorded, not completed.
 
-The current use case records the request, tombstone, and audit entry within the in-memory unit of work. It does not create an outbox record or dispatch provider work; those require durable persistence and a queue adapter.
+The current API records the request, scope, tombstone, and audit entry in one tenant-scoped PostgreSQL transaction when configured. It does not create an outbox record or dispatch provider work; those require a queue adapter and reliable enqueue path. The in-memory use case follows the same repository contract.
 
 A tombstone is retained after jobs finish. It provides a durable comparison point for future syncs, restores, and re-ingestion events. It should contain only the minimum identity and policy data needed to prevent resurrection.
 

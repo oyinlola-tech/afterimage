@@ -1,19 +1,19 @@
 # Deletion requests
 
-This page describes the intended workflow. A partial deletion-request command exists in memory, but there is no feature API, durable tombstone store, dispatch worker, or UI action yet. It does not remove a source or its artifacts today.
+The current API can record and read a scoped deletion request. When configured, the request, calculated artifact scope, tombstone, and audit event are written in one tenant-scoped PostgreSQL transaction. This records intent; it does not remove a source or its artifacts, dispatch provider work, or verify retrieval. There is no dashboard action or background worker yet.
 
 ## Creating a request
 
-From the dashboard, open a source and choose **Request deletion**. From the CLI:
+The CLI can submit a request:
 
 ```sh
-afterimage delete --source employee-001 --reason "Erasure request REF-2041"
+afterimage deletion request <source-id> --reason "Erasure request REF-2041" --idempotency-key <key>
 ```
 
-Preview the scope without creating a request:
+Read a previously created request:
 
 ```sh
-afterimage delete --source employee-001 --dry-run
+afterimage deletion get <deletion-id>
 ```
 
 ## What happens when you submit
@@ -21,7 +21,7 @@ afterimage delete --source employee-001 --dry-run
 1. Your identity and organization are taken from your session.
 2. The source, scope, reason and idempotency key are validated.
 3. Retention policies and legal holds are checked.
-4. In a single transaction, Afterimage records the request, the tombstone, an audit entry and the dispatch intent.
+4. In a single transaction, Afterimage records the request, calculated scope, tombstone, and audit entry.
 5. You receive a request ID and an initial state.
 
 ## Request states
@@ -37,8 +37,8 @@ afterimage delete --source employee-001 --dry-run
 
 ## Idempotency
 
-Submitting the same request twice with the same idempotency key returns the original request instead of creating a duplicate. The CLI generates a key automatically; pass `--idempotency-key` to control it.
+Submitting the same source and reason again with the same idempotency key returns the original request instead of creating a duplicate. Pass `--idempotency-key` explicitly; automatic key generation is not implemented.
 
 ## Retries and partial failure
 
-Workers retry failed attempts a bounded number of times. Each retry is a new attempt and earlier attempts are kept. A provider acknowledgement is recorded as “provider action reported”, which is not treated as proof of removal until [verification](verification.md) runs.
+Provider retries and partial-failure tracking are planned but not implemented. A request currently remains in its initial `requested` state. A provider acknowledgement, when provider support is added, must not be treated as proof of removal until [verification](verification.md) runs.

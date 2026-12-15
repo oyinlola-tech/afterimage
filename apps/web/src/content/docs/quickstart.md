@@ -1,6 +1,6 @@
 # Quickstart
 
-The current CLI creates project configuration, checks API availability, and can create/list projects or list registered sources through the shared API. OAuth login, connectors, deletion, and dashboard workflows are not yet available.
+The current CLI creates project configuration, checks API availability, and can create/list projects, connectors and sources, record/read lineage, and request/read deletion through the shared API. OAuth login and dashboard workflows are not yet available.
 
 ## 1. Start the local app and API
 
@@ -32,5 +32,5 @@ The status response confirms only that the status route responded. It does not i
 
 ## Next steps
 
-- Review the intended deletion lifecycle in [deletion requests](deletion.md).
+- Review the current deletion request behavior and limits in [deletion requests](deletion.md).
 - Read the [CLI reference](cli.md) for currently implemented commands.

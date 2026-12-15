@@ -13,6 +13,7 @@ The package currently provides:
 - `project list` and `project create` to manage project records through the same SDK and organization context.
 - `connectors list` and `connectors create` to manage non-secret endpoint references through the same SDK. These commands do not test provider connectivity or perform discovery.
 - `lineage show <source-id>` and `lineage record <source-id>` to read or extend the registered artifact graph through the same API. Artifact locators are references only; contents are never uploaded through these commands.
+- `deletion request <source-id>` and `deletion get <deletion-id>` to create and inspect a scoped request and tombstone. These commands record intent only; they do not execute provider operations or verify deletion.
 - Human-readable and JSON status and source-list output.
 
 The CLI has no login flow, OAuth PKCE, or token persistence. Authenticated project and source commands currently read a short-lived Cognito access token from `AFTERIMAGE_TOKEN`; they never write the token to project config. These commands and config have not been verified by a GitHub Actions run. The status endpoint reports API availability only; it does not report database or provider readiness.
@@ -42,4 +43,4 @@ The CLI may format responses and manage local configuration. Authorization decis
 
 ## Current limitation
 
-The API currently provides status, project and connector metadata list/create, source list/register, artifact registration, and source-lineage reads. Deletion, verification, resurrection, and receipt CLI commands remain pending until their shared API operations are implemented.
+The API currently provides status, project and connector metadata list/create, source list/register, artifact registration, source-lineage reads, and deletion request create/read. Verification, resurrection, and receipt CLI commands remain pending until their shared API operations are implemented.

@@ -15,7 +15,7 @@ pnpm install
 pnpm dev
 ```
 
-Open `http://localhost:3000`. The local API listens on `http://127.0.0.1:4000`. `GET /api/v1/status` works without external services. Project, connector metadata, source, and artifact-lineage routes compose Cognito access-token verification with PostgreSQL membership and persistence when configured; they require `DATABASE_URL`, `COGNITO_USER_POOL_ID`, and `COGNITO_APP_CLIENT_ID`, plus matching user, organization, and membership rows. List routes support bounded pagination; source lineage returns registered artifact references and parent relationships. Deletion and other lifecycle workflows are not yet exposed.
+Open `http://localhost:3000`. The local API listens on `http://127.0.0.1:4000`. `GET /api/v1/status` works without external services. Project, connector metadata, source, artifact-lineage, and deletion-request routes compose Cognito access-token verification with PostgreSQL membership and persistence when configured; they require `DATABASE_URL`, `COGNITO_USER_POOL_ID`, and `COGNITO_APP_CLIENT_ID`, plus matching user, organization, and membership rows. List routes support bounded pagination; source lineage returns registered artifact references and parent relationships. Deletion requests persist scope and tombstones but do not execute providers or run verification.
 
 The CLI supports `afterimage sources list` through the same SDK route. Configure `organizationId` with `afterimage init --organization-id <uuid>` or `AFTERIMAGE_ORGANIZATION_ID`, and provide a short-lived Cognito access token through `AFTERIMAGE_TOKEN`. OAuth login and protected token storage are not implemented yet.
 
