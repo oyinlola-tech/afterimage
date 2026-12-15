@@ -39,14 +39,14 @@ The web app in `apps/web` includes the landing page, a page for each product and
 - `src`: root Ansofra CQRS backend; partial use cases still use in-memory persistence.
 - `packages/engine`: provider-independent deterministic domain logic.
 - `packages/contracts`: shared client/server schema package.
-- `packages/sdk`: shared versioned HTTP transport for future CLI and dashboard clients.
-- `migrations`: versioned PostgreSQL SQL history; initial migration is not yet applied. Project, source, membership, connector lookup, and audit adapters are present; other entities remain memory-backed.
+- `packages/sdk`: shared versioned HTTP transport used by the CLI and intended for the dashboard.
+- `migrations`: versioned PostgreSQL SQL history; initial migration is not yet applied. Project, source, membership, connector, and audit adapters are present; other entities remain memory-backed.
 - `infrastructure/cdk`: reserved for justified custom AWS resources.
 - `tests`: unit and browser tests.
 
 ## Technology direction
 
-The checked-in web stack uses Next.js 16.5.1, React 19, TypeScript, Tailwind CSS, and Lucide icons. The backend foundation uses CQRS, PostgreSQL, Drizzle ORM, Zod contracts, Cognito JWT verification, and a pure TypeScript domain engine. AWS Amplify Gen 3, complete production API workflows, connectors, background workers, and operational dashboard workflows are not wired yet. See the status document before relying on any capability.
+The checked-in web stack uses Next.js 16.5.1, React 19, TypeScript, Tailwind CSS, and Lucide icons. The backend foundation uses CQRS, PostgreSQL, Drizzle ORM, Zod contracts, Cognito JWT verification, and a pure TypeScript domain engine. Connector inventory metadata is available through the API, SDK, and CLI; provider connections are not. AWS Amplify Gen 3, lifecycle API workflows, background workers, and operational dashboard workflows are not wired yet. See the status document before relying on any capability.
 
 ## Quality checks
 

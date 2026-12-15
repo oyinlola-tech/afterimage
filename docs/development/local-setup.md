@@ -25,7 +25,7 @@ Project instruction: run all tests, Playwright, lint, formatting, type checks, a
 
 ## Environment and AWS
 
-The PostgreSQL migration and Drizzle schema are an early database foundation; project, membership, connector lookup, source, and audit adapters exist, and no migration has been applied or verified. No database or AWS credentials are required to view the current page. Before using the feature routes, review the migration and apply it to a disposable database with `psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f migrations/0001_initial.sql`. Cognito access tokens are verified server-side; the API sets `app.organization_id` from the authenticated member context for each transaction. Do not provision resources or add credentials until the deployment architecture and expected costs are reviewed. Never put AWS secrets in browser-visible variables.
+The PostgreSQL migration and Drizzle schema are an early database foundation; project, membership, connector, source, and audit adapters exist, and no migration has been applied or verified. No database or AWS credentials are required to view the current page. Before using the feature routes, review the migration and apply it to a disposable database with `psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f migrations/0001_initial.sql`. Cognito access tokens are verified server-side; the API sets `app.organization_id` from the authenticated member context for each transaction. Do not provision resources or add credentials until the deployment architecture and expected costs are reviewed. Never put AWS secrets in browser-visible variables.
 
 ## Frontend implementation guidance
 

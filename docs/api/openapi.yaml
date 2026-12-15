@@ -2,7 +2,7 @@ openapi: 3.1.0
 info:
   title: Afterimage API
   version: 1.0.0
-  description: Versioned API contract. Status is public; project and source operations require Cognito authentication, organization membership, and PostgreSQL configuration.
+  description: Versioned API contract. Status is public; project, connector and source operations require Cognito authentication, organization membership, and PostgreSQL configuration.
 servers:
   - url: https://api.example.invalid
 paths:

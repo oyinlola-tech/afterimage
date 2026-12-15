@@ -11,6 +11,7 @@ The package currently provides:
 - `doctor` to check the Node.js version, configuration, and status route.
 - `sources list` to read the authenticated source inventory through `@afterimage/sdk`, with project filtering and human-readable or JSON output.
 - `project list` and `project create` to manage project records through the same SDK and organization context.
+- `connectors list` and `connectors create` to manage non-secret endpoint references through the same SDK. These commands do not test provider connectivity or perform discovery.
 - Human-readable and JSON status and source-list output.
 
 The CLI has no login flow, OAuth PKCE, or token persistence. Authenticated project and source commands currently read a short-lived Cognito access token from `AFTERIMAGE_TOKEN`; they never write the token to project config. These commands and config have not been verified by a GitHub Actions run. The status endpoint reports API availability only; it does not report database or provider readiness.
