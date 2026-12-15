@@ -308,6 +308,100 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/ErrorResponse' }
+  /api/v1/artifacts:
+    post:
+      operationId: recordArtifact
+      summary: Register a derived artifact and its parent relationships
+      description: Stores lineage metadata only. It does not inspect the referenced provider or artifact contents.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: x-afterimage-organization
+          in: header
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/RecordArtifactRequest' }
+      responses:
+        '201':
+          description: Artifact and lineage edges recorded with an audit event.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ArtifactResponse' }
+        '400':
+          description: Invalid artifact metadata or parent relationship.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+        '401':
+          description: Authentication is missing or invalid.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+        '403':
+          description: The user lacks lineage-write permission.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+        '404':
+          description: The source, connector, project, or parent artifact is unavailable in this organization.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+        '503':
+          description: Cognito or database runtime configuration is unavailable.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+  /api/v1/lineage:
+    get:
+      operationId: getSourceLineage
+      summary: Get a source and its registered derived artifacts
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: x-afterimage-organization
+          in: header
+          required: true
+          schema: { type: string, format: uuid }
+        - name: sourceId
+          in: query
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: Tenant-scoped source and lineage metadata; source fingerprints are omitted.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SourceLineageResponse' }
+        '400':
+          description: Invalid source identifier.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+        '401':
+          description: Authentication is missing or invalid.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+        '403':
+          description: The user lacks lineage-read permission.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+        '404':
+          description: The source does not exist in the selected organization.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+        '503':
+          description: Cognito or database runtime configuration is unavailable.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
 components:
   securitySchemes:
     bearerAuth:
@@ -456,6 +550,58 @@ components:
             total: { type: integer, minimum: 0 }
             limit: { type: integer, minimum: 1 }
             offset: { type: integer, minimum: 0 }
+    RecordArtifactRequest:
+      type: object
+      additionalProperties: false
+      required: [projectId, sourceId, connectorId, kind, locator]
+      properties:
+        projectId: { type: string, format: uuid }
+        sourceId: { type: string, format: uuid }
+        connectorId: { type: string, format: uuid }
+        parentArtifactIds:
+          type: array
+          maxItems: 32
+          default: []
+          items: { type: string, format: uuid }
+        kind: { type: string, enum: [source_document, chunk, embedding, index_entry, cache_entry, summary] }
+        locator: { type: string, minLength: 1, maxLength: 512, description: Non-secret artifact reference; do not include document contents or credentials. }
+    ArtifactView:
+      type: object
+      additionalProperties: false
+      required: [id, projectId, sourceId, parentArtifactIds, connectorId, kind, locator, createdAt]
+      properties:
+        id: { type: string, format: uuid }
+        projectId: { type: string, format: uuid }
+        sourceId: { type: string, format: uuid }
+        parentArtifactIds:
+          type: array
+          items: { type: string, format: uuid }
+        connectorId: { type: string, format: uuid }
+        kind: { type: string, enum: [source_document, chunk, embedding, index_entry, cache_entry, summary] }
+        locator: { type: string }
+        createdAt: { type: string, format: date-time }
+    ArtifactResponse:
+      type: object
+      additionalProperties: false
+      required: [data, requestId]
+      properties:
+        data: { $ref: '#/components/schemas/ArtifactView' }
+        requestId: { type: string, minLength: 1 }
+    SourceLineageResponse:
+      type: object
+      additionalProperties: false
+      required: [data, requestId]
+      properties:
+        data:
+          type: object
+          additionalProperties: false
+          required: [source, artifacts]
+          properties:
+            source: { $ref: '#/components/schemas/SourceResponse/properties/data' }
+            artifacts:
+              type: array
+              items: { $ref: '#/components/schemas/ArtifactView' }
+        requestId: { type: string, minLength: 1 }
     ErrorResponse:
       type: object
       additionalProperties: false

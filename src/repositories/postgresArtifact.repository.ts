@@ -1,4 +1,4 @@
-import { and, eq } from "drizzle-orm";
+import { and, asc, eq } from "drizzle-orm";
 import { artifactKindSchema } from "../../packages/contracts/src/schemas";
 import { artifacts, lineageEdges } from "../databases/schema";
 import type { PostgresTransaction } from "../databases";
@@ -34,12 +34,13 @@ export function createPostgresArtifactRepository(transaction: PostgresTransactio
       if (filter?.sourceId) conditions.push(eq(artifacts.sourceId, filter.sourceId));
       if (filter?.projectId) conditions.push(eq(artifacts.projectId, filter.projectId));
       const artifactRows = await transaction.select().from(artifacts)
-        .where(and(...conditions));
+        .where(and(...conditions))
+        .orderBy(asc(artifacts.createdAt), asc(artifacts.id));
       const edgeRows = filter?.sourceId
         ? await transaction.select().from(lineageEdges).where(and(
             eq(lineageEdges.organizationId, organizationId),
             eq(lineageEdges.sourceId, filter.sourceId),
-          ))
+          )).orderBy(asc(lineageEdges.createdAt), asc(lineageEdges.id))
         : [];
       const parentsByChild = new Map<string, string[]>();
       for (const edge of edgeRows) {

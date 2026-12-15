@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 import { Command } from "commander";
 import { readFile } from "node:fs/promises";
-import { LIMITS } from "@afterimage/contracts";
-import { connectorKinds, createConnector, createProject, initializeProject, listConnectors, listProjects, listSources, runDoctor, showStatus } from "./commands";
+import { ArtifactKind, LIMITS } from "@afterimage/contracts";
+import { connectorKinds, createConnector, createProject, initializeProject, listConnectors, listProjects, listSources, recordLineageArtifact, runDoctor, showLineage, showStatus } from "./commands";
 import { formatCliError } from "./errors";
 
 const metadata = JSON.parse(
@@ -56,6 +56,20 @@ connectorCommand.command("create")
   .requiredOption("--endpoint-ref <reference>", "Non-secret connector endpoint reference")
   .option("--json", "Print machine-readable JSON")
   .action(createConnector);
+const lineageCommand = program.command("lineage").description("Inspect and record source lineage metadata");
+lineageCommand.command("show <source-id>")
+  .description("Show a source and its registered derived artifacts")
+  .option("--json", "Print machine-readable JSON")
+  .action(showLineage);
+lineageCommand.command("record <source-id>")
+  .description("Register an artifact derived from a source")
+  .requiredOption("--project-id <id>", "Project ID")
+  .requiredOption("--connector-id <id>", "Connector ID")
+  .requiredOption("--kind <kind>", `Artifact kind (${Object.values(ArtifactKind).join(", ")})`)
+  .requiredOption("--locator <reference>", "Non-secret artifact locator")
+  .option("--parent-artifact-id <id...>", "Parent artifact ID(s); defaults to the source")
+  .option("--json", "Print machine-readable JSON")
+  .action(recordLineageArtifact);
 const projectCommand = program.command("project").description("Manage projects in the selected organization");
 projectCommand.command("list")
   .description("List projects")

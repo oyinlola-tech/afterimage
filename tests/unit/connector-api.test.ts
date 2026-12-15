@@ -22,14 +22,14 @@ describe("connector inventory API and shared SDK", () => {
     const created = await client.registerConnector({
       projectId: API_FIXTURE_IDS.project,
       name: "Synthetic vector index",
-      systemKind: SystemKind.VectorStore,
+      systemKind: SystemKind.VectorIndex,
       endpointRef: "fixture/vector-index",
     });
     const listed = await client.listConnectors({ projectId: API_FIXTURE_IDS.project });
 
     expect(created.data).toMatchObject({
       name: "Synthetic vector index",
-      systemKind: SystemKind.VectorStore,
+      systemKind: SystemKind.VectorIndex,
       endpointRef: "fixture/vector-index",
     });
     expect(listed.data.items).toHaveLength(2);
@@ -49,7 +49,7 @@ describe("connector inventory API and shared SDK", () => {
       body: JSON.stringify({
         projectId: API_FIXTURE_IDS.project,
         name: "Unauthorized synthetic connector",
-        systemKind: SystemKind.VectorStore,
+        systemKind: SystemKind.VectorIndex,
         endpointRef: "fixture/unauthorized",
       }),
     });

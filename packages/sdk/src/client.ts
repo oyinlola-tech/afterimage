@@ -1,32 +1,40 @@
 import { apiErrorSchema } from "../../contracts/src/errors";
 import {
   apiStatusSchema,
+  artifactResponseSchema,
   connectorListResponseSchema,
   connectorResponseSchema,
   createProjectSchema,
+  getSourceLineageSchema,
   listConnectorsSchema,
   listProjectsSchema,
   registerConnectorSchema,
+  recordArtifactSchema,
   projectListResponseSchema,
   projectResponseSchema,
   registerSourceSchema,
   sourceListResponseSchema,
   sourceResponseSchema,
+  sourceLineageResponseSchema,
 } from "../../contracts/src/schemas";
 import type {
   ApiStatus,
+  ArtifactResponse,
   ConnectorListResponse,
   ConnectorResponse,
   CreateProjectInput,
+  GetSourceLineageInput,
   ListConnectorsInput,
   ListProjectsInput,
   ListSourcesInput,
   ProjectListResponse,
   ProjectResponse,
   RegisterConnectorInput,
+  RecordArtifactInput,
   RegisterSourceInput,
   SourceListResponse,
   SourceResponse,
+  SourceLineageResponse,
 } from "../../contracts/src/types";
 import { API_METHODS, API_V1_PREFIX, API_PATHS, HEADERS, HTTP_STATUS } from "../../contracts/src/constants";
 import { AfterimageApiError, SDK_ERROR_CODES, SDK_ERROR_MESSAGES } from "./errors";
@@ -89,6 +97,23 @@ export class AfterimageClient {
     });
     const path = `${API_PATHS.connectors.slice(API_V1_PREFIX.length)}?${query}`;
     return connectorListResponseSchema.parse(await this.request<unknown>(path));
+  }
+
+  async recordArtifact(input: RecordArtifactInput): Promise<ArtifactResponse> {
+    const request = recordArtifactSchema.parse(input);
+    const path = API_PATHS.artifacts.slice(API_V1_PREFIX.length);
+    const response = await this.request<unknown>(path, {
+      method: API_METHODS.Post,
+      body: JSON.stringify(request),
+    });
+    return artifactResponseSchema.parse(response);
+  }
+
+  async getSourceLineage(input: GetSourceLineageInput): Promise<SourceLineageResponse> {
+    const parsed = getSourceLineageSchema.parse(input);
+    const query = new URLSearchParams({ sourceId: parsed.sourceId });
+    const path = `${API_PATHS.lineage.slice(API_V1_PREFIX.length)}?${query}`;
+    return sourceLineageResponseSchema.parse(await this.request<unknown>(path));
   }
 
   async registerSource(input: RegisterSourceInput): Promise<SourceResponse> {

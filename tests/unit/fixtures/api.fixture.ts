@@ -9,9 +9,14 @@ export const API_FIXTURE_IDS = {
   connector: "10000000-0000-4000-8000-000000000103",
   source: "10000000-0000-4000-8000-000000000104",
   audit: "10000000-0000-4000-8000-000000000105",
+  artifact: "10000000-0000-4000-8000-000000000106",
+  artifactAudit: "10000000-0000-4000-8000-000000000107",
 } as const;
 
-export async function createApiFixture(role: Role = Role.Operator) {
+export async function createApiFixture(
+  role: Role = Role.Operator,
+  generatedIds: readonly string[] = [API_FIXTURE_IDS.source, API_FIXTURE_IDS.audit],
+) {
   const database = createMemoryDatabase();
   const repositories = createMemoryRepositories(database);
   await repositories.organizations.insert({
@@ -63,7 +68,7 @@ export async function createApiFixture(role: Role = Role.Operator) {
       unitOfWork,
       ids: {
         next: () => {
-          const id = [API_FIXTURE_IDS.source, API_FIXTURE_IDS.audit][nextId];
+          const id = generatedIds[nextId];
           nextId += 1;
           return id ?? `10000000-0000-4000-8000-${String(106 + nextId).padStart(12, "0")}`;
         },
