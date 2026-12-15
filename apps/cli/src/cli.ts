@@ -1,0 +1,65 @@
+#!/usr/bin/env node
+import { Command } from "commander";
+import { readFile } from "node:fs/promises";
+import { LIMITS } from "@afterimage/contracts";
+import { createProject, initializeProject, listProjects, listSources, runDoctor, showStatus } from "./commands";
+import { formatCliError } from "./errors";
+
+const metadata = JSON.parse(
+  await readFile(new URL("../package.json", import.meta.url), "utf8"),
+) as { version: string };
+const program = new Command()
+  .name("afterimage")
+  .description("Inspect and manage Afterimage data lifecycle operations")
+  .version(metadata.version)
+  .showHelpAfterError()
+  .exitOverride();
+
+program.command("init")
+  .description("Create a validated project configuration")
+  .option("--api-url <url>", "Afterimage API base URL")
+  .option("--organization-id <id>", "Organization ID selected for API requests")
+  .option("--project-name <name>", "Project name")
+  .option("--project-id <id>", "Existing Afterimage project ID")
+  .option("--force", "Replace an existing configuration file")
+  .action(initializeProject);
+program.command("status")
+  .description("Check the configured Afterimage API")
+  .option("--json", "Print machine-readable JSON")
+  .action(showStatus);
+program.command("doctor")
+  .description("Check the CLI runtime, configuration, and API connection")
+  .option("--json", "Print machine-readable JSON")
+  .action(runDoctor);
+program.command("sources")
+  .description("Manage registered source inventory")
+  .command("list")
+  .description("List source metadata in the selected organization")
+  .option("--project-id <id>", "Filter by project ID")
+  .option("--limit <number>", `Page size (1-${LIMITS.pageSizeMax})`, String(LIMITS.pageSizeDefault))
+  .option("--offset <number>", "Page offset", "0")
+  .option("--json", "Print machine-readable JSON")
+  .action(listSources);
+const projectCommand = program.command("project").description("Manage projects in the selected organization");
+projectCommand.command("list")
+  .description("List projects")
+  .option("--limit <number>", `Page size (1-${LIMITS.pageSizeMax})`)
+  .option("--offset <number>", "Page offset")
+  .option("--json", "Print machine-readable JSON")
+  .action(listProjects);
+projectCommand.command("create")
+  .description("Create a project")
+  .requiredOption("--name <name>", "Project name")
+  .option("--description <description>", "Project description")
+  .option("--json", "Print machine-readable JSON")
+  .action(createProject);
+
+try {
+  await program.parseAsync(process.argv);
+} catch (error) {
+  const exitCode = typeof error === "object" && error && "exitCode" in error
+    ? Number(error.exitCode)
+    : 1;
+  if (exitCode !== 0) console.error(JSON.stringify(formatCliError(error)));
+  process.exitCode = Number.isInteger(exitCode) ? exitCode : 1;
+}
