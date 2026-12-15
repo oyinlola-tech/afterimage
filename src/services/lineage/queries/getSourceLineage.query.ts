@@ -11,7 +11,7 @@ export type SourceLineage = { source: Source; artifacts: Artifact[] };
 export async function getSourceLineageQuery(
   context: TenantContext,
   sourceId: string,
-  repositories: Repositories,
+  repositories: Pick<Repositories, "sources" | "artifacts">,
 ): Promise<SourceLineage> {
   if (!ROLE_PERMISSIONS[context.role].includes(Permission.LineageRead)) throw forbidden();
   const source = await repositories.sources.findById(context.organizationId, sourceId);

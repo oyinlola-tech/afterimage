@@ -1,5 +1,4 @@
-import type { DomainEventName } from "../constants";
-import type { ObservationOutcome } from "../enums";
+import type { DomainEventName, ObservationOutcome } from "../enums";
 import type { Artifact, Connector, Source } from "../models";
 
 export interface Clock {

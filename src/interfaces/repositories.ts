@@ -71,6 +71,7 @@ export type CatalogRepositories = {
   projects: Pick<TenantRepository<Project>, "insert" | "findById" | "list">;
   sources: Pick<TenantRepository<Source>, "insert" | "findAll" | "list">;
   connectors: Pick<TenantRepository<Connector>, "insert" | "findById" | "list">;
+  artifacts: Pick<TenantRepository<Artifact>, "insert" | "findAll">;
   auditEvents: Pick<TenantRepository<AuditEvent>, "insert">;
 };
 

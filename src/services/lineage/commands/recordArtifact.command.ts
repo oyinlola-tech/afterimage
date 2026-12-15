@@ -1,12 +1,12 @@
 import { ROLE_PERMISSIONS } from "../../../constants";
 import { AuditAction, Permission } from "../../../enums";
 import { ERROR_MESSAGES, forbidden, invalid, notFound } from "../../../errors";
-import type { Clock, IdGenerator, UnitOfWork } from "../../../interfaces";
+import type { CatalogUnitOfWork, Clock, IdGenerator } from "../../../interfaces";
 import type { Artifact } from "../../../models";
 import type { TenantContext } from "../../../types";
 import { parseInput, recordArtifactSchema } from "../../../validators";
 
-type Dependencies = { unitOfWork: UnitOfWork; ids: IdGenerator; clock: Clock };
+type Dependencies = { unitOfWork: CatalogUnitOfWork; ids: IdGenerator; clock: Clock };
 
 export async function recordArtifactCommand(
   context: TenantContext,
