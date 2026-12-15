@@ -4,6 +4,7 @@ import { DeletionStatus, Role, SystemKind, ArtifactKind } from "../../src/enums"
 import { createMemoryRepositories, createMemoryUnitOfWork } from "../../src/repositories";
 import { requestDeletionCommand } from "../../src/services/deletions";
 import { getSourceLineageQuery, recordArtifactCommand } from "../../src/services/lineage";
+import { registerSourceCommand } from "../../src/services/sources";
 import type { TenantContext } from "../../src/types";
 
 const ids = {
@@ -35,9 +36,10 @@ function fixture() {
     id: ids.source,
     organizationId: ids.organization,
     projectId: ids.project,
+    connectorId: ids.connector,
     name: "Synthetic employee record",
     externalRef: "synthetic-record-01",
-    fingerprintDigest: "digest:synthetic-01",
+    fingerprintDigest: "a".repeat(64),
     legalHold: false,
     deletedAt: null,
     createdAt: clock.now().toISOString(),
@@ -70,7 +72,7 @@ async function seedLineage(state: ReturnType<typeof fixture>) {
     organizationId: ids.organization,
     projectId: ids.project,
     sourceId: ids.source,
-    parentArtifactId: ids.source,
+    parentArtifactIds: [ids.source],
     connectorId: ids.connector,
     kind: ArtifactKind.Chunk,
     locator: "synthetic/chunk-01",
@@ -81,7 +83,7 @@ async function seedLineage(state: ReturnType<typeof fixture>) {
     organizationId: ids.organization,
     projectId: ids.project,
     sourceId: ids.source,
-    parentArtifactId: ids.child,
+    parentArtifactIds: [ids.child],
     connectorId: ids.connector,
     kind: ArtifactKind.Embedding,
     locator: "synthetic/vector-01",
@@ -102,6 +104,45 @@ describe("tenant scoped lineage and deletion request", () => {
     )).rejects.toMatchObject({ code: "not_found" });
   });
 
+  it("registers a source with a digest and a tenant-scoped audit event", async () => {
+    const state = fixture();
+    await state.repositories.projects.insert(state.project);
+    await state.repositories.connectors.insert(state.connector);
+    const registered = await registerSourceCommand(context, {
+      projectId: ids.project,
+      connectorId: ids.connector,
+      name: "Synthetic employee record",
+      externalRef: "synthetic-record-01",
+      fingerprintDigest: "a".repeat(64),
+    }, {
+      unitOfWork: state.unitOfWork,
+      ids: sequence(ids.source, ids.audit),
+      clock,
+    });
+    expect(registered.fingerprintDigest).toBe("a".repeat(64));
+    expect(state.database.sources.size).toBe(1);
+    expect([...state.database.auditEvents.values()][0]?.action).toBe("source.registered");
+  });
+
+  it("rejects a duplicate source reference within a connector", async () => {
+    const state = fixture();
+    await state.repositories.projects.insert(state.project);
+    await state.repositories.connectors.insert(state.connector);
+    await state.repositories.sources.insert(state.source);
+    await expect(registerSourceCommand(context, {
+      projectId: ids.project,
+      connectorId: ids.connector,
+      name: "Duplicate synthetic record",
+      externalRef: state.source.externalRef,
+      fingerprintDigest: "b".repeat(64),
+    }, {
+      unitOfWork: state.unitOfWork,
+      ids: sequence(ids.source, ids.audit),
+      clock,
+    })).rejects.toMatchObject({ code: "conflict" });
+    expect(state.database.sources.size).toBe(1);
+  });
+
   it("records a child artifact only when its source, project and connector share tenant scope", async () => {
     const state = fixture();
     await seedLineage(state);
@@ -109,12 +150,12 @@ describe("tenant scoped lineage and deletion request", () => {
     const artifact = await recordArtifactCommand(context, {
       projectId: ids.project,
       sourceId: ids.source,
-      parentArtifactId: ids.child,
+      parentArtifactIds: [ids.child],
       connectorId: ids.connector,
       kind: ArtifactKind.Summary,
       locator: "synthetic/summary-01",
     }, { unitOfWork: state.unitOfWork, ids: generated, clock });
-    expect(artifact.parentArtifactId).toBe(ids.child);
+    expect(artifact.parentArtifactIds).toEqual([ids.child]);
     expect((await getSourceLineageQuery(context, ids.source, state.repositories)).artifacts)
       .toHaveLength(3);
   });
@@ -173,7 +214,7 @@ describe("tenant scoped lineage and deletion request", () => {
       projectId: ids.project,
       sourceId: ids.embedding,
       deletionId: ids.deletion,
-      fingerprintDigest: "digest:other-synthetic",
+      fingerprintDigest: "b".repeat(64),
       createdAt: clock.now().toISOString(),
     });
     const generated = sequence(ids.deletion, ids.tombstone, ids.audit);

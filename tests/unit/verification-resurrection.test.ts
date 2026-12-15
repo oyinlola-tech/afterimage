@@ -37,9 +37,10 @@ async function setup() {
     id: ids.source,
     organizationId: ids.organization,
     projectId: ids.project,
+    connectorId: ids.connector,
     name: "Synthetic source",
     externalRef: "fixture/source-03",
-    fingerprintDigest: "digest:synthetic-source-03",
+    fingerprintDigest: "a".repeat(64),
     legalHold: false,
     deletedAt: null,
     createdAt: clock.now().toISOString(),
@@ -58,7 +59,7 @@ async function setup() {
     organizationId: ids.organization,
     projectId: ids.project,
     sourceId: ids.source,
-    parentArtifactId: ids.source,
+    parentArtifactIds: [ids.source],
     connectorId: ids.connector,
     kind: ArtifactKind.Embedding,
     locator: "fixture/embedding-03",
@@ -119,7 +120,7 @@ describe("verification and resurrection workflows", () => {
     const state = await setup();
     const events = await detectResurrectionsCommand(context, {
       projectId: ids.project,
-      fingerprintDigests: ["digest:synthetic-source-03", "digest:unrelated"],
+      fingerprintDigests: ["a".repeat(64), "b".repeat(64)],
     }, {
       unitOfWork: state.unitOfWork,
       ids: sequence("30000000-0000-4000-8000-000000000040", "30000000-0000-4000-8000-000000000041"),
