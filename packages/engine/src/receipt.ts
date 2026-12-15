@@ -13,7 +13,8 @@ export function canonicalJson(value: JsonValue): string {
 
 export type ReceiptCheck = {
   artifactId: string;
-  connectorId: string;
+  connectorId: string | null;
+  outcome: string;
   verdict: string;
   observedAt: string;
 };
@@ -33,6 +34,9 @@ export function buildReceiptPayload(input: ReceiptInput): string {
   const checks = [...input.checks]
     .sort((a, b) => a.artifactId.localeCompare(b.artifactId))
     .map((check) => ({ ...check }));
-  const verifiedSystems = [...new Set(checks.map((check) => check.connectorId))].sort();
-  return canonicalJson({ ...input, checks, verifiedSystems });
+  const checkedSystems = [...new Set(checks.flatMap((check) => check.connectorId ?? []))].sort();
+  const unverifiedSystems = [...new Set(checks
+    .filter((check) => check.connectorId && check.verdict === "unverified")
+    .map((check) => check.connectorId as string))].sort();
+  return canonicalJson({ ...input, checks, checkedSystems, unverifiedSystems });
 }
