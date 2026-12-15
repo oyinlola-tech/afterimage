@@ -1,0 +1,268 @@
+.scenarios {
+  display: grid;
+  grid-template-columns: minmax(0, 462px) minmax(0, 1fr);
+  column-gap: 64px;
+  row-gap: 64px;
+  padding-top: 120px;
+  padding-bottom: 120px;
+}
+
+.scenarios-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 24px;
+}
+
+.scenarios-rating {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--accent-500);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.scenarios-rating-mark {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--accent-500);
+  color: #fff;
+}
+
+.scenario-tiles {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  width: 100%;
+  margin-top: 40px;
+}
+
+.scenario-tile {
+  height: 64px;
+  padding: 0 8px;
+  border-radius: 6px;
+  background: var(--surface-secondary);
+  color: var(--content-tertiary);
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.3px;
+  transition:
+    background-color 0.3s var(--ease),
+    box-shadow 0.3s var(--ease),
+    color 0.3s var(--ease);
+}
+
+.scenario-tile:focus-visible,
+.product-tab:focus-visible {
+  outline: 2px solid var(--accent-600);
+  outline-offset: 3px;
+}
+
+.scenario-tile:hover {
+  color: var(--content-secondary);
+}
+
+.scenario-tile[aria-selected="true"] {
+  background: #fff;
+  color: var(--accent-600);
+  box-shadow: 0 8px 24px rgb(22 22 24 / 0.1);
+}
+
+.scenario-stack {
+  position: relative;
+  padding-left: 24px;
+}
+
+.scenario-card {
+  border: 1px solid var(--stroke-primary);
+  border-radius: 12px;
+  background: #fff;
+}
+
+.scenario-card.is-front {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 12px 12px 24px;
+  animation: reveal-up 0.5s var(--ease) both;
+}
+
+.scenario-card.is-back {
+  position: absolute;
+  inset: 24px 48px 24px 0;
+  padding: 12px;
+  overflow: hidden;
+  opacity: 0.9;
+}
+
+.scenario-card .demo-tag {
+  margin: 0 12px;
+  align-self: flex-start;
+}
+
+.scenario-title {
+  padding-inline: 12px;
+  font-size: 24px;
+  font-weight: 500;
+  line-height: 1.3;
+  letter-spacing: -0.24px;
+  text-wrap: balance;
+}
+
+.scenario-link {
+  padding-inline: 12px;
+  font-size: 18px;
+}
+
+.scenario-art {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  aspect-ratio: 436 / 282;
+  overflow: hidden;
+  padding: 24px;
+  border-radius: 6px;
+  background: #19110e;
+  color: #fff;
+}
+
+.scenario-art-glow {
+  position: absolute;
+  inset: -20%;
+  background:
+    radial-gradient(circle at 25% 30%, var(--tone), transparent 45%),
+    radial-gradient(
+      circle at 80% 85%,
+      color-mix(in srgb, var(--tone) 60%, #f3c58a),
+      transparent 50%
+    );
+  opacity: 0.85;
+  filter: blur(10px);
+}
+
+.scenario-art-name {
+  position: relative;
+  font: 400 34px/1 var(--font-serif);
+  letter-spacing: -0.8px;
+}
+
+.scenario-art-flow {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.scenario-art-node {
+  padding: 8px 14px;
+  border: 1px solid rgb(255 255 255 / 0.4);
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.14);
+  backdrop-filter: blur(6px);
+  font-size: 14px;
+  animation: reveal-up 0.5s var(--ease) both;
+}
+
+.scenario-art-mark {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+}
+
+.scenario-badges {
+  display: flex;
+  flex-wrap: wrap;
+  grid-column: 1 / -1;
+  justify-content: center;
+  gap: 16px;
+}
+
+.scenario-badges li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 18px;
+  border: 1px solid var(--stroke-primary);
+  border-radius: 999px;
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.scenario-badges svg {
+  color: var(--accent-500);
+}
+
+@media (max-width: 1023px) {
+  .scenarios {
+    grid-template-columns: 1fr;
+    padding-top: 80px;
+    padding-bottom: 80px;
+  }
+
+  .scenario-stack {
+    padding-left: 0;
+  }
+
+  .scenario-card.is-back {
+    display: none;
+  }
+
+  .scenario-tiles {
+    margin-top: 8px;
+  }
+
+  .scenario-art-name {
+    font-size: 26px;
+  }
+}
+
+@media (max-width: 639px) {
+  .scenarios {
+    row-gap: 32px;
+    padding-top: 64px;
+    padding-bottom: 64px;
+  }
+
+  .scenario-tiles {
+    gap: 8px;
+  }
+
+  .scenario-tile {
+    min-height: 52px;
+    height: auto;
+    font-size: 13px;
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+  }
+
+  .scenario-art {
+    padding: 18px;
+  }
+
+  .scenario-art-flow {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .scenario-art-node {
+    padding: 7px 10px;
+    font-size: 12px;
+  }
+
+  .scenario-badges {
+    justify-content: flex-start;
+    gap: 8px;
+  }
+
+  .scenario-badges li {
+    padding: 9px 12px;
+    font-size: 13px;
+  }
+}
