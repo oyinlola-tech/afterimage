@@ -420,7 +420,7 @@ components:
       properties:
         projectId: { type: string, format: uuid }
         name: { type: string, minLength: 1, maxLength: 120 }
-        systemKind: { type: string, enum: [object_store, vector_store, search_index, cache, backup, other] }
+        systemKind: { type: string, enum: [object_store, vector_index, search_index, cache, database] }
         endpointRef: { type: string, minLength: 1, maxLength: 512, description: Non-secret reference; do not put credentials here. }
     ConnectorView:
       type: object
@@ -430,7 +430,7 @@ components:
         id: { type: string, format: uuid }
         projectId: { type: string, format: uuid }
         name: { type: string }
-        systemKind: { type: string, enum: [object_store, vector_store, search_index, cache, backup, other] }
+        systemKind: { type: string, enum: [object_store, vector_index, search_index, cache, database] }
         endpointRef: { type: string }
         createdAt: { type: string, format: date-time }
     ConnectorResponse:
