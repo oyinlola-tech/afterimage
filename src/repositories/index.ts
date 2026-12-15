@@ -2,5 +2,5 @@ export { createMemoryRepositories, createMemoryUnitOfWork } from "./memory.repos
 export { createPostgresProjectRepository } from "./postgresProject.repository";
 export { createPostgresConnectorRepository } from "./postgresConnector.repository";
 export { createPostgresArtifactRepository } from "./postgresArtifact.repository";
-export { createPostgresSourceRegistrationPorts } from "./postgresSourceRegistration.repository";
+export { createPostgresCatalogPorts } from "./postgresCatalog.repository";
 export { createMemoryTenantRepository } from "./memoryTenant.repository";

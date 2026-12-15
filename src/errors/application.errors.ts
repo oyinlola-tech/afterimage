@@ -16,6 +16,7 @@ export const unauthenticated = () =>
   new AppError(ErrorCode.Unauthenticated, ERROR_MESSAGES.AuthenticationRequired);
 export const conflict = (message: string) => new AppError(ErrorCode.Conflict, message);
 export const legalHold = () => new AppError(ErrorCode.LegalHold, ERROR_MESSAGES.SourceLegalHold);
+export const lineageDepthExceeded = () => validationError(ERROR_MESSAGES.LineageDepthExceeded);
 export const invalid = (message: string, path = "") =>
   validationError(message, [{ path, message }]);
 export const validationError = (message: string, details: readonly ErrorDetail[] = []) =>

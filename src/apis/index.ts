@@ -1,3 +1,3 @@
 export { routeApiRequestWithRuntime } from "./apiRuntime";
-export { createSourceRouteRuntime } from "./sourceRouteRuntime";
+export { createCatalogRouteRuntime } from "./catalogRouteRuntime";
 export { createCognitoAuthenticator } from "./cognitoAuthenticator";

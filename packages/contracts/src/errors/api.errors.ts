@@ -43,6 +43,7 @@ export const ERROR_MESSAGES = {
   DuplicateParentArtifacts: "Parent artifacts must be unique",
   ParentArtifactSourceMismatch: "Parent artifact must belong to this source",
   ArtifactIdentifierAlreadyExists: "Artifact identifier already exists",
+  LineageDepthExceeded: "Lineage exceeds the maximum supported depth",
 } as const;
 
 export const CONFIGURATION_ERROR_MESSAGES = {

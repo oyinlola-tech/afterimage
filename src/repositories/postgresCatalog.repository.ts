@@ -15,7 +15,7 @@ import { createPostgresArtifactRepository } from "./postgresArtifact.repository"
 import { auditEvents, organizationMembers, sources, users } from "../databases/schema";
 import { notFound } from "../errors";
 
-export function createPostgresSourceRegistrationPorts(database: PostgresDatabase): {
+export function createPostgresCatalogPorts(database: PostgresDatabase): {
   memberships: MembershipRepository;
   unitOfWork: CatalogUnitOfWork;
 } {

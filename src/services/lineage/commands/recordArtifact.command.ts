@@ -1,6 +1,7 @@
+import { getDescendantIds, LineageDepthExceededError } from "../../../../packages/engine/src";
 import { ROLE_PERMISSIONS } from "../../../constants";
 import { AuditAction, Permission } from "../../../enums";
-import { ERROR_MESSAGES, forbidden, invalid, notFound } from "../../../errors";
+import { ERROR_MESSAGES, forbidden, invalid, lineageDepthExceeded, notFound } from "../../../errors";
 import type { CatalogUnitOfWork, Clock, IdGenerator } from "../../../interfaces";
 import type { Artifact } from "../../../models";
 import type { TenantContext } from "../../../types";
@@ -54,6 +55,15 @@ export async function recordArtifactCommand(
       locator: request.locator,
       createdAt: dependencies.clock.now().toISOString(),
     };
+    try {
+      getDescendantIds([
+        ...artifacts.map(({ id, parentArtifactIds }) => ({ id, parentIds: parentArtifactIds })),
+        { id: artifact.id, parentIds: artifact.parentArtifactIds },
+      ], source.id);
+    } catch (error) {
+      if (error instanceof LineageDepthExceededError) throw lineageDepthExceeded();
+      throw error;
+    }
     await repositories.artifacts.insert(artifact);
     await repositories.auditEvents.insert({
       id: dependencies.ids.next(),
