@@ -1,1 +1,1 @@
-export {};
+export { routeApiRequest } from "./api.routes";
