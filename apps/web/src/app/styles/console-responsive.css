@@ -72,6 +72,19 @@
     align-items: stretch;
   }
 
+  .console-lifecycle-form {
+    grid-template-columns: 1fr;
+    align-items: stretch;
+  }
+
+  .console-lifecycle-project {
+    width: 100%;
+  }
+
+  .console-lifecycle-actions {
+    justify-content: flex-start;
+  }
+
   .console-record-section {
     padding: 16px 13px;
   }

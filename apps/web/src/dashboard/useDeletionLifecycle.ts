@@ -1,0 +1,170 @@
+"use client";
+
+import { useCallback, useEffect, useRef, useState } from "react";
+import type {
+  DeletionListResponse,
+  ProjectListResponse,
+  ResurrectionListResponse,
+  SourceListResponse,
+  TombstoneListResponse,
+  VerificationRunResponse,
+} from "@afterimage/contracts";
+import { DASHBOARD_LIFECYCLE_LABELS, DASHBOARD_PAGE_SIZE } from "../constants";
+import { DASHBOARD_ERROR_MESSAGES, dashboardRequestError } from "../errors";
+import type { DashboardConfiguration } from "../config";
+import { createDashboardClient } from "../auth";
+
+type Project = ProjectListResponse["data"]["items"][number];
+type Source = SourceListResponse["data"]["items"][number];
+
+export function useDeletionLifecycle({
+  configuration,
+  organizationId,
+  projects,
+  sources,
+}: {
+  configuration: DashboardConfiguration;
+  organizationId: string;
+  projects: Project[];
+  sources: Source[];
+}) {
+  const [projectId, setProjectId] = useState(projects[0]?.id ?? "");
+  const [deletions, setDeletions] = useState<DeletionListResponse["data"] | null>(null);
+  const [tombstones, setTombstones] = useState<TombstoneListResponse["data"] | null>(null);
+  const [resurrections, setResurrections] = useState<ResurrectionListResponse["data"] | null>(null);
+  const [verification, setVerification] = useState<VerificationRunResponse["data"] | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [busyId, setBusyId] = useState("");
+  const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
+  const deletionRequestKey = useRef<{ sourceId: string; reason: string; key: string } | null>(null);
+  const executionKeys = useRef(new Map<string, string>());
+
+  const loadLifecycle = useCallback(async () => {
+    if (!projectId) return;
+    setLoading(true);
+    setError("");
+    try {
+      const client = createDashboardClient(configuration, organizationId);
+      const responses = await Promise.allSettled([
+        client.listDeletions({ projectId, limit: DASHBOARD_PAGE_SIZE, offset: 0 }),
+        client.listTombstones({ projectId, limit: DASHBOARD_PAGE_SIZE, offset: 0 }),
+        client.listResurrections({ projectId, limit: DASHBOARD_PAGE_SIZE, offset: 0 }),
+      ]);
+      const [deletionResponse, tombstoneResponse, resurrectionResponse] = responses;
+      setDeletions(deletionResponse.status === "fulfilled" ? deletionResponse.value.data : null);
+      setTombstones(tombstoneResponse.status === "fulfilled" ? tombstoneResponse.value.data : null);
+      setResurrections(resurrectionResponse.status === "fulfilled" ? resurrectionResponse.value.data : null);
+      const rejected = responses.find((response) => response.status === "rejected");
+      if (rejected?.status === "rejected") {
+        setError(dashboardRequestError(rejected.reason, DASHBOARD_ERROR_MESSAGES.WorkspaceLoad));
+      }
+    } catch (cause) {
+      setError(dashboardRequestError(cause, DASHBOARD_ERROR_MESSAGES.WorkspaceLoad));
+      setDeletions(null);
+      setTombstones(null);
+      setResurrections(null);
+    } finally {
+      setLoading(false);
+    }
+  }, [configuration, organizationId, projectId]);
+
+  useEffect(() => { void loadLifecycle(); }, [loadLifecycle]);
+  useEffect(() => { setVerification(null); }, [projectId]);
+
+  function selectProject(nextProjectId: string) {
+    setProjectId(nextProjectId);
+    setDeletions(null);
+    setTombstones(null);
+    setResurrections(null);
+    setLoading(true);
+    setError("");
+    setNotice("");
+  }
+
+  async function requestDeletion(sourceId: string, reason: string): Promise<boolean> {
+    setBusyId("request");
+    setError("");
+    setNotice("");
+    try {
+      const previousKey = deletionRequestKey.current;
+      const idempotencyKey = previousKey?.sourceId === sourceId && previousKey.reason === reason
+        ? previousKey.key
+        : crypto.randomUUID();
+      deletionRequestKey.current = { sourceId, reason, key: idempotencyKey };
+      const response = await createDashboardClient(configuration, organizationId).requestDeletion({
+        sourceId,
+        reason,
+        idempotencyKey,
+      });
+      deletionRequestKey.current = null;
+      setNotice(`Deletion request ${response.data.id} recorded. It has not been executed yet.`);
+      await loadLifecycle();
+      return true;
+    } catch (cause) {
+      setError(dashboardRequestError(cause, DASHBOARD_ERROR_MESSAGES.RequestFailed));
+      return false;
+    } finally {
+      setBusyId("");
+    }
+  }
+
+  async function queueExecution(deletionId: string) {
+    if (!window.confirm("Queue deletion work for this request? This will send jobs to its configured connectors.")) return;
+    setBusyId(deletionId);
+    setError("");
+    setNotice("");
+    try {
+      const idempotencyKey = executionKeys.current.get(deletionId) ?? crypto.randomUUID();
+      executionKeys.current.set(deletionId, idempotencyKey);
+      const response = await createDashboardClient(configuration, organizationId).executeDeletion({
+        deletionId,
+        idempotencyKey,
+      });
+      executionKeys.current.delete(deletionId);
+      setNotice(`Execution queued with ${response.data.jobIds.length} job(s). Connector results will appear as workers report them.`);
+      await loadLifecycle();
+    } catch (cause) {
+      setError(dashboardRequestError(cause, DASHBOARD_ERROR_MESSAGES.RequestFailed));
+    } finally {
+      setBusyId("");
+    }
+  }
+
+  async function runVerification(deletionId: string) {
+    setBusyId(deletionId);
+    setError("");
+    setNotice("");
+    setVerification(null);
+    try {
+      const response = await createDashboardClient(configuration, organizationId).runVerification({ deletionId });
+      setVerification(response.data);
+      const status = DASHBOARD_LIFECYCLE_LABELS[response.data.status] ?? response.data.status;
+      setNotice(`Verification ${status}: ${response.data.checks.length} check(s) recorded. The result covers configured probes only.`);
+    } catch (cause) {
+      setError(dashboardRequestError(cause, DASHBOARD_ERROR_MESSAGES.RequestFailed));
+    } finally {
+      setBusyId("");
+    }
+  }
+
+  async function issueReceipt(deletionId: string) {
+    setBusyId(deletionId);
+    setError("");
+    setNotice("");
+    try {
+      const response = await createDashboardClient(configuration, organizationId).issueReceipt({ deletionId });
+      setNotice(`Receipt ${response.data.receipt.id} issued. Digest: ${response.data.receipt.digest}. Signature valid: ${response.data.signatureValid ? "yes" : "no"}.`);
+    } catch (cause) {
+      setError(dashboardRequestError(cause, DASHBOARD_ERROR_MESSAGES.RequestFailed));
+    } finally {
+      setBusyId("");
+    }
+  }
+
+  return {
+    projectId, selectProject, deletions, tombstones, resurrections, verification,
+    loading, busyId, error, notice, loadLifecycle, requestDeletion, queueExecution,
+    runVerification, issueReceipt,
+  };
+}

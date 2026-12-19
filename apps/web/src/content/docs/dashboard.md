@@ -1,41 +1,33 @@
 # Dashboard
 
-The `/console` route is an early operational dashboard. Cognito sign-in, organization creation/listing, project creation/listing, and reads of source and audit records use the shared API and SDK. Lineage, connectors, deletion, verification, resurrection, receipt, and settings screens described below are product requirements that are not yet implemented in the dashboard. No connected environment has been runtime-verified.
+The `/console` route is an early operational dashboard. Cognito sign-in, organization and project management, source and audit reads, and a project-scoped deletion lifecycle panel use the shared API and SDK. The panel can create a request, queue execution, run configured verification probes, issue a receipt, and read deletion, tombstone, and exact-fingerprint resurrection records. These browser flows and connected environments have not been runtime-verified. An API acknowledgement does not prove universal erasure.
 
 ## Workspace overview
 
-The overview shows recent deletion requests, work that has stalled, verification runs that are due and any resurrection events. Counts only reflect real records in your project.
+The overview shows project, source, and audit totals returned by the API. The lifecycle panel lists up to one page of deletion, tombstone, and resurrection records for the selected project. Worker attempt timelines and automatically scheduled checks are not shown.
 
 ## Sources
 
-Search your source inventory by name, provider or status. Each row shows the connector, the latest version, the last time it was seen and whether a deletion is in progress.
+The current source list displays returned source names, external references, and legal hold, deleted, or active state. Search, connector detail, latest version, and last-seen history are not implemented in the console.
 
 ## Lineage
 
-Open a source to see its [lineage](lineage.md) as an interactive graph. Every graph also has a keyboard-friendly list view. Select any artifact to see its type, owning system, last observed time and how it was discovered.
+The API and CLI can record artifacts and read source lineage. Interactive graph and keyboard list views are not implemented in the console. See [lineage](lineage.md) for the current API and product boundaries.
 
 ## Deletion requests
 
-Start a request from a source page. Before you confirm, the dashboard shows:
+Choose an eligible source and provide a reason to create a request. The current form does not show a full scope preview before creation. Execution is a separate, explicitly confirmed action. Sources on legal hold or already marked deleted are excluded from the request form.
 
-- every artifact and system in scope,
-- retention and legal hold decisions,
-- systems that cannot be deleted from or verified automatically.
-
-After you confirm, the request page shows each attempt per system with its state: queued, running, retrying, succeeded, failed, unsupported or held.
+The console reports the API response when work is queued. Per-system attempt timelines and retry controls are not yet shown. Connector acknowledgements and simulation results must not be presented as universal erasure.
 
 ## Verification and resurrection
 
-The verification tab lists each check with its retrieval path, method, time and result. The resurrection tab lists any later ingestion that matched a tombstone, with its source, path, time and disposition.
+The lifecycle panel can run configured probes and lists exact-fingerprint resurrection matches. It does not monitor ingestion automatically, detect paraphrases, or provide a detailed verification history screen.
 
 ## Receipts
 
-Every request has a receipt page. Download it as JSON or share a link with an authorized colleague. See [receipts](receipts.md).
+The lifecycle panel can issue a receipt and reports its identifier, digest, and signature check result. Receipt detail, JSON download, and sharing are not yet implemented in the console. See [receipts](receipts.md).
 
-## Audit log
+## Audit log and accessibility
 
-Every destructive action and security-relevant read is recorded with the actor, time and subject, without document contents.
-
-## Accessibility
-
-All graph interactions have keyboard alternatives, status changes are announced to screen readers, and states never rely on color alone.
+Audit records are read from the shared API. The current console uses native form controls and buttons; a dedicated accessibility review of the connected lifecycle flows remains pending.

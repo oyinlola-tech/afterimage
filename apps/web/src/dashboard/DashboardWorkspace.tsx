@@ -81,8 +81,9 @@ export function DashboardWorkspace({
           <a className="console-nav is-active" href="#overview">Overview</a>
           <a className="console-nav" href="#projects">Projects</a>
           <a className="console-nav" href="#sources">Sources</a>
+          <a className="console-nav" href="#deletions">Deletion lifecycle</a>
           <a className="console-nav" href="#activity">Audit activity</a>
-          <p className="console-sidebar-note">Deletion execution and retrieval verification are not enabled in this environment.</p>
+          <p className="console-sidebar-note">Execution and verification depend on the connectors configured for each project.</p>
         </aside>
         <section className="console-main" id="overview">
           <div className="console-page-heading">

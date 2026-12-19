@@ -10,6 +10,7 @@ import { DASHBOARD_ACTIVITY_PAGE_SIZE, DASHBOARD_PAGE_SIZE } from "../constants"
 import { DASHBOARD_ERROR_MESSAGES, dashboardRequestError } from "../errors";
 import type { DashboardConfiguration } from "../config";
 import { createDashboardClient } from "../auth";
+import { DeletionLifecyclePanel } from "./DeletionLifecyclePanel";
 
 type Projects = ProjectListResponse["data"];
 type Sources = SourceListResponse["data"];
@@ -158,6 +159,13 @@ export function WorkspaceOverview({
           </div>
         ) : <p className="console-empty">No audit events have been recorded yet.</p>}
       </section>
+      {projects?.items.length ? <DeletionLifecyclePanel
+        configuration={configuration}
+        key={`lifecycle-${organizationId}-${projects.items[0].id}`}
+        organizationId={organizationId}
+        projects={projects.items}
+        sources={sources?.items ?? []}
+      /> : null}
     </div>
   );
 }
