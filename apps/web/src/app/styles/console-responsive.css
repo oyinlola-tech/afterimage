@@ -100,7 +100,8 @@
 
   .console-resource-forms,
   .console-resource-lists,
-  .console-lineage-form {
+  .console-lineage-form,
+  .console-lineage-filters {
     grid-template-columns: 1fr;
   }
 

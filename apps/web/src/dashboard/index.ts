@@ -5,6 +5,14 @@ export { DeletionLifecyclePanel } from "./DeletionLifecyclePanel";
 export { DeletionAttemptHistory } from "./DeletionAttemptHistory";
 export { DeletionRequestRecord } from "./DeletionRequestRecord";
 export { LifecycleRecords } from "./LifecycleRecords";
+export {
+  filterLineageArtifacts,
+  getConnectedArtifactIds,
+  getDownstreamArtifactIds,
+  getUpstreamArtifactIds,
+} from "./lineageExplorer.utils";
+export { ArtifactDetails } from "./ArtifactDetails";
+export { LineageExplorer } from "./LineageExplorer";
 export { ProjectResourcesPanel } from "./ProjectResourcesPanel";
 export { ProjectResourceLists } from "./ProjectResourceLists";
 export { ReceiptPayloadDetails } from "./ReceiptPayloadDetails";

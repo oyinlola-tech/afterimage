@@ -11,12 +11,13 @@ import { ArtifactKind, LIMITS, artifactKindSchema } from "@afterimage/contracts"
 import { DASHBOARD_ERROR_MESSAGES, dashboardRequestError } from "../errors";
 import type { DashboardConfiguration } from "../config";
 import { createDashboardClient } from "../auth";
+import { LineageExplorer } from "./LineageExplorer";
+import { filterLineageArtifacts, type LineageKindFilter } from "./lineageExplorer.utils";
 
 type Project = ProjectListResponse["data"]["items"][number];
 type Connector = ConnectorListResponse["data"]["items"][number];
 type Source = SourceListResponse["data"]["items"][number];
 type Lineage = SourceLineageResponse["data"];
-const artifactKinds = Object.values(ArtifactKind).filter((kind) => kind !== ArtifactKind.SourceDocument);
 
 export function SourceLineagePanel({
   configuration,
@@ -40,11 +41,16 @@ export function SourceLineagePanel({
   const [locator, setLocator] = useState("");
   const [parentArtifactIds, setParentArtifactIds] = useState<string[]>([]);
   const [parentWarning, setParentWarning] = useState("");
+  const [search, setSearch] = useState("");
+  const [kindFilter, setKindFilter] = useState<LineageKindFilter>("all");
+  const [selectedArtifactId, setSelectedArtifactId] = useState("");
   const [loading, setLoading] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const source = projectSources.find((item) => item.id === sourceId);
+  const filteredArtifacts = filterLineageArtifacts(lineage?.artifacts ?? [], search, kindFilter);
+  const selectedArtifact = filteredArtifacts.find((artifact) => artifact.id === selectedArtifactId) ?? null;
 
   const loadLineage = useCallback(async () => {
     if (!sourceId) return;
@@ -53,6 +59,9 @@ export function SourceLineagePanel({
     try {
       const response = await createDashboardClient(configuration, organizationId).getSourceLineage({ sourceId });
       setLineage(response.data);
+      setSelectedArtifactId((current) => response.data.artifacts.some((artifact) => artifact.id === current)
+        ? current
+        : "");
     } catch (cause) {
       setError(dashboardRequestError(cause, DASHBOARD_ERROR_MESSAGES.WorkspaceLoad));
       setLineage(null);
@@ -117,6 +126,7 @@ export function SourceLineagePanel({
           <select onChange={(event) => {
             setSourceId(event.target.value);
             setLineage(null);
+            setSelectedArtifactId("");
             setNotice("");
           }} value={sourceId}>
             {projectSources.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
@@ -141,30 +151,18 @@ export function SourceLineagePanel({
         {parentWarning && <p className="console-message is-error" role="alert">{parentWarning}</p>}
         <button className="console-button is-primary" disabled={busy || !sourceId || !connectorId || Boolean(source?.deletedAt)} type="submit">{busy ? "Recording…" : "Record artifact"}</button>
       </form>
-      {loading ? <p className="console-empty" role="status">Loading known lineage…</p> : lineage ? <LineageList lineage={lineage} /> : !error ? <p className="console-empty">Register a source to inspect its known lineage.</p> : null}
+      {loading ? <p className="console-empty" role="status">Loading known lineage…</p> : lineage ? (
+        <LineageExplorer
+          lineage={lineage}
+          artifacts={filteredArtifacts}
+          selectedArtifact={selectedArtifact}
+          search={search}
+          kindFilter={kindFilter}
+          onSearch={setSearch}
+          onKindFilter={setKindFilter}
+          onSelect={setSelectedArtifactId}
+        />
+      ) : !error ? <p className="console-empty">Register a source to inspect its known lineage.</p> : null}
     </section>
   );
-}
-
-function LineageList({ lineage }: { lineage: Lineage }) {
-  return <div className="console-record-list">
-    <article className="console-record"><div><strong>Source · {lineage.source.name}</strong><p>{lineage.source.externalRef}</p></div></article>
-    {lineage.artifacts.length ? lineage.artifacts.map((artifact) => <article className="console-record" key={artifact.id}>
-      <div>
-        <strong>{artifact.kind} · {artifact.locator}</strong>
-        <p>Parents: {formatParents(artifact.parentArtifactIds, lineage)}</p>
-        <p>Connector {artifact.connectorId}</p>
-      </div>
-      <time dateTime={artifact.createdAt}>{new Intl.DateTimeFormat(undefined, { dateStyle: "medium" }).format(new Date(artifact.createdAt))}</time>
-    </article>) : <p className="console-empty">No derived artifacts have been recorded for this source.</p>}
-  </div>;
-}
-
-function formatParents(parentIds: string[], lineage: Lineage): string {
-  if (!parentIds.length) return "source";
-  return parentIds.map((parentId) => {
-    if (parentId === lineage.source.id) return "source";
-    const parent = lineage.artifacts.find((artifact) => artifact.id === parentId);
-    return parent ? `${parent.kind} (${parent.id})` : parentId;
-  }).join(", ");
 }

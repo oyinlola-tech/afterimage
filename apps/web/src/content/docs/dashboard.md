@@ -12,13 +12,13 @@ The catalog panel can register connector references and source metadata for a pr
 
 ## Lineage
 
-The console can record derived-artifact metadata and parent links, then show the source and its recorded artifacts in an accessible list. Teams supply these relationships; Afterimage does not discover them automatically. An interactive graph is not implemented. See [lineage](lineage.md) for the current API and product boundaries.
+The console can record derived-artifact metadata and parent links, then show registered nodes with their parent references. Select an artifact to inspect its details and recursively related upstream and downstream records. Search and type filters narrow the visible list; related nodes are highlighted. This is an accessible connected-record explorer rather than a spatial graph, and every relationship is supplied by a client or operator. Afterimage does not discover them automatically. See [lineage](lineage.md) for the current API and product boundaries.
 
 ## Deletion requests
 
 Choose an eligible source and provide a reason to create a request. The current form does not show a full scope preview before creation. Execution is a separate, explicitly confirmed action. Sources on legal hold or already marked deleted are excluded from the request form.
 
-The console reports the API response when work is queued. Per-system attempt timelines and retry controls are not yet shown. Connector acknowledgements and simulation results must not be presented as universal erasure.
+The console reports the API response when work is queued and can refresh the persisted attempt/job timeline. It does not currently expose a retry action. Connector acknowledgements and simulation results must not be presented as universal erasure.
 
 ## Verification and resurrection
 
@@ -26,7 +26,7 @@ The lifecycle panel can run configured probes and lists exact-fingerprint resurr
 
 ## Receipts
 
-The lifecycle panel can issue a receipt and reports its identifier, digest, and signature check result. Receipt detail, JSON download, and sharing are not yet implemented in the console. See [receipts](receipts.md).
+The lifecycle panel can issue a receipt, display its stored v3 scope, connector coverage, attempts, verification history, limitations, digest and signature checks, and download the API-returned record as JSON. Older payloads remain downloadable even when the console cannot summarize them. Receipt sharing is not implemented. See [receipts](receipts.md).
 
 ## Audit log and accessibility
 

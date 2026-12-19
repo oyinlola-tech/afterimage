@@ -1,6 +1,6 @@
 # Quickstart
 
-The current CLI creates project configuration, checks API availability, signs in with OAuth PKCE, creates/lists organizations, and can create/list projects and connectors, register/list sources, record/read lineage, request/list/read/queue deletion, run/read verification, check/list resurrection events, and issue/read receipts through the shared API. The dashboard currently supports organization/project setup and reads source and audit records; lifecycle screens remain in progress. Simulation and verification limits are described on the [availability](availability.md) page.
+The current CLI creates project configuration, checks API availability, signs in with OAuth PKCE, creates/lists organizations, and can create/list projects and connectors, register/list sources, record/read lineage, request/list/read/queue deletion, run/read verification, check/list resurrection events, and issue/read receipts through the shared API. The dashboard uses that API for organization/project setup, catalog and connected lineage inspection, audit history, deletion/verification/resurrection lifecycle actions, and receipt detail/download. Both clients and configured services remain unverified end to end. Simulation and verification limits are described on the [availability](availability.md) page.
 
 ## 1. Start the local app and API
 

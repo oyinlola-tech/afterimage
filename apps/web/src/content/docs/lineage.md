@@ -1,6 +1,6 @@
 # Lineage
 
-Lineage describes the registered path from a source to its derived artifacts. The dashboard can record artifact references and parent links through the shared API, then show the resulting graph as an accessible list. These relationships are supplied by a client or operator; Afterimage does not discover them automatically.
+Lineage describes the registered path from a source to its derived artifacts. The dashboard can record artifact references and parent links through the shared API, then explore the resulting records in an accessible, searchable list. Selecting an artifact shows recursively linked upstream and downstream artifacts. These relationships are supplied by a client or operator; Afterimage does not discover them automatically.
 
 ## How lineage is built
 
@@ -21,7 +21,7 @@ Inferred edges should be shown with lower confidence and listed separately on re
 
 ## Coverage gaps
 
-The stored graph is only as complete as the artifact references submitted by clients. Provider discovery and coverage-gap records are not implemented; do not treat a missing edge as evidence that no copy exists. The current dashboard shows a list, not an interactive graph.
+The stored relationships are only as complete as the artifact references submitted by clients. Provider discovery and coverage-gap records are not implemented; do not treat a missing edge as evidence that no copy exists. The dashboard explorer is a connected-record list, not a spatial graph.
 
 ## Example
 

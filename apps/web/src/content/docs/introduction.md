@@ -29,7 +29,7 @@ Deleting the original file may leave derived copies behind. A sync or backup res
 
 ## Two interfaces, one platform
 
-- The [dashboard](dashboard.md) currently supports organization and project setup and reads source and audit records; lifecycle screens remain in progress.
+- The [dashboard](dashboard.md) supports organization/project setup, source and connector metadata, registered lineage inspection, audit history, and deletion, verification, resurrection, and receipt workflows through the shared API. Connected service behavior and browser runtime remain unverified.
 - The [CLI](cli.md) is where developers connect applications, register sources and automate deletion in their workflows.
 
 The CLI uses the shared API for catalog, lineage, deletion, verification, resurrection, and receipt operations. Both clients use the same API, contracts, permissions, and tenant-scoped persistence when configured.
