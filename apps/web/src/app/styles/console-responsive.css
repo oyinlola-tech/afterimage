@@ -85,6 +85,11 @@
     justify-content: flex-start;
   }
 
+  .console-resource-forms,
+  .console-resource-lists {
+    grid-template-columns: 1fr;
+  }
+
   .console-record-section {
     padding: 16px 13px;
   }

@@ -8,7 +8,7 @@ The overview shows project, source, and audit totals returned by the API. The li
 
 ## Sources
 
-The current source list displays returned source names, external references, and legal hold, deleted, or active state. Search, connector detail, latest version, and last-seen history are not implemented in the console.
+The catalog panel can register connector references and source metadata for a project. These are metadata records only: provider credentials are not collected, source bytes are not uploaded, and registering a connector does not connect it. Source registration sends a SHA-256 digest and external reference. The current list displays source names, references, and legal hold, deleted, or active state. Search, connector health, latest version, and last-seen history are not implemented in the console.
 
 ## Lineage
 

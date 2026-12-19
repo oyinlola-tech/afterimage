@@ -11,6 +11,7 @@ import { DASHBOARD_ERROR_MESSAGES, dashboardRequestError } from "../errors";
 import type { DashboardConfiguration } from "../config";
 import { createDashboardClient } from "../auth";
 import { DeletionLifecyclePanel } from "./DeletionLifecyclePanel";
+import { ProjectResourcesPanel } from "./ProjectResourcesPanel";
 
 type Projects = ProjectListResponse["data"];
 type Sources = SourceListResponse["data"];
@@ -146,6 +147,13 @@ export function WorkspaceOverview({
         ) : <p className="console-empty">No source records have been registered yet.</p>}
         {sources && <Pagination offset={sourceOffset} total={sources.total} onChange={setSourceOffset} />}
       </section>
+      {projects?.items.length ? <ProjectResourcesPanel
+        configuration={configuration}
+        key={`resources-${organizationId}-${projects.items[0].id}`}
+        organizationId={organizationId}
+        projects={projects.items}
+        onSourceRegistered={() => setRefreshKey((current) => current + 1)}
+      /> : null}
       <section className="console-record-section" id="activity">
         <div className="console-section-heading"><h2>Recent audit activity</h2><span>{activity ? `${activity.total} total` : "Unavailable"}</span></div>
         {activity?.items.length ? (

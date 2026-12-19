@@ -81,6 +81,7 @@ export function DashboardWorkspace({
           <a className="console-nav is-active" href="#overview">Overview</a>
           <a className="console-nav" href="#projects">Projects</a>
           <a className="console-nav" href="#sources">Sources</a>
+          <a className="console-nav" href="#connectors">Connectors</a>
           <a className="console-nav" href="#deletions">Deletion lifecycle</a>
           <a className="console-nav" href="#activity">Audit activity</a>
           <p className="console-sidebar-note">Execution and verification depend on the connectors configured for each project.</p>
