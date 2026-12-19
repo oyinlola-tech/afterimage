@@ -1,7 +1,15 @@
 export { initializeProject } from "./init.command";
+export { login, logout } from "./auth.command";
 export { createConnector, listConnectors } from "./connector.command";
+export { connectorKinds } from "./connector.command";
 export { listProjects, createProject } from "./project.command";
 export { listSources } from "./source.command";
 export { recordLineageArtifact, showLineage } from "./lineage.command";
-export { requestDeletion, showDeletion } from "./deletion.command";
+export { executeDeletion, listDeletions, requestDeletion, showDeletion } from "./deletion.command";
+export { getVerificationRun, runVerification } from "./verification.command";
+export { issueReceipt, showReceipt } from "./receipt.command";
+export { checkResurrections, listResurrections } from "./resurrection.command";
 export { runDoctor, showStatus } from "./status.command";
+export { createOrganization, listOrganizations } from "./organization.command";
+export { listAuditEvents } from "./audit.command";
+export { listProjectTombstones } from "./tombstone.command";

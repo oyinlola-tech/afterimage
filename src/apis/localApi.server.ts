@@ -1,11 +1,11 @@
 import { createServer, type IncomingMessage } from "node:http";
 import { randomUUID } from "node:crypto";
-import { API_METHODS, HEADERS, LIMITS } from "../../packages/contracts/src/constants";
+import { API_METHODS, HEADERS, LIMITS } from "@afterimage/contracts";
 import { writeErrorResponse } from "../controllers/http.controller";
 import { invalidJson, payloadTooLarge } from "../errors";
 import { loadApiConfig } from "../configs";
 import { routeApiRequestWithRuntime } from "./apiRuntime";
-import { isAppError } from "../../packages/contracts/src/errors";
+import { isAppError } from "@afterimage/contracts";
 
 async function readRequestBody(request: IncomingMessage): Promise<string | undefined> {
   const chunks: Buffer[] = [];
@@ -27,7 +27,7 @@ const server = createServer(async (incoming, outgoing) => {
       else if (value) headers.set(key, value);
     }
     const candidateId = headers.get(HEADERS.requestId);
-    const requestId = candidateId && candidateId.length <= 128 ? candidateId : randomUUID();
+    const requestId = candidateId && candidateId.length <= LIMITS.requestIdMaxLength ? candidateId : randomUUID();
     headers.set(HEADERS.requestId, requestId);
     const method = incoming.method ?? API_METHODS.Get;
     const body = method === API_METHODS.Get || method === API_METHODS.Head

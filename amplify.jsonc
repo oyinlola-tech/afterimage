@@ -1,4 +1,8 @@
 {
-  // Hosting remains deferred until Amplify Gen 3 Next.js hosting is production-ready.
-  "version": 1,
+  "name": "afterimage",
+  "deploy": {
+    "install": "npm install --global pnpm@11.24.0 && pnpm install --frozen-lockfile",
+    "build": "npx @aws-amplifygen3/adapter-nextjs",
+    "output_directory": "apps/web/.amplify"
+  }
 }

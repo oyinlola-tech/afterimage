@@ -1,1 +1,2 @@
-export type * from "../../packages/contracts/src/types";
+export type * from "@afterimage/contracts";
+export { toDeletionView } from "./deletion.dto";

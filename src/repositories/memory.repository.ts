@@ -1,7 +1,9 @@
 import { restoreMemoryDatabase, snapshotMemoryDatabase, type MemoryDatabase } from "../databases";
-import type { Repositories, UnitOfWork } from "../interfaces";
-import type { Membership } from "../models";
+import type { Filter, Repositories, UnitOfWork } from "../interfaces";
+import type { AuditEvent, Deletion, Membership, Tombstone } from "../models";
 import { createMemoryTenantRepository } from "./memoryTenant.repository";
+import { createMemoryDeletionJobRepository } from "./memoryDeletionJob.repository";
+import type { Page, PageRequest } from "../types";
 
 const membershipKey = (organizationId: string, userId: string) => `${organizationId}:${userId}`;
 
@@ -35,12 +37,68 @@ export function createMemoryRepositories(database: MemoryDatabase): Repositories
     sources: createMemoryTenantRepository(database.sources, "Source"),
     connectors: createMemoryTenantRepository(database.connectors, "Connector"),
     artifacts: createMemoryTenantRepository(database.artifacts, "Artifact"),
-    deletions: createMemoryTenantRepository(database.deletions, "Deletion"),
-    tombstones: createMemoryTenantRepository(database.tombstones, "Tombstone"),
+    deletions: createMemoryDeletionRepository(database.deletions),
+    deletionAttempts: createMemoryTenantRepository(database.deletionAttempts, "Deletion attempt"),
+    deletionJobs: createMemoryDeletionJobRepository(database.deletionJobs),
+    tombstones: createMemoryTombstoneRepository(database.tombstones),
     verificationRuns: createMemoryTenantRepository(database.verificationRuns, "Verification run"),
     resurrectionEvents: createMemoryTenantRepository(database.resurrectionEvents, "Resurrection event"),
     receipts: createMemoryTenantRepository(database.receipts, "Receipt"),
-    auditEvents: createMemoryTenantRepository(database.auditEvents, "Audit event"),
+    auditEvents: createMemoryAuditRepository(database.auditEvents),
+  };
+}
+
+function createMemoryDeletionRepository(table: Map<string, Deletion>) {
+  const repository = createMemoryTenantRepository(table, "Deletion");
+  return {
+    ...repository,
+    async list(organizationId: string, page: PageRequest, filter?: Filter<Deletion>): Promise<Page<Deletion>> {
+      const deletions = await repository.findAll(organizationId, filter);
+      deletions.sort((left, right) =>
+        right.requestedAt.localeCompare(left.requestedAt) || right.id.localeCompare(left.id));
+      return {
+        items: deletions.slice(page.offset, page.offset + page.limit),
+        total: deletions.length,
+        limit: page.limit,
+        offset: page.offset,
+      };
+    },
+  };
+}
+
+function createMemoryAuditRepository(table: Map<string, AuditEvent>) {
+  const repository = createMemoryTenantRepository(table, "Audit event");
+  return {
+    ...repository,
+    async list(organizationId: string, page: PageRequest): Promise<Page<AuditEvent>> {
+      const events = await repository.findAll(organizationId);
+      events.sort((left, right) =>
+        right.occurredAt.localeCompare(left.occurredAt) || right.id.localeCompare(left.id));
+      return {
+        items: events.slice(page.offset, page.offset + page.limit),
+        total: events.length,
+        limit: page.limit,
+        offset: page.offset,
+      };
+    },
+  };
+}
+
+function createMemoryTombstoneRepository(table: Map<string, Tombstone>) {
+  const repository = createMemoryTenantRepository(table, "Tombstone");
+  return {
+    ...repository,
+    async list(organizationId: string, page: PageRequest, filter?: Filter<Tombstone>): Promise<Page<Tombstone>> {
+      const tombstones = await repository.findAll(organizationId, filter);
+      tombstones.sort((left, right) =>
+        right.createdAt.localeCompare(left.createdAt) || right.id.localeCompare(left.id));
+      return {
+        items: tombstones.slice(page.offset, page.offset + page.limit),
+        total: tombstones.length,
+        limit: page.limit,
+        offset: page.offset,
+      };
+    },
   };
 }
 

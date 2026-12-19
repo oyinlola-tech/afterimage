@@ -1,5 +1,5 @@
 import { and, asc, eq } from "drizzle-orm";
-import { artifactKindSchema } from "../../packages/contracts/src/schemas";
+import { artifactKindSchema } from "@afterimage/contracts";
 import { artifacts, lineageEdges } from "../databases/schema";
 import type { PostgresTransaction } from "../databases";
 import type { TenantRepository } from "../interfaces";

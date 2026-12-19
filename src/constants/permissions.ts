@@ -7,7 +7,6 @@ const read = [
   Permission.DeletionRead,
   Permission.ReceiptRead,
   Permission.ResurrectionRead,
-  Permission.AuditRead,
 ];
 
 const operate = [
@@ -15,16 +14,17 @@ const operate = [
   Permission.SourceManage,
   Permission.LineageWrite,
   Permission.DeletionRequest,
+  Permission.DeletionExecute,
   Permission.VerificationRun,
   Permission.ReceiptIssue,
   Permission.ResurrectionCheck,
 ];
 
-const administer = [...operate, Permission.ProjectManage, Permission.ConnectorManage];
+const administer = [...operate, Permission.ProjectManage, Permission.ConnectorManage, Permission.AuditRead];
 
 export const ROLE_PERMISSIONS: Readonly<Record<Role, readonly Permission[]>> = {
   [Role.Owner]: [...administer, Permission.OrganizationManage],
   [Role.Admin]: administer,
   [Role.Operator]: operate,
-  [Role.Auditor]: read,
+  [Role.Auditor]: [...read, Permission.AuditRead],
 };

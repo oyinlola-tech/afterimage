@@ -12,7 +12,7 @@ export function createPostgresDatabase() {
     ssl: config.ssl,
     application_name: "afterimage-api",
   });
-  return { pool, database: drizzle(pool, { schema }) };
+  return { pool, database: drizzle(pool, { schema }), environment: config.environment };
 }
 
 export type PostgresDatabase = ReturnType<typeof createPostgresDatabase>["database"];

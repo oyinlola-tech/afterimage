@@ -2,6 +2,26 @@ import { createAuthenticatedClient } from "../lib/apiClient";
 
 type RequestOptions = { reason: string; idempotencyKey: string; json?: boolean };
 type ShowOptions = { json?: boolean };
+type ListOptions = { projectId: string; limit?: string; offset?: string; json?: boolean };
+
+export async function listDeletions(options: ListOptions): Promise<void> {
+  const { client } = await createAuthenticatedClient();
+  const response = await client.listDeletions({
+    projectId: options.projectId,
+    limit: options.limit,
+    offset: options.offset,
+  });
+  if (options.json) {
+    console.log(JSON.stringify(response));
+    return;
+  }
+  for (const deletion of response.data.items) {
+    console.log(
+      `${deletion.id}\t${deletion.status}\tsource=${deletion.sourceId}\trequested=${deletion.requestedAt}`,
+    );
+  }
+  console.log(`Showing ${response.data.items.length} of ${response.data.total} deletion request(s).`);
+}
 
 export async function requestDeletion(sourceId: string, options: RequestOptions): Promise<void> {
   const { client } = await createAuthenticatedClient();
@@ -14,7 +34,7 @@ export async function requestDeletion(sourceId: string, options: RequestOptions)
     console.log(JSON.stringify(response));
     return;
   }
-  console.log(`Created deletion request ${response.data.id} (${response.data.status}).`);
+  console.log(`Deletion request ${response.data.id} (${response.data.status}).`);
   console.log(`Recorded scope: ${response.data.artifactIds.length} source/artifact identifiers.`);
 }
 
@@ -29,4 +49,17 @@ export async function showDeletion(deletionId: string, options: ShowOptions): Pr
   console.log(`Status: ${response.data.status}`);
   console.log(`Recorded scope: ${response.data.artifactIds.length} source/artifact identifiers.`);
   console.log(`Verification checks recorded: ${response.data.checks.length}.`);
+}
+
+export async function executeDeletion(deletionId: string, options: { idempotencyKey: string; json?: boolean }): Promise<void> {
+  const { client } = await createAuthenticatedClient();
+  const response = await client.executeDeletion({ deletionId, idempotencyKey: options.idempotencyKey });
+  if (options.json) {
+    console.log(JSON.stringify(response));
+    return;
+  }
+  console.log(`Execution attempts recorded for ${deletionId}; request status: ${response.data.status}.`);
+  for (const attempt of response.data.items) {
+    console.log(`${attempt.result}\tconnector=${attempt.connectorId}\tattempt=${attempt.attemptNumber}`);
+  }
 }

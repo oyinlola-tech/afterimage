@@ -1,4 +1,4 @@
-import { API_INFO, HEADERS } from "../../packages/contracts/src/constants";
+import { API_INFO, HEADERS } from "@afterimage/contracts";
 
 export function getApiStatus(requestId: string): Response {
   return Response.json({

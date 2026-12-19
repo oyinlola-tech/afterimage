@@ -1,6 +1,6 @@
-import { HEADERS, HTTP_STATUS } from "../../packages/contracts/src/constants";
-import { projectListResponseSchema, projectResponseSchema } from "../../packages/contracts/src/schemas";
-import type { ProjectView } from "../../packages/contracts/src/types";
+import { HEADERS, HTTP_STATUS } from "@afterimage/contracts";
+import { projectListResponseSchema, projectResponseSchema } from "@afterimage/contracts";
+import type { ProjectView } from "@afterimage/contracts";
 import { listProjectsQuery, createProjectCommand } from "../services/projects";
 import { resolveTenantContextMiddleware } from "../middlewares/resolveTenantContext.middleware";
 import type { FeatureRouteDependencies } from "../interfaces";

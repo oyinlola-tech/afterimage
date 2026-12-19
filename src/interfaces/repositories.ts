@@ -3,6 +3,8 @@ import type {
   AuditEvent,
   Connector,
   Deletion,
+  DeletionAttempt,
+  DeletionJob,
   Membership,
   Organization,
   Project,
@@ -14,7 +16,17 @@ import type {
   VerificationRun,
 } from "../models";
 import type { Page, PageRequest } from "../types";
-import type { Authenticator, Clock, IdGenerator } from "./ports";
+import type {
+  Authenticator,
+  Clock,
+  DeletionConnectorRegistry,
+  DeletionJobPublisher,
+  ConnectorProbe,
+  Hasher,
+  IdGenerator,
+  Signer,
+  SourceProbe,
+} from "./ports";
 
 export type Filter<T> = Partial<Pick<T, Exclude<keyof T, "organizationId">>>;
 
@@ -37,11 +49,29 @@ export interface MembershipRepository {
   listByOrganization(organizationId: string): Promise<Membership[]>;
 }
 
+export type OrganizationMember = { organization: Organization; role: Membership["role"] };
+
+export interface OrganizationUnitOfWork {
+  create(organization: Organization, membership: Membership, auditEvent: AuditEvent): Promise<void>;
+  listForUser(identitySubject: string): Promise<OrganizationMember[]>;
+}
+
 export type FeatureRouteDependencies = {
   authenticator: Authenticator;
   memberships: MembershipRepository;
   unitOfWork: CatalogUnitOfWork;
   deletionUnitOfWork: DeletionUnitOfWork;
+  deletionExecutionUnitOfWork?: DeletionExecutionUnitOfWork;
+  deletionConnectors?: DeletionConnectorRegistry;
+  deletionJobPublisher?: DeletionJobPublisher;
+  resurrectionUnitOfWork: ResurrectionUnitOfWork;
+  receiptUnitOfWork?: ReceiptUnitOfWork;
+  verificationUnitOfWork?: VerificationUnitOfWork;
+  sourceProbe?: SourceProbe;
+  connectorProbe?: ConnectorProbe;
+  hasher?: Hasher;
+  signer?: Signer;
+  organizationUnitOfWork?: OrganizationUnitOfWork;
   ids: IdGenerator;
   clock: Clock;
 };
@@ -54,6 +84,8 @@ export interface Repositories {
   connectors: TenantRepository<Connector>;
   artifacts: TenantRepository<Artifact>;
   deletions: TenantRepository<Deletion>;
+  deletionAttempts: TenantRepository<DeletionAttempt>;
+  deletionJobs: DeletionExecutionRepositories["deletionJobs"];
   tombstones: TenantRepository<Tombstone>;
   verificationRuns: TenantRepository<VerificationRun>;
   resurrectionEvents: TenantRepository<ResurrectionEvent>;
@@ -71,8 +103,8 @@ export interface UnitOfWork {
 export type DeletionRepositories = {
   sources: Pick<TenantRepository<Source>, "findById">;
   artifacts: Pick<TenantRepository<Artifact>, "findAll">;
-  deletions: Pick<TenantRepository<Deletion>, "insert" | "findById" | "findAll">;
-  tombstones: Pick<TenantRepository<Tombstone>, "insert" | "findAll">;
+  deletions: Pick<TenantRepository<Deletion>, "insert" | "findById" | "findAll" | "list">;
+  tombstones: Pick<TenantRepository<Tombstone>, "insert" | "findAll" | "list">;
   auditEvents: Pick<TenantRepository<AuditEvent>, "insert">;
 };
 
@@ -83,12 +115,83 @@ export interface DeletionUnitOfWork {
   ): Promise<T>;
 }
 
+export type DeletionExecutionRepositories = {
+  deletions: Pick<TenantRepository<Deletion>, "findById" | "update">;
+  sources: Pick<TenantRepository<Source>, "findAll">;
+  artifacts: Pick<TenantRepository<Artifact>, "findAll">;
+  connectors: Pick<TenantRepository<Connector>, "findById">;
+  deletionAttempts: Pick<TenantRepository<DeletionAttempt>, "insert" | "update" | "findAll">;
+  deletionJobs: {
+    insert(job: DeletionJob): Promise<void>;
+    claim(organizationId: string, jobId: string, startedAt: string, leaseExpiredAt: string): Promise<DeletionJob | null>;
+    complete(organizationId: string, jobId: string, completedAt: string): Promise<void>;
+    release(organizationId: string, jobId: string, startedAt: string): Promise<void>;
+    fail(organizationId: string, jobId: string, completedAt: string): Promise<void>;
+    findById(organizationId: string, jobId: string): Promise<DeletionJob | null>;
+    findByAttemptId(organizationId: string, attemptId: string): Promise<DeletionJob | null>;
+  };
+  auditEvents: Pick<TenantRepository<AuditEvent>, "insert">;
+};
+
+export interface DeletionExecutionUnitOfWork {
+  transaction<T>(
+    organizationId: string,
+    work: (repositories: DeletionExecutionRepositories) => Promise<T>,
+  ): Promise<T>;
+}
+
+export type ResurrectionRepositories = {
+  projects: Pick<TenantRepository<Project>, "findById">;
+  tombstones: Pick<TenantRepository<Tombstone>, "findAll">;
+  resurrectionEvents: Pick<TenantRepository<ResurrectionEvent>, "insert" | "list">;
+  auditEvents: Pick<TenantRepository<AuditEvent>, "insert">;
+};
+
+export interface ResurrectionUnitOfWork {
+  transaction<T>(
+    organizationId: string,
+    work: (repositories: ResurrectionRepositories) => Promise<T>,
+  ): Promise<T>;
+}
+
+export type ReceiptRepositories = {
+  lockDeletion?(organizationId: string, deletionId: string): Promise<void>;
+  deletions: Pick<TenantRepository<Deletion>, "findById">;
+  deletionAttempts: Pick<TenantRepository<DeletionAttempt>, "findAll">;
+  verificationRuns: Pick<TenantRepository<VerificationRun>, "findAll">;
+  receipts: Pick<TenantRepository<Receipt>, "insert" | "findById" | "findAll">;
+  auditEvents: Pick<TenantRepository<AuditEvent>, "insert">;
+};
+
+export interface ReceiptUnitOfWork {
+  transaction<T>(
+    organizationId: string,
+    work: (repositories: ReceiptRepositories) => Promise<T>,
+  ): Promise<T>;
+}
+
+export type VerificationRepositories = {
+  deletions: Pick<TenantRepository<Deletion>, "findById" | "update">;
+  sources: Pick<TenantRepository<Source>, "findAll">;
+  artifacts: Pick<TenantRepository<Artifact>, "findAll">;
+  connectors: Pick<TenantRepository<Connector>, "findById">;
+  verificationRuns: Pick<TenantRepository<VerificationRun>, "insert" | "findById">;
+  auditEvents: Pick<TenantRepository<AuditEvent>, "insert">;
+};
+
+export interface VerificationUnitOfWork {
+  transaction<T>(
+    organizationId: string,
+    work: (repositories: VerificationRepositories) => Promise<T>,
+  ): Promise<T>;
+}
+
 export type CatalogRepositories = {
   projects: Pick<TenantRepository<Project>, "insert" | "findById" | "list">;
   sources: Pick<TenantRepository<Source>, "insert" | "findAll" | "list">;
   connectors: Pick<TenantRepository<Connector>, "insert" | "findById" | "list">;
   artifacts: Pick<TenantRepository<Artifact>, "insert" | "findAll">;
-  auditEvents: Pick<TenantRepository<AuditEvent>, "insert">;
+  auditEvents: Pick<TenantRepository<AuditEvent>, "insert" | "list">;
 };
 
 export interface CatalogUnitOfWork {

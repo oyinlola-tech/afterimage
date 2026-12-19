@@ -7,16 +7,21 @@ The `afterimage` executable lives in `apps/cli`. It is a client of the shared `@
 The package currently provides:
 
 - `init` to write a Zod-validated project configuration with restrictive file permissions.
+- `auth login` to sign in through Cognito managed login using Authorization Code with PKCE, and `auth logout` to remove local credentials. Authenticated API commands use the stored access token or an explicit `AFTERIMAGE_TOKEN` automation override.
 - `status` to call the unauthenticated API status route.
 - `doctor` to check the Node.js version, configuration, and status route.
+- `organizations list` and `organizations create` to list memberships or bootstrap a workspace for the authenticated identity without an existing organization selector.
+- `audit list` to read paginated organization audit history when the caller has audit-read permission.
+- `tombstones list --project-id <id>` to inspect a project's persistent deletion markers without retrieving their fingerprint digests.
 - `sources list` to read the authenticated source inventory through `@afterimage/sdk`, with project filtering and human-readable or JSON output.
 - `project list` and `project create` to manage project records through the same SDK and organization context.
 - `connectors list` and `connectors create` to manage non-secret endpoint references through the same SDK. These commands do not test provider connectivity or perform discovery.
 - `lineage show <source-id>` and `lineage record <source-id>` to read or extend the registered artifact graph through the same API. Artifact locators are references only; contents are never uploaded through these commands.
-- `deletion request <source-id>` and `deletion get <deletion-id>` to create and inspect a scoped request and tombstone. These commands record intent only; they do not execute provider operations or verify deletion.
+- `deletion request <source-id>`, `deletion list --project-id <id>`, and `deletion get <deletion-id>` to create and inspect scoped requests. `deletion execute` queues durable jobs; a worker performs configured operations asynchronously.
+- `deletion execute`, `verification run/get`, `resurrection check/list`, and `receipt issue/get` use the shared API and report simulation and verification limits explicitly.
 - Human-readable and JSON status and source-list output.
 
-The CLI has no login flow, OAuth PKCE, or token persistence. Authenticated project and source commands currently read a short-lived Cognito access token from `AFTERIMAGE_TOKEN`; they never write the token to project config. These commands and config have not been verified by a GitHub Actions run. The status endpoint reports API availability only; it does not report database or provider readiness.
+CLI login requires `AFTERIMAGE_COGNITO_DOMAIN` and the public Cognito app client ID (`AFTERIMAGE_COGNITO_CLIENT_ID`, falling back to `COGNITO_APP_CLIENT_ID`). Cognito must allow only the authorization-code grant for this client, `openid email` scopes, and a loopback callback URL such as `http://127.0.0.1/oauth/callback`. The CLI binds a temporary port on `127.0.0.1`, checks OAuth state, uses S256 PKCE, and sends no client secret. It stores only the access token and expiry in a private per-user configuration directory (`$XDG_CONFIG_HOME/afterimage` or `~/.config/afterimage` on Linux, `~/Library/Application Support/afterimage` on macOS, and `%LOCALAPPDATA%\afterimage` on Windows). POSIX directory/file permissions are restricted to the current user; Windows relies on the per-user Local AppData ACL. It does not persist refresh tokens. These commands have not been verified by GitHub Actions. Local logout deletes the stored token but does not revoke an already issued JWT, which remains usable until it expires.
 
 ## Intended request path
 
@@ -34,8 +39,8 @@ The CLI may format responses and manage local configuration. Authorization decis
 
 ## Security and output requirements
 
-- Use OAuth Authorization Code with PKCE when identity is implemented; never ask for passwords or AWS credentials.
-- Keep short-lived credentials out of shell history and terminal output. Protect local token storage.
+- Use OAuth Authorization Code with PKCE; never ask for passwords or AWS credentials.
+- Keep access tokens out of shell history and normal terminal output. Store only short-lived access tokens with restrictive local permissions; do not persist refresh tokens.
 - Require explicit confirmation for destructive interactive commands and a deliberate non-interactive option for automation.
 - Provide stable JSON output and meaningful exit codes for CI.
 - Redact credentials and sensitive document content from errors and logs.
@@ -43,4 +48,4 @@ The CLI may format responses and manage local configuration. Authorization decis
 
 ## Current limitation
 
-The API currently provides status, project and connector metadata list/create, source list/register, artifact registration, source-lineage reads, and deletion request create/read. Verification, resurrection, and receipt CLI commands remain pending until their shared API operations are implemented.
+The API and CLI also expose deletion execution with local simulation, persisted verification runs whose runtime probes currently return unreachable, exact-fingerprint resurrection checks, and signed receipt issue/read. These are recorded workflows, not live provider deletion or universal erasure proof. The CLI OAuth PKCE flow is implemented in source but not CI-verified or exercised against a configured Cognito pool. Secure OS keychain integration, access-token revocation, real provider adapters, and a connected dashboard remain unfinished.

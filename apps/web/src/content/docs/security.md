@@ -4,7 +4,7 @@ Afterimage is intended for sensitive operations. These are engineering requireme
 
 ## Tenant isolation
 
-The design resolves organization access from authenticated server-side membership and scopes repository queries to that tenant. Partial context-resolution and database-policy code exists, but no production identity provider or feature API currently enforces this flow.
+Feature API routes authenticate Cognito access tokens, check membership for the requested organization, and scope PostgreSQL operations to that tenant when configured. The migration includes row-level tenant policies. Identity and membership provisioning, migration application, cloud deployment, and production enforcement have not been verified.
 
 ## Data minimisation
 

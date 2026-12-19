@@ -1,4 +1,4 @@
-import { z } from "../../packages/contracts/src";
+import { z } from "@afterimage/contracts";
 import { invalidAuthConfiguration } from "../errors";
 
 const authEnvironmentSchema = z.object({

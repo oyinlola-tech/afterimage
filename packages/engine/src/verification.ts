@@ -1,8 +1,11 @@
-import type { VerificationStatus } from "../../contracts/src/enums";
+import {
+  ArtifactVerdict,
+  DeletionStatus,
+  ObservationOutcome,
+} from "@afterimage/contracts";
+import type { VerificationStatus } from "@afterimage/contracts";
 
-export type ObservationOutcome = "absent" | "present" | "unreachable";
-export type ArtifactVerdict = "gone" | "lingering" | "unverified";
-export type { VerificationStatus };
+export type { ArtifactVerdict, ObservationOutcome, VerificationStatus } from "@afterimage/contracts";
 
 export type Observation = { artifactId: string; outcome: ObservationOutcome };
 export type ArtifactCheck = {
@@ -13,9 +16,9 @@ export type ArtifactCheck = {
 export type VerificationResult = { status: VerificationStatus; checks: ArtifactCheck[] };
 
 const VERDICT_BY_OUTCOME: Record<ObservationOutcome, ArtifactVerdict> = {
-  absent: "gone",
-  present: "lingering",
-  unreachable: "unverified",
+  [ObservationOutcome.Absent]: ArtifactVerdict.Gone,
+  [ObservationOutcome.Present]: ArtifactVerdict.Lingering,
+  [ObservationOutcome.Unreachable]: ArtifactVerdict.Unverified,
 };
 
 export function evaluateVerification(
@@ -24,14 +27,14 @@ export function evaluateVerification(
 ): VerificationResult {
   const observed = new Map(observations.map((item) => [item.artifactId, item.outcome]));
   const checks = scope.map((artifactId): ArtifactCheck => {
-    const outcome = observed.get(artifactId) ?? "unreachable";
+    const outcome = observed.get(artifactId) ?? ObservationOutcome.Unreachable;
     return { artifactId, outcome, verdict: VERDICT_BY_OUTCOME[outcome] };
   });
   return { status: summarize(checks), checks };
 }
 
 function summarize(checks: readonly ArtifactCheck[]): VerificationStatus {
-  if (checks.some((check) => check.verdict === "lingering")) return "failed";
-  if (checks.every((check) => check.verdict === "gone")) return "verified";
-  return "partially_verified";
+  if (checks.some((check) => check.verdict === ArtifactVerdict.Lingering)) return DeletionStatus.Failed;
+  if (checks.every((check) => check.verdict === ArtifactVerdict.Gone)) return DeletionStatus.Verified;
+  return DeletionStatus.PartiallyVerified;
 }

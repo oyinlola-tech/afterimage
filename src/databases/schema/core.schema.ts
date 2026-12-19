@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { LineageRelationship, MembershipStatus, ResourceStatus, SourceType } from "../../../packages/contracts/src/enums";
+import { LineageRelationship, MembershipStatus, ResourceStatus, SourceType } from "@afterimage/contracts";
 import {
   boolean, check, foreignKey, index, integer, jsonb, pgTable, primaryKey, text, timestamp, unique, uuid,
 } from "drizzle-orm/pg-core";

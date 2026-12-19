@@ -9,11 +9,13 @@ import { parseInput, requestDeletionSchema } from "../../../validators";
 
 type Dependencies = { unitOfWork: DeletionUnitOfWork; ids: IdGenerator; clock: Clock };
 
+export type DeletionRequestResult = { deletion: Deletion; replayed: boolean };
+
 export async function requestDeletionCommand(
   context: TenantContext,
   input: unknown,
   dependencies: Dependencies,
-): Promise<Deletion> {
+): Promise<DeletionRequestResult> {
   const request = parseInput(requestDeletionSchema, input);
   if (!ROLE_PERMISSIONS[context.role].includes(Permission.DeletionRequest)) throw forbidden();
 
@@ -25,7 +27,7 @@ export async function requestDeletionCommand(
       if (existing.sourceId !== request.sourceId || existing.reason !== request.reason) {
         throw conflict(ERROR_MESSAGES.IdempotencyKeyReused);
       }
-      return existing;
+      return { deletion: existing, replayed: true };
     }
 
     const source = await repositories.sources.findById(context.organizationId, request.sourceId);
@@ -79,6 +81,6 @@ export async function requestDeletionCommand(
       requestId: context.requestId,
       occurredAt: requestedAt,
     });
-    return deletion;
+    return { deletion, replayed: false };
   });
 }

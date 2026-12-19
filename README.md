@@ -4,9 +4,9 @@ Afterimage is a proposed data lifecycle security product for organizations using
 
 > Deletion isn't done until it stays gone.
 
-The first demo is intended to use a fictional enterprise RAG system and synthetic employee documents only. The repository has an early CQRS foundation with in-memory lineage, deletion, verification and resurrection use cases, plus receipt signing primitives. These are not yet a production API or durable deletion system.
+The first demo is intended to use a fictional enterprise RAG system and synthetic employee documents only. The repository has an early CQRS foundation and authenticated APIs for catalog, lineage, deletion requests, durable pending jobs, verification runs, exact-fingerprint resurrection checks, and signed receipts. A lease-aware worker, SQS publisher, SQS Lambda handler, and CloudFormation queue/event-source template exist in source. Optional S3 object deletion and object-presence adapters are allowlist-gated and limited to unversioned general purpose buckets; neither has been deployed or runtime-verified. S3 presence checks do not verify AI retrieval. PostgreSQL migrations and database behavior are unverified, and no AWS resources are deployed.
 
-## Run the current landing page
+## Run the website and dashboard slice
 
 Requirements: Node.js 24+ and pnpm 11.24.0.
 
@@ -15,9 +15,9 @@ pnpm install
 pnpm dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000). `pnpm dev` starts the Next.js app and the local API on `http://127.0.0.1:4000`. `GET /api/v1/status` works without credentials. Authenticated source listing and registration can be enabled with PostgreSQL and Cognito configuration; see [local setup](docs/development/local-setup.md). No deletion or verification workflow is available through the API yet.
+Open [http://localhost:3000](http://localhost:3000) for the marketing site or [http://localhost:3000/console](http://localhost:3000/console) for the first operational dashboard slice. The console needs public Cognito and API URL environment values, a matching server-side Cognito configuration, PostgreSQL, user membership rows, and an API origin allowlist; see [local setup](docs/development/local-setup.md). It currently reads organizations, projects, sources, and audit activity and can create organizations and projects. Other lifecycle screens are still in progress. `GET /api/v1/status` works without credentials. The deletion execution endpoint returns `202 Accepted` with durable pending job IDs. The non-production simulation is available only to worker code, never calls an external system, and does not change authoritative deletion status. Optional S3 verification checks exact object-key presence in unversioned buckets; it does not query downstream AI retrieval paths. Other verification probes remain unreachable. Receipt routes require a local HMAC key and are disabled in production until KMS signing is implemented.
 
-The CLI also supports authenticated project listing/creation and source listing through the shared SDK. OAuth login is not implemented yet; see [CLI architecture](docs/architecture/cli-architecture.md) for current token setup and limitations.
+The CLI supports authenticated project and connector metadata, sources, lineage, deletion request/list/read and queued execution, verification run/read, resurrection checks, and receipt issue/read through the shared SDK. Sign in with `afterimage auth login` using Cognito Authorization Code + PKCE, or supply `AFTERIMAGE_TOKEN` in automation. Cognito requires a public app client configured with a loopback callback; see [CLI architecture](docs/architecture/cli-architecture.md) for setup and token-storage limits.
 
 ## Website
 
@@ -27,10 +27,12 @@ The web app in `apps/web` includes the landing page, a page for each product and
 
 - [System architecture](docs/architecture/system-architecture.md) — product, lifecycle, architecture, technologies, security boundaries, and reliability.
 - [Data flow and deletion lifecycle](docs/architecture/data-flow.md) — lineage, tombstones, async propagation, verification, evidence, and recovery states.
-- [Frontend product brief](docs/development/frontend-product-brief.md) — user journey, screen responsibilities, state language, domain concepts, and accessibility expectations for building the UI.
+- [Receipt lifecycle](docs/architecture/receipts.md) — API behavior, signing configuration, and current evidence limits.
+- [Frontend product brief](docs/development/frontend-product-brief.md) — user journey, screen responsibilities, state language, domain concepts, and accessibility expectations for extending the UI.
 - [Implementation status and submission checklist](docs/development/implementation-status.md) — implemented vs proposed work and supplied hackathon requirements.
 - [Threat model](docs/security/threat-model.md) — assets, trust boundaries, threats, and required controls.
 - [Local setup](docs/development/local-setup.md) — developer setup and GitHub-only checks policy.
+- [Deletion queue integration](docs/development/deletion-queue.md) — SQS infrastructure template, runtime configuration, and retry boundaries.
 - [Hosting decision](docs/architecture/decisions/0001-web-hosting.md) — current hosting boundary.
 
 ## Repository map
@@ -39,14 +41,14 @@ The web app in `apps/web` includes the landing page, a page for each product and
 - `src`: root Ansofra CQRS backend; partial use cases still use in-memory persistence.
 - `packages/engine`: provider-independent deterministic domain logic.
 - `packages/contracts`: shared client/server schema package.
-- `packages/sdk`: shared versioned HTTP transport used by the CLI and intended for the dashboard.
-- `migrations`: versioned PostgreSQL SQL history; initial migration is not yet applied. Project, source, membership, connector, and audit adapters are present; other entities remain memory-backed.
+- `packages/sdk`: shared versioned HTTP transport used by the CLI and dashboard.
+- `migrations`: versioned PostgreSQL SQL history; initial migration is not yet applied. Project, source, membership, connector, lineage, deletion, verification, tombstone, resurrection, receipt, and audit adapters are present.
 - `infrastructure/cdk`: reserved for justified custom AWS resources.
 - `tests`: unit and browser tests.
 
 ## Technology direction
 
-The checked-in web stack uses Next.js 16.5.1, React 19, TypeScript, Tailwind CSS, and Lucide icons. The backend foundation uses CQRS, PostgreSQL, Drizzle ORM, Zod contracts, Cognito JWT verification, and a pure TypeScript domain engine. Connector inventory metadata is available through the API, SDK, and CLI; provider connections are not. AWS Amplify Gen 3, lifecycle API workflows, background workers, and operational dashboard workflows are not wired yet. See the status document before relying on any capability.
+The checked-in web stack uses Next.js 16.5.1, React 19, TypeScript, Tailwind CSS, Amplify Auth for Cognito, and Lucide icons. The backend foundation uses CQRS, PostgreSQL, Drizzle ORM, Zod contracts, Cognito JWT verification, and a pure TypeScript domain engine. The `/console` dashboard reads real organizations, projects, sources, and audit data through the shared SDK, subject to configured API, Cognito, and database services; it is an incomplete first slice. Connector inventory, attempt persistence, and verification run persistence are available through the API, SDK, and CLI; deletion jobs can be published to SQS when configured and a lease-aware worker and Lambda handler are present. The worker has a local simulation adapter plus optional S3 deletion and object-presence adapters, disabled until explicitly allowlisted; S3 supports only unversioned general purpose buckets and is not deployed or runtime-verified. S3 object-presence checks do not verify retrieval from vector, search, cache, or AI systems. Amplify Gen 3 Next.js deployment configuration is present, but no AWS app, public deployment, or deployed queue has been verified. See the status document before relying on any capability.
 
 ## Quality checks
 

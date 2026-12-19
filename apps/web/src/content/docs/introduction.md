@@ -1,6 +1,6 @@
 # Introduction to Afterimage
 
-Afterimage is a data lifecycle security product for AI applications. It is being built to trace where information may have travelled, coordinate deletion across known copies, and check whether it later resurfaces. Its current API records project, connector, source, artifact-lineage, and deletion-request metadata through PostgreSQL adapters when configured. Provider execution and verification are not implemented, and the screens on this site remain illustrative.
+Afterimage is a data lifecycle security product for AI applications. It is being built to trace where information may have travelled, coordinate deletion across known copies, and check whether it later resurfaces. Its current API records project, connector, source, artifact-lineage, and deletion-request metadata through PostgreSQL adapters when configured. Execution is limited to an explicitly labeled local simulation; verification records unreachable probe outcomes until provider probes are implemented. The screens on this site remain illustrative.
 
 > Deletion isn’t done until it stays gone.
 
@@ -20,19 +20,19 @@ Deleting the original file may leave derived copies behind. A sync or backup res
 
 ## What Afterimage is designed to do
 
-1. **Maps lineage.** Connected providers can report sources and derived artifacts; coverage is limited to what they expose.
-2. **Records a tombstone.** The deletion API records the request scope and tombstone in PostgreSQL when configured; downstream enforcement is not implemented.
-3. **Coordinates deletion.** Workers should send deletion instructions and record attempts; provider workers are not implemented.
-4. **Verifies the outcome.** Independent checks should query named retrieval paths; the current API has no verification endpoint.
-5. **Watches for resurrection.** Matching logic exists in memory; scheduled ingestion protection is not implemented.
-6. **Issues a receipt.** Partial receipt code can summarize stored checks; it is not yet available through a durable API.
+1. **Records lineage.** The API stores source and derived-artifact references submitted by clients. Provider discovery and automatic lineage collection are not implemented.
+2. **Records a tombstone.** The deletion API records the request scope and tombstone in PostgreSQL when configured; downstream enforcement depends on worker and connector configuration.
+3. **Queues deletion work.** The API stores pending attempts and durable job IDs, then publishes to SQS when configured. Worker and SQS handler code exists but is not deployed.
+4. **Records verification.** The API persists verification runs. An optional S3 probe checks exact object-key presence in allowlisted unversioned buckets; it does not check vector, search, cache, or AI retrieval. Other probes remain unreachable.
+5. **Checks for resurrection.** An authenticated operation compares observed SHA-256 fingerprints with persisted tombstones and records exact matches; scheduled ingestion protection is not implemented.
+6. **Issues a receipt.** The authenticated API stores signed HMAC receipt snapshots of recorded scope, attempts, and verification history. Receipts do not contain provider evidence or prove physical erasure.
 
 ## Two interfaces, one platform
 
-- The [dashboard](dashboard.md) is where you explore lineage, request deletion, monitor progress and inspect evidence.
+- The [dashboard](dashboard.md) currently supports organization and project setup and reads source and audit records; lifecycle screens remain in progress.
 - The [CLI](cli.md) is where developers connect applications, register sources and automate deletion in their workflows.
 
-The dashboard is an interface concept. The CLI can create/list catalog records, record/read lineage, and request/read deletion through the shared API; it still lacks OAuth login. The dashboard is not connected to these API operations.
+The CLI uses the shared API for catalog, lineage, deletion, verification, resurrection, and receipt operations. Both clients use the same API, contracts, permissions, and tenant-scoped persistence when configured.
 
 ## Where to go next
 

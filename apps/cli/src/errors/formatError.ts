@@ -1,6 +1,5 @@
 import { AfterimageApiError } from "@afterimage/sdk";
-import { CLI_ERROR_MESSAGES } from "../constants";
-import { CLI_ERROR_CODES, CliError } from "./cli.errors";
+import { CLI_ERROR_CODES, CLI_ERROR_MESSAGES, CliError } from "./cli.errors";
 
 export function formatCliError(error: unknown): { error: { code: string; message: string; status?: number } } {
   if (error instanceof AfterimageApiError) {

@@ -2,26 +2,31 @@ import { buildReceiptPayload } from "../../../../packages/engine/src";
 import { RECEIPT_VERSION, ROLE_PERMISSIONS } from "../../../constants";
 import { AuditAction, Permission } from "../../../enums";
 import { forbidden, notFound } from "../../../errors";
-import type { Clock, Hasher, IdGenerator, Signer, UnitOfWork } from "../../../interfaces";
+import type { Clock, Hasher, IdGenerator, ReceiptUnitOfWork, Signer } from "../../../interfaces";
 import type { Receipt } from "../../../models";
 import type { TenantContext } from "../../../types";
 import { parseInput, issueReceiptSchema } from "../../../validators";
 
-type Dependencies = { unitOfWork: UnitOfWork; ids: IdGenerator; clock: Clock; hasher: Hasher; signer: Signer };
+type Dependencies = { unitOfWork: ReceiptUnitOfWork; ids: IdGenerator; clock: Clock; hasher: Hasher; signer: Signer };
 
 export async function issueReceiptCommand(
   context: TenantContext,
   input: unknown,
   dependencies: Dependencies,
-): Promise<Receipt> {
+): Promise<{ receipt: Receipt; replayed: boolean }> {
   const request = parseInput(issueReceiptSchema, input);
   if (!ROLE_PERMISSIONS[context.role].includes(Permission.ReceiptIssue)) throw forbidden();
 
   return dependencies.unitOfWork.transaction(context.organizationId, async (repositories) => {
+    await repositories.lockDeletion?.(context.organizationId, request.deletionId);
     const deletion = await repositories.deletions.findById(context.organizationId, request.deletionId);
     if (!deletion) throw notFound("Deletion request");
-    const existing = (await repositories.receipts.findAll(context.organizationId, { deletionId: deletion.id }))[0];
-    if (existing) return existing;
+    const attempts = await repositories.deletionAttempts.findAll(context.organizationId, {
+      deletionId: deletion.id,
+    });
+    const verificationRuns = await repositories.verificationRuns.findAll(context.organizationId, {
+      deletionId: deletion.id,
+    });
 
     const issuedAt = dependencies.clock.now().toISOString();
     const payload = buildReceiptPayload({
@@ -33,7 +38,20 @@ export async function issueReceiptCommand(
       requestedAt: deletion.requestedAt,
       completedAt: deletion.completedAt,
       checks: deletion.checks,
+      attempts,
+      verificationRuns: verificationRuns.map((run) => ({
+        id: run.id,
+        status: run.status,
+        checks: run.checks,
+        startedAt: run.startedAt,
+        completedAt: run.completedAt,
+      })),
     });
+    const existing = (await repositories.receipts.findAll(context.organizationId, { deletionId: deletion.id }))
+      .find((receipt) => receipt.payload === payload &&
+        receipt.keyId === dependencies.signer.keyId &&
+        dependencies.signer.verify(payload, receipt.signature));
+    if (existing) return { receipt: existing, replayed: true };
     const receipt: Receipt = {
       id: dependencies.ids.next(),
       organizationId: context.organizationId,
@@ -55,6 +73,6 @@ export async function issueReceiptCommand(
       requestId: context.requestId,
       occurredAt: issuedAt,
     });
-    return receipt;
+    return { receipt, replayed: false };
   });
 }

@@ -3,9 +3,14 @@ import type {
   ArtifactVerdict,
   AuditAction,
   DeletionStatus,
+  DeletionJobStatus,
+  DeletionAttemptResult,
+  DeletionAttemptErrorClass,
+  DeletionOperation,
   ObservationOutcome,
   Role,
   ResurrectionDisposition,
+  RetryState,
   SystemKind,
   VerificationStatus,
 } from "../enums";
@@ -67,6 +72,36 @@ export type Deletion = TenantRecord & {
   completedAt: string | null;
 };
 
+export type DeletionAttempt = TenantRecord & {
+  deletionId: string;
+  executionKey: string;
+  scopeKey: string;
+  connectorId: string;
+  artifactId: string | null;
+  attemptNumber: number;
+  operation: DeletionOperation;
+  result: DeletionAttemptResult;
+  errorClass: DeletionAttemptErrorClass | null;
+  retryState: RetryState;
+  startedAt: string | null;
+  completedAt: string | null;
+};
+
+export type DeletionJob = TenantRecord & {
+  id: string;
+  deletionId: string;
+  attemptId: string;
+  executionKey: string;
+  attemptNumber: number;
+  claimCount: number;
+  connectorId: string;
+  artifact: Artifact;
+  status: DeletionJobStatus;
+  createdAt: string;
+  startedAt: string | null;
+  completedAt: string | null;
+};
+
 export type Tombstone = TenantRecord & {
   projectId: string;
   sourceId: string;
@@ -77,6 +112,7 @@ export type Tombstone = TenantRecord & {
 
 export type VerificationRun = TenantRecord & {
   projectId: string;
+  sourceId: string;
   deletionId: string;
   status: VerificationStatus;
   checks: ArtifactCheck[];

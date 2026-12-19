@@ -6,3 +6,5 @@ export * from "./receipts";
 export * from "./projects";
 export * from "./sources";
 export * from "./connectors";
+export * from "./organizations";
+export * from "./audit";

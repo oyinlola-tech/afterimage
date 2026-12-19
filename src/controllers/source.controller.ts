@@ -1,6 +1,6 @@
-import { HEADERS, HTTP_STATUS } from "../../packages/contracts/src/constants";
-import { sourceResponseSchema } from "../../packages/contracts/src/schemas";
-import type { SourceView } from "../../packages/contracts/src/types";
+import { HEADERS, HTTP_STATUS } from "@afterimage/contracts";
+import { sourceResponseSchema } from "@afterimage/contracts";
+import type { SourceView } from "@afterimage/contracts";
 import { registerSourceCommand } from "../services/sources";
 import { resolveTenantContextMiddleware } from "../middlewares/resolveTenantContext.middleware";
 import type { FeatureRouteDependencies } from "../interfaces";

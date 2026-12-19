@@ -3,6 +3,8 @@ import type {
   AuditEvent,
   Connector,
   Deletion,
+  DeletionAttempt,
+  DeletionJob,
   Membership,
   Organization,
   Project,
@@ -21,6 +23,8 @@ export type MemoryDatabase = {
   connectors: Map<string, Connector>;
   artifacts: Map<string, Artifact>;
   deletions: Map<string, Deletion>;
+  deletionAttempts: Map<string, DeletionAttempt>;
+  deletionJobs: Map<string, DeletionJob>;
   tombstones: Map<string, Tombstone>;
   verificationRuns: Map<string, VerificationRun>;
   resurrectionEvents: Map<string, ResurrectionEvent>;
@@ -37,6 +41,8 @@ export function createMemoryDatabase(): MemoryDatabase {
     connectors: new Map(),
     artifacts: new Map(),
     deletions: new Map(),
+    deletionAttempts: new Map(),
+    deletionJobs: new Map(),
     tombstones: new Map(),
     verificationRuns: new Map(),
     resurrectionEvents: new Map(),
@@ -56,6 +62,8 @@ export function snapshotMemoryDatabase(database: MemoryDatabase): MemoryDatabase
     connectors: copy(database.connectors),
     artifacts: copy(database.artifacts),
     deletions: copy(database.deletions),
+    deletionAttempts: copy(database.deletionAttempts),
+    deletionJobs: copy(database.deletionJobs),
     tombstones: copy(database.tombstones),
     verificationRuns: copy(database.verificationRuns),
     resurrectionEvents: copy(database.resurrectionEvents),
@@ -71,6 +79,3 @@ export function restoreMemoryDatabase(target: MemoryDatabase, source: MemoryData
     for (const [id, value] of source[key] as Map<string, unknown>) table.set(id, value);
   }
 }
-
-export * from "./schema";
-export * from "./postgres";

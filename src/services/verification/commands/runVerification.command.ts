@@ -2,13 +2,13 @@ import { evaluateVerification } from "../../../../packages/engine/src";
 import { LIMITS, ROLE_PERMISSIONS } from "../../../constants";
 import { AuditAction, ObservationOutcome, Permission } from "../../../enums";
 import { ERROR_MESSAGES, forbidden, invalid, notFound } from "../../../errors";
-import type { Clock, ConnectorProbe, IdGenerator, SourceProbe, UnitOfWork } from "../../../interfaces";
+import type { Clock, ConnectorProbe, IdGenerator, SourceProbe, VerificationUnitOfWork } from "../../../interfaces";
 import type { Artifact, ArtifactCheck, Connector, Deletion, Source, VerificationRun } from "../../../models";
 import type { TenantContext } from "../../../types";
 import { parseInput, runVerificationSchema } from "../../../validators";
 
 type Dependencies = {
-  unitOfWork: UnitOfWork;
+  unitOfWork: VerificationUnitOfWork;
   sourceProbe: SourceProbe;
   connectorProbe: ConnectorProbe;
   ids: IdGenerator;
@@ -41,7 +41,7 @@ export async function runVerificationCommand(
   const observedAtByArtifact = new Map<string, string>();
   for (const artifactId of scope.deletion.artifactIds) {
     const outcome = artifactId === scope.source.id
-      ? await observeSource(context, scope.source, dependencies.sourceProbe)
+      ? await observeSource(context, scope.source, scope.connectors.get(scope.source.connectorId), dependencies.sourceProbe)
       : await observeArtifact(context, artifactId, scope, dependencies.connectorProbe);
     observations.push({ artifactId, outcome });
     observedAtByArtifact.set(artifactId, dependencies.clock.now().toISOString());
@@ -50,13 +50,15 @@ export async function runVerificationCommand(
   const completedAt = dependencies.clock.now().toISOString();
   const checks: ArtifactCheck[] = evaluated.checks.map((check) => ({
     ...check,
-    connectorId: scope.artifacts.get(check.artifactId)?.connectorId ?? null,
+    connectorId: scope.artifacts.get(check.artifactId)?.connectorId
+      ?? (check.artifactId === scope.source.id ? scope.source.connectorId : null),
     observedAt: observedAtByArtifact.get(check.artifactId) ?? completedAt,
   }));
   const run: VerificationRun = {
     id: dependencies.ids.next(),
     organizationId: context.organizationId,
     projectId: scope.deletion.projectId,
+    sourceId: scope.source.id,
     deletionId: scope.deletion.id,
     status: evaluated.status,
     checks,
@@ -67,19 +69,20 @@ export async function runVerificationCommand(
   return run;
 }
 
-async function loadScope(context: TenantContext, deletionId: string, unitOfWork: UnitOfWork): Promise<Scope> {
+async function loadScope(context: TenantContext, deletionId: string, unitOfWork: VerificationUnitOfWork): Promise<Scope> {
   return unitOfWork.transaction(context.organizationId, async (repositories) => {
     const deletion = await repositories.deletions.findById(context.organizationId, deletionId);
     if (!deletion) throw notFound("Deletion request");
-    const source = await repositories.sources.findById(context.organizationId, deletion.sourceId);
+    const source = (await repositories.sources.findAll(context.organizationId, { id: deletion.sourceId }))[0];
     if (!source) throw notFound("Source");
     const artifacts = await repositories.artifacts.findAll(context.organizationId, {
       sourceId: source.id,
       projectId: deletion.projectId,
     });
-    const connectors = await repositories.connectors.findAll(context.organizationId, {
-      projectId: deletion.projectId,
-    });
+    const connectorIds = [...new Set([source.connectorId, ...artifacts.map((artifact) => artifact.connectorId)])];
+    const connectors = (await Promise.all(connectorIds.map((id) =>
+      repositories.connectors.findById(context.organizationId, id),
+    ))).filter((connector): connector is Connector => connector !== null);
     return {
       deletion,
       source,
@@ -92,10 +95,12 @@ async function loadScope(context: TenantContext, deletionId: string, unitOfWork:
 async function observeSource(
   context: TenantContext,
   source: Source,
+  connector: Connector | undefined,
   probe: SourceProbe,
 ) {
+  if (!connector) return ObservationOutcome.Unreachable;
   try {
-    return await probe.observe({ organizationId: context.organizationId, source });
+    return await probe.observe({ organizationId: context.organizationId, source, connector });
   } catch {
     return ObservationOutcome.Unreachable;
   }

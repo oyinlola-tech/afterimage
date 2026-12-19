@@ -1,7 +1,7 @@
-export { HEADERS, LIMITS, RECEIPT_VERSION } from "../../packages/contracts/src/constants";
+export { HEADERS, LIMITS, RECEIPT_VERSION } from "@afterimage/contracts";
 export { ROLE_PERMISSIONS } from "./permissions";
 
-import { DeletionStatus } from "../../packages/contracts/src/enums";
+import { DeletionStatus } from "@afterimage/contracts";
 
 export const FINAL_DELETION_STATUSES = [
   DeletionStatus.Verified,
@@ -17,3 +17,8 @@ export const SENSITIVE_LOG_KEYS = [
   "fingerprint",
   "locator",
 ];
+export const SIMULATED_CONNECTOR_ENDPOINTS = {
+  Delete: "simulation://delete",
+  Retain: "simulation://retain",
+  RetainOnce: "simulation://retain-once",
+} as const;

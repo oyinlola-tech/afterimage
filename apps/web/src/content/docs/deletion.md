@@ -1,44 +1,22 @@
 # Deletion requests
 
-The current API can record and read a scoped deletion request. When configured, the request, calculated artifact scope, tombstone, and audit event are written in one tenant-scoped PostgreSQL transaction. This records intent; it does not remove a source or its artifacts, dispatch provider work, or verify retrieval. There is no dashboard action or background worker yet.
+The API records and reads scoped deletion requests. When configured, the request, calculated artifact scope, tombstone, and audit event are written in one tenant-scoped PostgreSQL transaction. Requests can be listed by project. Execution atomically records pending per-scope attempts and jobs, then publishes those jobs after commit when SQS is configured. A lease-aware worker, SQS publisher, Lambda handler, and queue/DLQ template exist in source, but no AWS resources have been deployed.
 
-## Creating a request
+The worker includes a non-production simulation and an optional allowlisted S3 object deletion adapter. S3 deletion is limited to unversioned general purpose buckets; provider acknowledgement does not prove physical erasure. See [S3 connector limits](connectors.md). The dashboard does not yet include deletion management screens.
 
-The CLI can submit a request:
+## Creating and inspecting requests
 
 ```sh
 afterimage deletion request <source-id> --reason "Erasure request REF-2041" --idempotency-key <key>
-```
-
-Read a previously created request:
-
-```sh
+afterimage deletion list --project-id <project-id>
 afterimage deletion get <deletion-id>
+afterimage deletion execute <deletion-id> --idempotency-key <execution-key>
 ```
 
-## What happens when you submit
+Execution queues work; it does not synchronously run provider operations. Retrying with the same execution key returns the same durable jobs for republishing. The worker records each provider outcome separately.
 
-1. Your identity and organization are taken from your session.
-2. The source, scope, reason and idempotency key are validated.
-3. Retention policies and legal holds are checked.
-4. In a single transaction, Afterimage records the request, calculated scope, tombstone, and audit entry.
-5. You receive a request ID and an initial state.
+## Request states and limits
 
-## Request states
+The API records `requested`, `verifying`, `verified`, `partially_verified`, `failed`, or `held` states. Only configured provider responses and verification observations update lifecycle status. A local simulation is labeled and does not change authoritative deletion status. Unsupported connectors, failed operations, legal holds, unknown coverage, and pending work remain distinguishable in stored records and receipts.
 
-| State              | Meaning                                                                          |
-| ------------------ | -------------------------------------------------------------------------------- |
-| Accepted           | Request and tombstone recorded; provider work may not have started               |
-| Blocked by hold    | A retention policy or legal hold prevented dispatch for some or all of the scope |
-| Running            | Workers are sending instructions to connected systems                            |
-| Partially complete | Some systems succeeded; others failed, are unsupported or unknown                |
-| Verifying          | Provider work finished and verification checks are running                       |
-| Receipt available  | Evidence has been summarised; read its limitations                               |
-
-## Idempotency
-
-Submitting the same source and reason again with the same idempotency key returns the original request instead of creating a duplicate. Pass `--idempotency-key` explicitly; automatic key generation is not implemented.
-
-## Retries and partial failure
-
-Provider retries and partial-failure tracking are planned but not implemented. A request currently remains in its initial `requested` state. A provider acknowledgement, when provider support is added, must not be treated as proof of removal until [verification](verification.md) runs.
+The tombstone remains available for exact-fingerprint resurrection checks. Those checks do not detect paraphrases or automatically block ingestion. A receipt summarizes only recorded evidence and states its limits; it is not proof that every copy has been erased.

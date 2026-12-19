@@ -2,7 +2,7 @@ openapi: 3.1.0
 info:
   title: Afterimage API
   version: 1.0.0
-  description: Versioned API contract. Status is public; project, connector and source operations require Cognito authentication, organization membership, and PostgreSQL configuration.
+  description: Versioned API contract. Status is public. Organization bootstrap uses Cognito identity without an existing tenant selector; tenant-owned operations require membership and PostgreSQL configuration.
 servers:
   - url: https://api.example.invalid
 paths:
@@ -23,6 +23,148 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
+  /api/v1/organizations:
+    get:
+      operationId: listOrganizations
+      summary: List organizations for the authenticated identity
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Organizations where the authenticated identity has active membership.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/OrganizationListResponse' }
+        '401':
+          description: Authentication is missing or invalid.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+        '503':
+          description: Identity or database runtime configuration is unavailable.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+    post:
+      operationId: createOrganization
+      summary: Create an organization and grant its creator owner membership
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CreateOrganizationRequest' }
+      responses:
+        '201':
+          description: Organization, owner membership, and audit event were committed.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/OrganizationResponse' }
+        '400':
+          description: Organization name is invalid.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+        '401':
+          description: Authentication is missing or invalid.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+        '503':
+          description: Identity or database runtime configuration is unavailable.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+  /api/v1/audit-events:
+    get:
+      operationId: listAuditEvents
+      summary: List recent audit events in the selected organization
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: x-afterimage-organization
+          in: header
+          required: true
+          schema: { type: string, format: uuid }
+        - name: limit
+          in: query
+          required: false
+          schema: { type: integer, minimum: 1, maximum: 200, default: 50 }
+        - name: offset
+          in: query
+          required: false
+          schema: { type: integer, minimum: 0, default: 0 }
+      responses:
+        '200':
+          description: A page of audit events, newest first.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AuditEventListResponse' }
+        '400':
+          description: Pagination parameters are invalid.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+        '401':
+          description: Authentication is missing or invalid.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+        '403':
+          description: The user lacks organization membership or audit-read permission.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+  /api/v1/tombstones:
+    get:
+      operationId: listTombstones
+      summary: List persistent deletion tombstones for a project
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: x-afterimage-organization
+          in: header
+          required: true
+          schema: { type: string, format: uuid }
+        - name: projectId
+          in: query
+          required: true
+          schema: { type: string, format: uuid }
+        - name: limit
+          in: query
+          required: false
+          schema: { type: integer, minimum: 1, maximum: 200, default: 50 }
+        - name: offset
+          in: query
+          required: false
+          schema: { type: integer, minimum: 0, default: 0 }
+      responses:
+        '200':
+          description: Tombstones newest first. Fingerprint digests are not returned.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/TombstoneListResponse' }
+        '400':
+          description: Project or pagination parameters are invalid.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+        '401':
+          description: Authentication is missing or invalid.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+        '403':
+          description: The user lacks organization membership or deletion-read permission.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+        '503':
+          description: Database or identity configuration is unavailable.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
   /api/v1/sources:
     get:
       operationId: listSources
@@ -426,7 +568,12 @@ paths:
             schema: { $ref: '#/components/schemas/RequestDeletionRequest' }
       responses:
         '201':
-          description: Request, artifact scope, tombstone and audit event recorded in one tenant-scoped transaction.
+          description: New request, artifact scope, tombstone and audit event recorded in one tenant-scoped transaction.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/DeletionResponse' }
+        '200':
+          description: Matching request returned for an idempotent replay.
           content:
             application/json:
               schema: { $ref: '#/components/schemas/DeletionResponse' }
@@ -471,8 +618,9 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/ErrorResponse' }
     get:
-      operationId: getDeletion
-      summary: Read a deletion request and its recorded checks
+      operationId: getOrListDeletions
+      summary: Read one deletion request or list requests for a project
+      description: Provide deletionId to read one request, or projectId to list requests. Do not provide both.
       security:
         - bearerAuth: []
       parameters:
@@ -482,16 +630,31 @@ paths:
           schema: { type: string, format: uuid }
         - name: deletionId
           in: query
-          required: true
+          required: false
           schema: { type: string, format: uuid }
+        - name: projectId
+          in: query
+          required: false
+          schema: { type: string, format: uuid }
+        - name: limit
+          in: query
+          required: false
+          schema: { type: integer, minimum: 1, maximum: 200, default: 50 }
+        - name: offset
+          in: query
+          required: false
+          schema: { type: integer, minimum: 0, default: 0 }
       responses:
         '200':
-          description: Tenant-scoped request state and recorded evidence summary.
+          description: Tenant-scoped request or project-scoped request page.
           content:
             application/json:
-              schema: { $ref: '#/components/schemas/DeletionResponse' }
+              schema:
+                oneOf:
+                  - { $ref: '#/components/schemas/DeletionResponse' }
+                  - { $ref: '#/components/schemas/DeletionListResponse' }
         '400':
-          description: Invalid deletion identifier.
+          description: Invalid query or deletion identifier.
           content:
             application/json:
               schema: { $ref: '#/components/schemas/ErrorResponse' }
@@ -515,6 +678,344 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/ErrorResponse' }
+  /api/v1/deletion-executions:
+    post:
+      operationId: executeDeletion
+      summary: Queue deletion attempts for a recorded scope
+      description: Persists pending per-scope attempts and durable jobs with a per-execution idempotency key. Provider execution is performed by a worker after the request transaction commits.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: x-afterimage-organization
+          in: header
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ExecuteDeletionRequest' }
+      responses:
+        '200':
+          description: Attempts for this idempotency key returned without rerunning adapters.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/DeletionExecutionResponse' }
+        '202':
+          description: New deletion jobs recorded in a tenant-scoped transaction.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/DeletionExecutionResponse' }
+        '400':
+          description: Invalid deletion identifier or idempotency key.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+        '401':
+          description: Authentication is missing or invalid.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+        '403':
+          description: The user lacks deletion-execute permission.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+        '404':
+          description: Deletion request, source, scoped artifact, or connector was not found.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+        '409':
+          description: The request is verified or held and cannot be executed again.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+        '503':
+          description: Cognito, database, or execution runtime configuration is unavailable.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+  /api/v1/verification-runs:
+    post:
+      operationId: runVerification
+      summary: Record retrieval observations for a deletion scope
+      description: Persists one observation per scoped source or artifact. The current runtime probe adapter reports unreachable, so its result remains unverified; it does not prove physical erasure.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: x-afterimage-organization
+          in: header
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [deletionId]
+              properties:
+                deletionId: { type: string, format: uuid }
+      responses:
+        '201':
+          description: Verification run, probes, results, deletion status, and audit event persisted.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/VerificationRunResponse' }
+        '400':
+          description: Invalid deletion scope or identifier.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+        '401':
+          description: Authentication is missing or invalid.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+        '403':
+          description: The user lacks verification-run permission.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+        '404':
+          description: Deletion request or source was not found in the selected organization.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+        '503':
+          description: Cognito or database runtime configuration is unavailable.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+    get:
+      operationId: getVerificationRun
+      summary: Read a tenant-scoped verification run and its checks
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: x-afterimage-organization
+          in: header
+          required: true
+          schema: { type: string, format: uuid }
+        - name: id
+          in: query
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: Persisted verification result.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/VerificationRunResponse' }
+        '401':
+          description: Authentication is missing or invalid.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+        '403':
+          description: The user lacks deletion-read permission.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+        '404':
+          description: Verification run was not found in the selected organization.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+        '503':
+          description: Cognito or database runtime configuration is unavailable.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+  /api/v1/resurrections:
+    post:
+      operationId: checkResurrections
+      summary: Compare observed fingerprints with project tombstones
+      description: Records an event when an exact SHA-256 fingerprint matches a source tombstone. It does not inspect document content or detect semantic similarity.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: x-afterimage-organization
+          in: header
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CheckResurrectionRequest' }
+      responses:
+        '200':
+          description: Matching events recorded with audit entries in a tenant-scoped transaction.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ResurrectionCheckResponse' }
+        '400':
+          description: Invalid project or fingerprint digest.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+        '401':
+          description: Authentication is missing or invalid.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+        '403':
+          description: The user lacks resurrection-check permission.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+        '404':
+          description: The project does not exist in the selected organization.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+        '503':
+          description: Cognito or database runtime configuration is unavailable.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+    get:
+      operationId: listResurrections
+      summary: List matching tombstone events for a project
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: x-afterimage-organization
+          in: header
+          required: true
+          schema: { type: string, format: uuid }
+        - name: projectId
+          in: query
+          required: true
+          schema: { type: string, format: uuid }
+        - name: limit
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 200, default: 50 }
+        - name: offset
+          in: query
+          schema: { type: integer, minimum: 0, default: 0 }
+      responses:
+        '200':
+          description: Tenant-scoped resurrection event page.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ResurrectionListResponse' }
+        '400':
+          description: Invalid project identifier or pagination.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+        '401':
+          description: Authentication is missing or invalid.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+        '403':
+          description: The user lacks resurrection-read permission.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+        '404':
+          description: The project does not exist in the selected organization.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+        '503':
+          description: Cognito or database runtime configuration is unavailable.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+  /api/v1/receipts:
+    post:
+      operationId: issueReceipt
+      summary: Create a signed snapshot of recorded deletion evidence
+      description: Requires a configured local HMAC signer. The signature covers recorded scope, checks, and attempts; simulation outcomes are labeled and do not prove provider execution or physical erasure.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: x-afterimage-organization
+          in: header
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/IssueReceiptRequest' }
+      responses:
+        '200':
+          description: An existing receipt is returned when its evidence snapshot is unchanged.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ReceiptIntegrityResponse' }
+        '201':
+          description: A new immutable receipt is created when the evidence snapshot has changed; prior receipts remain readable.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ReceiptIntegrityResponse' }
+        '401':
+          description: Authentication is missing or invalid.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+        '403':
+          description: The user lacks receipt-issue permission.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+        '404':
+          description: The deletion request does not exist in the selected organization.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+        '503':
+          description: Database, identity, or signing configuration is unavailable.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+    get:
+      operationId: getReceipt
+      summary: Read a receipt and verify its digest and signature
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: x-afterimage-organization
+          in: header
+          required: true
+          schema: { type: string, format: uuid }
+        - name: receiptId
+          in: query
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: Tenant-scoped receipt with current digest and signature verification results.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ReceiptIntegrityResponse' }
+        '401':
+          description: Authentication is missing or invalid.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+        '403':
+          description: The user lacks receipt-read permission.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+        '404':
+          description: The receipt does not exist in the selected organization.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+        '503':
+          description: Database, identity, or signing configuration is unavailable.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
 components:
   securitySchemes:
     bearerAuth:
@@ -535,6 +1036,99 @@ components:
             status: { const: available }
             apiVersion: { const: v1 }
         requestId: { type: string, minLength: 1 }
+    CreateOrganizationRequest:
+      type: object
+      additionalProperties: false
+      required: [name]
+      properties:
+        name: { type: string, minLength: 1, maxLength: 120 }
+    OrganizationView:
+      type: object
+      additionalProperties: false
+      required: [id, name, createdAt, role]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string, minLength: 1, maxLength: 120 }
+        createdAt: { type: string, format: date-time }
+        role: { type: string, enum: [owner, admin, operator, auditor] }
+    OrganizationResponse:
+      type: object
+      additionalProperties: false
+      required: [data, requestId]
+      properties:
+        data: { $ref: '#/components/schemas/OrganizationView' }
+        requestId: { type: string, minLength: 1 }
+    OrganizationListResponse:
+      type: object
+      additionalProperties: false
+      required: [data, requestId]
+      properties:
+        data:
+          type: object
+          additionalProperties: false
+          required: [items]
+          properties:
+            items:
+              type: array
+              items: { $ref: '#/components/schemas/OrganizationView' }
+        requestId: { type: string, minLength: 1 }
+    AuditEventListResponse:
+      type: object
+      additionalProperties: false
+      required: [data, requestId]
+      properties:
+        data:
+          type: object
+          additionalProperties: false
+          required: [items, total, limit, offset]
+          properties:
+            items:
+              type: array
+              items: { $ref: '#/components/schemas/AuditEventView' }
+            total: { type: integer, minimum: 0 }
+            limit: { type: integer, minimum: 1 }
+            offset: { type: integer, minimum: 0 }
+        requestId: { type: string, minLength: 1 }
+    AuditEventView:
+      type: object
+      additionalProperties: false
+      required: [id, action, actorId, subjectId, requestId, occurredAt]
+      properties:
+        id: { type: string, format: uuid }
+        action:
+          type: string
+          enum: [organization.created, organization.member_added, project.created, source.registered, connector.registered, lineage.artifact_recorded, deletion.requested, deletion.queued, deletion.execution_completed, verification.completed, receipt.issued, resurrection.detected]
+        actorId: { type: string, minLength: 1, description: Opaque identity subject. }
+        subjectId: { type: string, format: uuid }
+        requestId: { type: string, minLength: 1 }
+        occurredAt: { type: string, format: date-time }
+    TombstoneListResponse:
+      type: object
+      additionalProperties: false
+      required: [data, requestId]
+      properties:
+        data:
+          type: object
+          additionalProperties: false
+          required: [items, total, limit, offset]
+          properties:
+            items:
+              type: array
+              items: { $ref: '#/components/schemas/TombstoneView' }
+            total: { type: integer, minimum: 0 }
+            limit: { type: integer, minimum: 1 }
+            offset: { type: integer, minimum: 0 }
+        requestId: { type: string, minLength: 1 }
+    TombstoneView:
+      type: object
+      additionalProperties: false
+      required: [id, projectId, sourceId, deletionId, createdAt]
+      properties:
+        id: { type: string, format: uuid }
+        projectId: { type: string, format: uuid }
+        sourceId: { type: string, format: uuid }
+        deletionId: { type: string, format: uuid }
+        createdAt: { type: string, format: date-time }
     RegisterSourceRequest:
       type: object
       additionalProperties: false
@@ -627,7 +1221,7 @@ components:
       properties:
         projectId: { type: string, format: uuid }
         name: { type: string, minLength: 1, maxLength: 120 }
-        systemKind: { type: string, enum: [object_store, vector_index, search_index, cache, database] }
+        systemKind: { type: string, enum: [object_store, vector_index, search_index, cache, database, simulation] }
         endpointRef: { type: string, minLength: 1, maxLength: 512, description: Non-secret reference; do not put credentials here. }
     ConnectorView:
       type: object
@@ -637,7 +1231,7 @@ components:
         id: { type: string, format: uuid }
         projectId: { type: string, format: uuid }
         name: { type: string }
-        systemKind: { type: string, enum: [object_store, vector_index, search_index, cache, database] }
+        systemKind: { type: string, enum: [object_store, vector_index, search_index, cache, database, simulation] }
         endpointRef: { type: string }
         createdAt: { type: string, format: date-time }
     ConnectorResponse:
@@ -738,24 +1332,190 @@ components:
       additionalProperties: false
       required: [data, requestId]
       properties:
+        data: { $ref: '#/components/schemas/DeletionView' }
+        requestId: { type: string, minLength: 1 }
+    DeletionView:
+      type: object
+      additionalProperties: false
+      required: [id, projectId, sourceId, status, reason, artifactIds, checks, requestedAt, completedAt]
+      properties:
+        id: { type: string, format: uuid }
+        projectId: { type: string, format: uuid }
+        sourceId: { type: string, format: uuid }
+        status: { type: string, enum: [requested, verifying, verified, partially_verified, failed, held] }
+        reason: { type: string }
+        artifactIds:
+          type: array
+          items: { type: string, format: uuid }
+        checks:
+          type: array
+          items: { $ref: '#/components/schemas/ArtifactCheckView' }
+        requestedAt: { type: string, format: date-time }
+        completedAt: { type: [string, 'null'], format: date-time }
+    DeletionListResponse:
+      type: object
+      additionalProperties: false
+      required: [data, requestId]
+      properties:
         data:
           type: object
           additionalProperties: false
-          required: [id, projectId, sourceId, status, reason, artifactIds, checks, requestedAt, completedAt]
+          required: [items, total, limit, offset]
+          properties:
+            items:
+              type: array
+              items: { $ref: '#/components/schemas/DeletionView' }
+            total: { type: integer, minimum: 0 }
+            limit: { type: integer, minimum: 1 }
+            offset: { type: integer, minimum: 0 }
+        requestId: { type: string, minLength: 1 }
+    ExecuteDeletionRequest:
+      type: object
+      additionalProperties: false
+      required: [deletionId, idempotencyKey]
+      properties:
+        deletionId: { type: string, format: uuid }
+        idempotencyKey: { type: string, minLength: 1, maxLength: 128 }
+    DeletionAttemptView:
+      type: object
+      additionalProperties: false
+      required: [id, deletionId, connectorId, artifactId, attemptNumber, operation, result, errorClass, retryState, startedAt, completedAt]
+      properties:
+        id: { type: string, format: uuid }
+        deletionId: { type: string, format: uuid }
+        connectorId: { type: string, format: uuid }
+        artifactId: { type: [string, 'null'], format: uuid }
+        attemptNumber: { type: integer, minimum: 1 }
+        operation: { type: string, enum: [delete] }
+        result: { type: string, enum: [pending, deleted, retained, unsupported, failed, simulated_deleted, simulated_retained] }
+        errorClass: { type: [string, 'null'], enum: [adapter_failure, worker_claims_exhausted, null] }
+        retryState: { type: string, enum: [not_scheduled, scheduled, exhausted, not_applicable] }
+        startedAt: { type: [string, 'null'], format: date-time }
+        completedAt: { type: [string, 'null'], format: date-time }
+    DeletionExecutionResponse:
+      type: object
+      additionalProperties: false
+      required: [data, requestId]
+      properties:
+        data:
+          type: object
+          additionalProperties: false
+          required: [deletionId, status, jobIds, items]
+          properties:
+            deletionId: { type: string, format: uuid }
+            status: { type: string, enum: [requested, verifying, verified, partially_verified, failed, held] }
+            jobIds:
+              type: array
+              items: { type: string, format: uuid }
+            items:
+              type: array
+              items: { $ref: '#/components/schemas/DeletionAttemptView' }
+        requestId: { type: string, minLength: 1 }
+    VerificationRunResponse:
+      type: object
+      additionalProperties: false
+      required: [data, requestId]
+      properties:
+        data:
+          type: object
+          additionalProperties: false
+          required: [id, projectId, deletionId, status, checks, startedAt, completedAt]
           properties:
             id: { type: string, format: uuid }
             projectId: { type: string, format: uuid }
-            sourceId: { type: string, format: uuid }
-            status: { type: string, enum: [requested, verifying, verified, partially_verified, failed, held] }
-            reason: { type: string }
-            artifactIds:
-              type: array
-              items: { type: string, format: uuid }
+            deletionId: { type: string, format: uuid }
+            status: { type: string, enum: [verified, partially_verified, failed] }
             checks:
               type: array
               items: { $ref: '#/components/schemas/ArtifactCheckView' }
-            requestedAt: { type: string, format: date-time }
-            completedAt: { type: [string, 'null'], format: date-time }
+            startedAt: { type: string, format: date-time }
+            completedAt: { type: string, format: date-time }
+        requestId: { type: string, minLength: 1 }
+    CheckResurrectionRequest:
+      type: object
+      additionalProperties: false
+      required: [projectId, fingerprintDigests]
+      properties:
+        projectId: { type: string, format: uuid }
+        fingerprintDigests:
+          type: array
+          minItems: 1
+          maxItems: 200
+          items: { type: string, pattern: '^[a-fA-F0-9]{64}$' }
+    ResurrectionView:
+      type: object
+      additionalProperties: false
+      required: [id, projectId, sourceId, tombstoneId, disposition, detectedAt]
+      properties:
+        id: { type: string, format: uuid }
+        projectId: { type: string, format: uuid }
+        sourceId: { type: string, format: uuid }
+        tombstoneId: { type: string, format: uuid }
+        disposition: { type: string, enum: [detected] }
+        detectedAt: { type: string, format: date-time }
+    ResurrectionCheckResponse:
+      type: object
+      additionalProperties: false
+      required: [data, requestId]
+      properties:
+        data:
+          type: object
+          additionalProperties: false
+          required: [items]
+          properties:
+            items:
+              type: array
+              items: { $ref: '#/components/schemas/ResurrectionView' }
+        requestId: { type: string, minLength: 1 }
+    ResurrectionListResponse:
+      type: object
+      additionalProperties: false
+      required: [data, requestId]
+      properties:
+        data:
+          type: object
+          additionalProperties: false
+          required: [items, total, limit, offset]
+          properties:
+            items:
+              type: array
+              items: { $ref: '#/components/schemas/ResurrectionView' }
+            total: { type: integer, minimum: 0 }
+            limit: { type: integer, minimum: 1 }
+            offset: { type: integer, minimum: 0 }
+        requestId: { type: string, minLength: 1 }
+    IssueReceiptRequest:
+      type: object
+      additionalProperties: false
+      required: [deletionId]
+      properties:
+        deletionId: { type: string, format: uuid }
+    ReceiptView:
+      type: object
+      additionalProperties: false
+      required: [id, deletionId, version, payload, digest, signature, keyId, issuedAt]
+      properties:
+        id: { type: string, format: uuid }
+        deletionId: { type: string, format: uuid }
+        version: { type: string, minLength: 1 }
+        payload: { type: string }
+        digest: { type: string, pattern: '^[a-f0-9]{64}$' }
+        signature: { type: string, minLength: 1 }
+        keyId: { type: string, minLength: 1 }
+        issuedAt: { type: string, format: date-time }
+    ReceiptIntegrityResponse:
+      type: object
+      additionalProperties: false
+      required: [data, requestId]
+      properties:
+        data:
+          type: object
+          additionalProperties: false
+          required: [receipt, digestValid, signatureValid]
+          properties:
+            receipt: { $ref: '#/components/schemas/ReceiptView' }
+            digestValid: { type: boolean }
+            signatureValid: { type: boolean }
         requestId: { type: string, minLength: 1 }
     ErrorResponse:
       type: object

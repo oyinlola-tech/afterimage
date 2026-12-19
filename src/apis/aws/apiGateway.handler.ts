@@ -1,5 +1,5 @@
 import type { APIGatewayProxyEventV2, APIGatewayProxyResultV2 } from "aws-lambda";
-import { API_METHODS, HEADERS } from "../../../packages/contracts/src/constants";
+import { API_HOST_FALLBACK, API_METHODS, HEADERS } from "@afterimage/contracts";
 import { routeApiRequestWithRuntime } from "../apiRuntime";
 
 export async function handler(event: APIGatewayProxyEventV2): Promise<APIGatewayProxyResultV2> {
@@ -13,7 +13,7 @@ export async function handler(event: APIGatewayProxyEventV2): Promise<APIGateway
     ? event.isBase64Encoded ? Buffer.from(event.body, "base64").toString("utf8") : event.body
     : undefined;
   const method = event.requestContext.http.method;
-  const url = `https://${headers.get("host") ?? "api.afterimage.invalid"}${event.rawPath}`;
+  const url = `https://${headers.get("host") ?? API_HOST_FALLBACK}${event.rawPath}`;
   const request = new Request(`${url}${event.rawQueryString ? `?${event.rawQueryString}` : ""}`, {
     method,
     headers,

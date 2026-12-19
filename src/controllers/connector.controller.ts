@@ -1,6 +1,6 @@
-import { HEADERS, HTTP_STATUS } from "../../packages/contracts/src/constants";
-import { connectorListResponseSchema, connectorResponseSchema } from "../../packages/contracts/src/schemas";
-import type { ConnectorView } from "../../packages/contracts/src/types";
+import { HEADERS, HTTP_STATUS } from "@afterimage/contracts";
+import { connectorListResponseSchema, connectorResponseSchema } from "@afterimage/contracts";
+import type { ConnectorView } from "@afterimage/contracts";
 import { resolveTenantContextMiddleware } from "../middlewares/resolveTenantContext.middleware";
 import type { FeatureRouteDependencies } from "../interfaces";
 import { listConnectorsQuery, registerConnectorCommand } from "../services/connectors";

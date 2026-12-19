@@ -1,6 +1,7 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  transpilePackages: ["@afterimage/contracts", "@afterimage/sdk"],
   turbopack: {
     rules: {
       "*.css": {

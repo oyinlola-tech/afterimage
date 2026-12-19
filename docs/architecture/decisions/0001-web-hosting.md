@@ -1,8 +1,8 @@
-# Decision 0001: local-first Next.js application
+# Decision 0001: Next.js application hosted by Amplify Gen 3
 
-- **Status:** Accepted for the repository foundation; production hosting decision remains open.
-- **Context:** The first milestone is a landing page that must run locally without AWS credentials. The target product brief calls for AWS Amplify Gen 3, but the selected Next.js hosting path and app requirements must be validated before provisioning infrastructure.
-- **Decision:** Keep the web application as a Next.js App Router app in `apps/web`. Keep `amplify.jsonc` as a stub and do not create cloud resources in this milestone. Re-evaluate the current Amplify Next.js hosting support and deployment model before choosing a public production path.
-- **Consequences:** The page can be developed independently of AWS. The repository does not yet satisfy the hackathon requirement for a live Amplify deployment. AWS resource choices, costs, regions, authentication, database and migration workflow remain to be decided and verified.
+- **Status:** Accepted for repository configuration; cloud app and deployment remain unprovisioned.
+- **Context:** The product brief requires AWS Amplify Gen 3. Current AWS documentation supports Next.js 15.5.15 and later, recommends 16.2 and later, and provides a Next.js adapter. This repository uses Next.js 16.5.1 in a pnpm workspace with the app under `apps/web`.
+- **Decision:** Keep the Next.js App Router app in `apps/web`; configure root `amplify.jsonc` with the Gen 3 Next.js adapter, `apps/web/.amplify` output, and pinned pnpm installation. Add the root pnpm hoisted linker required by Amplify's pnpm monorepo instructions. Do not add an Amplify backend block: the current API uses Cognito and an external PostgreSQL service, and no verified migration plan exists.
+- **Consequences:** The repository has a hosting build configuration but no AWS app, database, auth backend, or public deployment. Creating an app and deploying it provisions AWS resources and remains a separate cost-reviewed step.
 
-The project's Next.js dependency is `^16.5.1`; update this record when the deployed version or hosting decision changes. Consult the [official Amplify Next.js hosting documentation](https://docs.amplify.aws/nextjs/deploy-and-host/self-hosting/frameworks/) at decision time because hosting support can change.
+The project's Next.js dependency is `^16.5.1`. See [Amplify's Next.js support](https://docs.aws.amazon.com/amplify/latest/userguide/ssr-amplify-support.html), [monorepo setup](https://docs.aws.amazon.com/amplify/hosting/userguide/monorepo-configuration.html), and the [current deployment guide](https://docs.aws.amazon.com/amplify/latest/userguide/migrate-app.html) when deploying.

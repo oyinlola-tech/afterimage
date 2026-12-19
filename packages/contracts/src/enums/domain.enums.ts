@@ -17,6 +17,9 @@ export const ResourceStatus = {
 } as const;
 export type ResourceStatus = (typeof ResourceStatus)[keyof typeof ResourceStatus];
 
+export const ServiceStatus = { Available: "available" } as const;
+export type ServiceStatus = (typeof ServiceStatus)[keyof typeof ServiceStatus];
+
 export const SourceType = { Document: "document" } as const;
 export type SourceType = (typeof SourceType)[keyof typeof SourceType];
 
@@ -33,6 +36,7 @@ export const Permission = {
   LineageWrite: "lineage:write",
   LineageRead: "lineage:read",
   DeletionRequest: "deletion:request",
+  DeletionExecute: "deletion:execute",
   DeletionRead: "deletion:read",
   VerificationRun: "verification:run",
   ReceiptIssue: "receipt:issue",
@@ -49,6 +53,7 @@ export const SystemKind = {
   SearchIndex: "search_index",
   Cache: "cache",
   Database: "database",
+  Simulation: "simulation",
 } as const;
 export type SystemKind = (typeof SystemKind)[keyof typeof SystemKind];
 
@@ -72,6 +77,52 @@ export const DeletionStatus = {
 } as const;
 export type DeletionStatus = (typeof DeletionStatus)[keyof typeof DeletionStatus];
 
+export const DeletionOperation = { Delete: "delete" } as const;
+export type DeletionOperation = (typeof DeletionOperation)[keyof typeof DeletionOperation];
+
+export const DeletionScopeKind = { Source: "source", Artifact: "artifact" } as const;
+export type DeletionScopeKind = (typeof DeletionScopeKind)[keyof typeof DeletionScopeKind];
+
+export const VerificationProbeType = { RetrievalPresence: "retrieval_presence" } as const;
+export type VerificationProbeType =
+  (typeof VerificationProbeType)[keyof typeof VerificationProbeType];
+
+export const DeletionAttemptResult = {
+  Pending: "pending",
+  Deleted: "deleted",
+  Retained: "retained",
+  Unsupported: "unsupported",
+  Failed: "failed",
+  SimulatedDeleted: "simulated_deleted",
+  SimulatedRetained: "simulated_retained",
+} as const;
+export type DeletionAttemptResult =
+  (typeof DeletionAttemptResult)[keyof typeof DeletionAttemptResult];
+
+export const RetryState = {
+  NotScheduled: "not_scheduled",
+  Scheduled: "scheduled",
+  Exhausted: "exhausted",
+  NotApplicable: "not_applicable",
+} as const;
+export type RetryState = (typeof RetryState)[keyof typeof RetryState];
+
+export const DeletionJobStatus = {
+  Pending: "pending",
+  Processing: "processing",
+  Completed: "completed",
+  Failed: "failed",
+} as const;
+export type DeletionJobStatus = (typeof DeletionJobStatus)[keyof typeof DeletionJobStatus];
+
+
+export const DeletionAttemptErrorClass = {
+  AdapterFailure: "adapter_failure",
+  WorkerClaimsExhausted: "worker_claims_exhausted",
+} as const;
+export type DeletionAttemptErrorClass =
+  (typeof DeletionAttemptErrorClass)[keyof typeof DeletionAttemptErrorClass];
+
 export const ObservationOutcome = {
   Absent: "absent",
   Present: "present",
@@ -86,10 +137,12 @@ export const ArtifactVerdict = {
 } as const;
 export type ArtifactVerdict = (typeof ArtifactVerdict)[keyof typeof ArtifactVerdict];
 
-export type VerificationStatus =
-  | typeof DeletionStatus.Verified
-  | typeof DeletionStatus.PartiallyVerified
-  | typeof DeletionStatus.Failed;
+export const VerificationStatus = {
+  Verified: DeletionStatus.Verified,
+  PartiallyVerified: DeletionStatus.PartiallyVerified,
+  Failed: DeletionStatus.Failed,
+} as const;
+export type VerificationStatus = (typeof VerificationStatus)[keyof typeof VerificationStatus];
 
 export const ResurrectionDisposition = { Detected: "detected" } as const;
 export type ResurrectionDisposition =
@@ -103,6 +156,8 @@ export const AuditAction = {
   ConnectorRegistered: "connector.registered",
   ArtifactRecorded: "lineage.artifact_recorded",
   DeletionRequested: "deletion.requested",
+  DeletionQueued: "deletion.queued",
+  DeletionExecutionCompleted: "deletion.execution_completed",
   VerificationCompleted: "verification.completed",
   ReceiptIssued: "receipt.issued",
   ResurrectionDetected: "resurrection.detected",

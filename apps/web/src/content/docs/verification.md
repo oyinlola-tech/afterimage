@@ -1,10 +1,10 @@
 # Verification
 
-Verification is designed to check, independently of deletion instructions, whether information is retrievable on named paths. Partial probe interfaces and in-memory result classification exist; no provider probe or feature API is available yet.
+Verification checks, independently of deletion instructions, whether information is present on configured paths. The authenticated API persists verification runs, probe records, per-scope outcomes, and audit events. Optional S3 probes check exact key presence in allowlisted unversioned buckets; that does not test vector, search, cache, conversation memory, or AI retrieval. Other provider probes report `unreachable`. Exact-fingerprint tombstone matching is a separate [resurrection check](resurrection.md) workflow and does not query retrieval systems.
 
 ## Checks
 
-Each check targets one retrieval path, such as a vector index or an answer cache, and uses one method:
+The intended product checks target retrieval paths such as a vector index or answer cache. The current S3 check only asks whether an exact object key appears in bucket listing. Planned methods include:
 
 - **Identity query**: looks up the known identifiers of the source and its artifacts.
 - **Semantic probe**: searches for content similar to the deleted source, using probes that do not contain the source text.
@@ -23,14 +23,15 @@ Results are classified by deterministic rules. An AI model may help generate pro
 ## Running verification
 
 ```sh
-afterimage verify --request DEL-0142
+afterimage verification run <deletion-id>
+afterimage verification get <run-id>
 ```
 
-Verification also runs automatically after provider work finishes, and again on a schedule you choose.
+Verification is currently requested manually. There is no scheduler that starts it after provider work.
 
 ## Resurrection monitoring
 
-Tombstones stay active after a request completes. When a connector syncs, ingests or restores data, Afterimage compares new sources and artifacts against active tombstones. A match creates a **resurrection event** with the source, path and time. The tombstone is never cleared silently; you decide whether to block, quarantine or delete again, and verification runs again afterwards.
+Tombstones stay stored after a request completes. The current API lets an authorized member list tombstones and manually submit SHA-256 digests for exact-match resurrection checks. It does not inspect connector syncs, monitor ingestion, block or quarantine records, or resolve events. Those are intended lifecycle behaviors, not available integrations.
 
 ## Limits
 

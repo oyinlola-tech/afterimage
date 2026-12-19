@@ -1,3 +1,5 @@
+import { ServiceStatus } from "../enums";
+
 export const LIMITS = {
   nameMaxLength: 120,
   descriptionMaxLength: 2000,
@@ -10,19 +12,23 @@ export const LIMITS = {
   idempotencyKeyMaxLength: 128,
   verificationScopeMax: 200,
   apiRequestBytesMax: 1_048_576,
+  requestIdMaxLength: 128,
 } as const;
 
-export const RECEIPT_VERSION = "afterimage.receipt.v1";
+export const RECEIPT_VERSION = "afterimage.receipt.v2";
+export const DELETION_JOB_LIMITS = { maxClaims: 5, claimLeaseMilliseconds: 60_000 } as const;
 export const API_VERSION = "v1";
+export const API_HOST_FALLBACK = "api.afterimage.invalid";
 export const API_V1_PREFIX = `/api/${API_VERSION}`;
 export const API_INFO = {
   service: "afterimage-api",
-  status: "available",
+  status: ServiceStatus.Available,
   version: API_VERSION,
 } as const;
-export const API_METHODS = { Get: "GET", Head: "HEAD", Post: "POST" } as const;
+export const API_METHODS = { Get: "GET", Head: "HEAD", Post: "POST", Options: "OPTIONS" } as const;
 export const HTTP_STATUS = {
   Ok: 200,
+  Accepted: 202,
   Created: 201,
   NoContent: 204,
   BadRequest: 400,
@@ -43,6 +49,13 @@ export const API_PATHS = {
   artifacts: `${API_V1_PREFIX}/artifacts`,
   lineage: `${API_V1_PREFIX}/lineage`,
   deletions: `${API_V1_PREFIX}/deletions`,
+  deletionExecutions: `${API_V1_PREFIX}/deletion-executions`,
+  verificationRuns: `${API_V1_PREFIX}/verification-runs`,
+  resurrections: `${API_V1_PREFIX}/resurrections`,
+  receipts: `${API_V1_PREFIX}/receipts`,
+  organizations: `${API_V1_PREFIX}/organizations`,
+  auditEvents: `${API_V1_PREFIX}/audit-events`,
+  tombstones: `${API_V1_PREFIX}/tombstones`,
 } as const;
 
 export const HEADERS = {
@@ -51,3 +64,13 @@ export const HEADERS = {
   requestId: "x-request-id",
   authorization: "authorization",
 } as const;
+export const API_CORS_METHODS = [API_METHODS.Get, API_METHODS.Post, API_METHODS.Options] as const;
+export const API_CORS_HEADERS = [
+  HEADERS.authorization,
+  HEADERS.tenant,
+  HEADERS.requestId,
+  HEADERS.idempotencyKey,
+  "content-type",
+] as const;
+export const API_CORS_MAX_AGE_SECONDS = 600;
+export const API_CORS_PREFLIGHT_VARY = "Origin, Access-Control-Request-Method, Access-Control-Request-Headers";

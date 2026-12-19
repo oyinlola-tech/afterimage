@@ -1,4 +1,4 @@
-import { LIMITS } from "../../../contracts/src/constants";
+import { LIMITS } from "@afterimage/contracts";
 
 export class LineageDepthExceededError extends Error {
   constructor() {

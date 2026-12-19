@@ -1,12 +1,16 @@
 import { and, asc, count, eq, isNull, type SQL } from "drizzle-orm";
-import { MembershipStatus } from "../../packages/contracts/src/enums";
-import { roleSchema } from "../../packages/contracts/src/schemas";
+import { MembershipStatus } from "@afterimage/contracts";
+import { roleSchema } from "@afterimage/contracts";
 import { withTenantTransaction, type PostgresDatabase, type PostgresTransaction } from "../databases";
 import type {
   DeletionUnitOfWork,
+  DeletionExecutionUnitOfWork,
   MembershipRepository,
   CatalogRepositories,
   CatalogUnitOfWork,
+  ResurrectionRepositories,
+  ResurrectionUnitOfWork,
+  ReceiptUnitOfWork,
 } from "../interfaces";
 import type { Membership, Source } from "../models";
 import type { PageRequest } from "../types";
@@ -14,27 +18,35 @@ import { createPostgresProjectRepository } from "./postgresProject.repository";
 import { createPostgresConnectorRepository } from "./postgresConnector.repository";
 import { createPostgresArtifactRepository } from "./postgresArtifact.repository";
 import { createPostgresDeletionRepositories } from "./postgresDeletion.repository";
+import { createPostgresResurrectionRepository } from "./postgresResurrection.repository";
+import { createPostgresAuditRepository } from "./postgresAudit.repository";
+import { createPostgresReceiptUnitOfWork } from "./postgresReceipt.repository";
+import { createPostgresDeletionAttemptRepository } from "./postgresDeletionAttempt.repository";
+import { createPostgresDeletionJobRepository } from "./postgresDeletionJob.repository";
 import { findPostgresUser } from "./postgresIdentity.repository";
-import { auditEvents, organizationMembers, sources, users } from "../databases/schema";
+import { organizationMembers, sources, users } from "../databases/schema";
 import { notFound } from "../errors";
 
 export function createPostgresCatalogPorts(database: PostgresDatabase): {
   memberships: MembershipRepository;
   unitOfWork: CatalogUnitOfWork;
   deletionUnitOfWork: DeletionUnitOfWork;
+  deletionExecutionUnitOfWork: DeletionExecutionUnitOfWork;
+  resurrectionUnitOfWork: ResurrectionUnitOfWork;
+  receiptUnitOfWork: ReceiptUnitOfWork;
 } {
   return {
     memberships: createMembershipRepository(database),
     unitOfWork: {
       transaction<T>(organizationId: string, work: (repositories: CatalogRepositories) => Promise<T>) {
         return withTenantTransaction(database, organizationId, (transaction) =>
-          work(createSourceRepositories(transaction)));
+          work(createPostgresSourceRepositories(transaction)));
       },
     },
     deletionUnitOfWork: {
       transaction<T>(organizationId, work) {
         return withTenantTransaction(database, organizationId, (transaction) => {
-          const catalogRepositories = createSourceRepositories(transaction);
+          const catalogRepositories = createPostgresSourceRepositories(transaction);
           return work({
             sources: catalogRepositories.sources,
             artifacts: catalogRepositories.artifacts,
@@ -44,6 +56,37 @@ export function createPostgresCatalogPorts(database: PostgresDatabase): {
         });
       },
     },
+    deletionExecutionUnitOfWork: {
+      transaction<T>(organizationId, work) {
+        return withTenantTransaction(database, organizationId, (transaction) => {
+          const deletionRepositories = createPostgresDeletionRepositories(transaction);
+          const catalogRepositories = createPostgresSourceRepositories(transaction);
+          return work({
+            deletions: deletionRepositories.deletions,
+            sources: catalogRepositories.sources,
+            artifacts: createPostgresArtifactRepository(transaction),
+            connectors: createPostgresConnectorRepository(transaction),
+            deletionAttempts: createPostgresDeletionAttemptRepository(transaction),
+            deletionJobs: createPostgresDeletionJobRepository(transaction),
+            auditEvents: catalogRepositories.auditEvents,
+          });
+        });
+      },
+    },
+    resurrectionUnitOfWork: {
+      transaction<T>(organizationId: string, work: (repositories: ResurrectionRepositories) => Promise<T>) {
+        return withTenantTransaction(database, organizationId, (transaction) => {
+          const catalogRepositories = createPostgresSourceRepositories(transaction);
+          return work({
+            projects: createPostgresProjectRepository(transaction),
+            tombstones: createPostgresDeletionRepositories(transaction).tombstones,
+            resurrectionEvents: createPostgresResurrectionRepository(transaction),
+            auditEvents: catalogRepositories.auditEvents,
+          });
+        });
+      },
+    },
+    receiptUnitOfWork: createPostgresReceiptUnitOfWork(database),
   };
 }
 
@@ -101,7 +144,7 @@ function createMembershipRepository(database: PostgresDatabase): MembershipRepos
   };
 }
 
-function createSourceRepositories(transaction: PostgresTransaction): CatalogRepositories {
+export function createPostgresSourceRepositories(transaction: PostgresTransaction): CatalogRepositories {
   return {
     projects: createPostgresProjectRepository(transaction),
     connectors: createPostgresConnectorRepository(transaction),
@@ -142,21 +185,7 @@ function createSourceRepositories(transaction: PostgresTransaction): CatalogRepo
         });
       },
     },
-    auditEvents: {
-      async insert(event) {
-        const actor = await findPostgresUser(transaction, event.actorId);
-        if (!actor) throw notFound("User identity");
-        await transaction.insert(auditEvents).values({
-          id: event.id,
-          organizationId: event.organizationId,
-          actorId: actor.id,
-          action: event.action,
-          subjectId: event.subjectId,
-          requestId: event.requestId,
-          occurredAt: new Date(event.occurredAt),
-        });
-      },
-    },
+    auditEvents: createPostgresAuditRepository(transaction),
   };
 }
 

@@ -27,8 +27,8 @@ If a connector lacks a capability, the affected systems appear as unsupported in
 
 ## Adding a connector
 
-The API can register and list connector metadata for a project. Registration stores only a non-secret endpoint reference; it does not validate the provider, connect to it, or discover data. Credential storage and provider operations are not implemented. When added, secrets must remain server-side, and integrations should use only permissions required by their declared capabilities.
+The API can register and list connector metadata for a project. Registration stores only a non-secret endpoint reference; it does not validate the provider, discover data, or store credentials. The worker's optional S3 adapter uses its AWS role and an explicit bucket allowlist. Other provider operations are not implemented. Integrations must keep secrets server-side and use only the permissions required by their declared capabilities.
 
 ## Real and simulated connectors
 
-No live or simulated connector operations are implemented in the current preview. The current API supports connector inventory metadata only; the capability descriptions above are proposed design. See [availability](availability.md).
+The worker has a local simulation adapter for connectors with the `simulation` system kind and an optional S3 adapter. The simulation recognizes `simulation://delete`, `simulation://retain`, and `simulation://retain-once`; its results are labeled and it never changes external systems or authoritative deletion status. The S3 adapter accepts exact allowlisted general purpose buckets and tenant/project-prefixed keys, and refuses buckets with enabled or suspended versioning. It has not been deployed or runtime-verified. Other provider kinds remain unsupported. Credentials are supplied by the worker's AWS role, not stored in connector references. See [availability](availability.md).

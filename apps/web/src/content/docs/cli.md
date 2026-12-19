@@ -1,6 +1,6 @@
 # CLI reference
 
-The CLI supports project configuration, API availability, project creation/listing, connector reference creation/listing, source listing, lineage inspection/recording, and deletion request inspection/creation. It uses the shared `@afterimage/sdk` HTTP client. OAuth login, provider connections, deletion execution, verification, resurrection, and receipt commands are not implemented yet.
+The CLI supports project configuration, OAuth PKCE sign-in, API availability, organization creation/listing, project creation/listing, connector reference creation/listing, source listing, lineage inspection/recording, deletion request listing/inspection/creation/execution, verification run/read, exact-fingerprint resurrection checks/event listing, and receipt issue/read. It uses the shared `@afterimage/sdk` HTTP client. Deletion execution queues jobs for a worker; provider and verification capabilities depend on the configured runtime.
 
 ## Install and run from this workspace
 
@@ -18,6 +18,10 @@ node apps/cli/dist/cli.mjs --help
 | `afterimage init` | Create a private, validated `afterimage.config.json`. |
 | `afterimage status` | Request the unauthenticated `/api/v1/status` endpoint. |
 | `afterimage doctor` | Check Node.js 24+, configuration, and API availability. |
+| `afterimage organizations list` | List organizations linked to the authenticated identity. |
+| `afterimage organizations create --name <name>` | Create an organization and grant the caller owner membership. |
+| `afterimage audit list` | List recent audit events in the selected organization (requires audit-read permission). |
+| `afterimage tombstones list --project-id <id>` | List persistent project tombstones without exposing fingerprint digests. |
 | `afterimage project list` | List projects in the selected organization. |
 | `afterimage project create --name <name>` | Create a project (requires project-management permission). |
 | `afterimage connectors list` | List connector references for the configured or selected project. |
@@ -27,14 +31,25 @@ node apps/cli/dist/cli.mjs --help
 | `afterimage lineage record <source-id> --project-id <id> --connector-id <id> --kind <kind> --locator <reference>` | Record an artifact and its parent relationships. |
 | `afterimage deletion request <source-id> --reason <reason> --idempotency-key <key>` | Record a scoped deletion request and tombstone. |
 | `afterimage deletion get <deletion-id>` | Inspect the request state, scope, and recorded checks. |
+| `afterimage deletion list --project-id <id>` | List project deletion requests with pagination. |
+| `afterimage deletion execute <deletion-id> --idempotency-key <key>` | Queue per-scope deletion jobs; the worker records outcomes asynchronously. |
+| `afterimage verification run <deletion-id>` | Record per-scope observations; S3 checks exact object-key presence, while other probes are reported as unreachable. |
+| `afterimage verification get <run-id>` | Inspect a persisted verification run. |
+| `afterimage resurrection check --project-id <id> --fingerprint-digest <digest...>` | Compare observed SHA-256 digests with tombstones and record exact matches. |
+| `afterimage resurrection list --project-id <id>` | List recorded resurrection events. |
+| `afterimage receipt issue <deletion-id>` | Create a signed snapshot of the request's recorded scope and checks. |
+| `afterimage receipt get <receipt-id>` | Read a receipt and check its digest and signature. |
 
-For CI, initialize without prompts:
+Organization creation and listing do not require an organization selector. For CI, initialize without prompts and provide a short-lived token through the CI secret store. Create or list organizations, then set an organization selector before tenant-scoped commands:
 
 ```sh
-afterimage init --api-url https://api.example.com --project-name "Example AI App" --organization-id <uuid>
-afterimage status --json
+afterimage init --api-url https://api.example.com --project-name "Example AI App"
+afterimage organizations create --name "Example workspace" --json
+AFTERIMAGE_ORGANIZATION_ID=ORG_ID afterimage project list --json
 ```
 
-For feature commands, provide a short-lived Cognito access token as `AFTERIMAGE_TOKEN` through a secure environment mechanism. Use `AFTERIMAGE_ORGANIZATION_ID` to override the configured organization, `AFTERIMAGE_API_URL` to override the API URL, and `AFTERIMAGE_CONFIG` to select another config path. The CLI does not yet implement OAuth login or token storage.
+For feature commands, sign in with `afterimage auth login` or provide a short-lived Cognito access token as `AFTERIMAGE_TOKEN` through a secure environment mechanism. Use `AFTERIMAGE_ORGANIZATION_ID` to override the configured organization, `AFTERIMAGE_API_URL` to override the API URL, and `AFTERIMAGE_CONFIG` to select another config path. The CLI stores the access token in a user-only local file; see [security](security.md) for its limits.
 
-The API also implements authenticated project create/list, connector reference create/list, source register/list, artifact lineage record/read, and deletion request create/read operations. A deletion request transaction records the request, calculated artifact scope, tombstone, and audit event. It does not dispatch provider work or verify deletion. Connector and artifact registration store metadata and non-secret references; they do not connect to providers or inspect document contents. Feature commands require Cognito and PostgreSQL configuration, plus provisioned user and organization membership rows.
+The API also implements authenticated project create/list, connector reference create/list, source register/list, artifact lineage record/read, deletion request create/read/list/execute, tombstone list, verification run/read, resurrection check/list, receipt issue/read, and audit event listing. Deletion execution returns pending per-scope attempts and durable job IDs. A worker and SQS Lambda handler exist in source, but SQS resources and event mapping are not deployed. The local simulation is disabled in production and never affects external data. Verification persists per-scope outcomes; S3 probes can check object-key presence when configured, while downstream retrieval remains unverified. Resurrection checks compare exact fingerprints only. Connector and artifact registration store metadata and non-secret references; they do not discover document contents. Feature commands require Cognito and PostgreSQL configuration, plus provisioned user and organization membership rows.
+
+Receipt operations also require `RECEIPT_SIGNING_KEY_ID` and `RECEIPT_SIGNING_SECRET`. The configured signer is local HMAC rather than KMS. Receipts snapshot recorded checks and deletion attempts, including simulation labels; they do not prove provider deletion or physical erasure.

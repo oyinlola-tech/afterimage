@@ -1,5 +1,5 @@
-import { HEADERS, LIMITS } from "../../packages/contracts/src/constants";
-import { isAppError } from "../../packages/contracts/src/errors";
+import { HEADERS, LIMITS } from "@afterimage/contracts";
+import { isAppError } from "@afterimage/contracts";
 import { invalidJson, payloadTooLarge, requestFailed } from "../errors";
 
 export async function readJsonBody(request: Request): Promise<unknown> {

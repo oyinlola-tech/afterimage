@@ -1,7 +1,6 @@
 import { LIMITS, SystemKind, systemKindSchema } from "@afterimage/contracts";
 import { createAuthenticatedClient } from "../lib/apiClient";
-import { CLI_ERROR_MESSAGES } from "../constants";
-import { CLI_ERROR_CODES, throwCliError } from "../errors";
+import { CLI_ERROR_CODES, CLI_ERROR_MESSAGES, throwCliError } from "../errors";
 
 type ListOptions = { projectId?: string; limit?: string; offset?: string; json?: boolean };
 type CreateOptions = { projectId?: string; name: string; kind: string; endpointRef: string; json?: boolean };

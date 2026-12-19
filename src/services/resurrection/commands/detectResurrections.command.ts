@@ -2,12 +2,12 @@ import { findResurrections } from "../../../../packages/engine/src";
 import { ROLE_PERMISSIONS } from "../../../constants";
 import { AuditAction, Permission, ResurrectionDisposition } from "../../../enums";
 import { forbidden, notFound } from "../../../errors";
-import type { Clock, IdGenerator, UnitOfWork } from "../../../interfaces";
+import type { Clock, IdGenerator, ResurrectionUnitOfWork } from "../../../interfaces";
 import type { ResurrectionEvent } from "../../../models";
 import type { TenantContext } from "../../../types";
 import { checkResurrectionSchema, parseInput } from "../../../validators";
 
-type Dependencies = { unitOfWork: UnitOfWork; ids: IdGenerator; clock: Clock };
+type Dependencies = { unitOfWork: ResurrectionUnitOfWork; ids: IdGenerator; clock: Clock };
 
 export async function detectResurrectionsCommand(
   context: TenantContext,
@@ -29,7 +29,7 @@ export async function detectResurrectionsCommand(
         sourceId,
         deletionId,
       })),
-      request.fingerprintDigests,
+      request.fingerprintDigests.map((fingerprintDigest) => fingerprintDigest.toLowerCase()),
     );
     const tombstoneByMatch = new Map(tombstones.map((item) => [matchKey(item.fingerprintDigest, item.sourceId), item]));
     const detectedAt = dependencies.clock.now().toISOString();

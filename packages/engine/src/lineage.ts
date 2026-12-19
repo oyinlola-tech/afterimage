@@ -1,4 +1,4 @@
-import { LIMITS } from "../../contracts/src/constants";
+import { LIMITS } from "@afterimage/contracts";
 import { LineageDepthExceededError } from "./errors";
 
 export type Artifact = { id: string; parentIds: readonly string[] };

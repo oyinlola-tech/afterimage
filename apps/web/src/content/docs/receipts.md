@@ -1,33 +1,18 @@
 # Receipts
 
-A receipt is designed to summarize one deletion request and its evidence. A code-level command can canonicalize and sign in-memory checks, but no receipt API, durable receipt store, KMS signer, or download workflow is available yet.
+A receipt snapshots the deletion request's current status, scope, recorded deletion attempts, and complete verification-run history. The API creates a canonical payload, hashes it with SHA-256, signs it, and stores it with the deletion request. Reissuing with unchanged evidence returns the matching snapshot; new evidence creates a new receipt while retaining earlier receipts. It does not contain real provider deletion or retrieval-probe evidence; current verification observations are marked unreachable, and local simulation attempts are clearly identified in the payload.
 
-## What a receipt contains
-
-- Request ID, project and a reference to the source identity
-- The policy and legal hold decision
-- Every system in scope, the attempts made and the provider response for each
-- Every verification check, with method, path, time and result
-- Exceptions: failed, unsupported and excluded systems
-- Stated limitations, including whether physical erasure was assessed
-
-## Getting a receipt
+## Issue and read a receipt
 
 ```sh
-afterimage receipt DEL-0142
-afterimage receipt DEL-0142 --output receipt-DEL-0142.json
+afterimage receipt issue <deletion-id>
+afterimage receipt get <receipt-id>
 ```
 
-In the dashboard, open the request and choose **Receipt**.
+Both commands support `--json`. The authenticated API routes are `POST /api/v1/receipts` and `GET /api/v1/receipts?receiptId=...`. A member needs receipt-issue or receipt-read permission for the corresponding operation.
 
-## Format
+## Integrity and limits
 
-Receipts use a canonical, versioned JSON payload (`afterimage.receipt.v1`). Keys and checks are sorted so that the same evidence always produces the same bytes.
+Configure valid `RECEIPT_SIGNING_KEY_ID` and `RECEIPT_SIGNING_SECRET` values together to enable receipt routes. The current signer is local HMAC, not AWS KMS. Reading a receipt checks that its digest matches its payload and that its signature verifies with the configured key. Changing the key can cause old receipts to fail signature verification. Missing or invalid settings leave the receipt routes unavailable without disabling other catalog routes.
 
-## Signatures
-
-When signing is enabled, the receipt includes the algorithm and key identifier. A valid signature shows that the receipt has not changed since it was issued. It does not show that systems outside the receipt’s scope were checked.
-
-## Sharing
-
-Receipts are restricted to your organization and the people you authorize. They never include document contents.
+A valid signature confirms payload integrity under the configured key. It does not prove physical erasure, provider execution, backup expiration, or that systems outside the recorded scope were checked. Receipts contain metadata and the scoped evidence payload, never source document contents.

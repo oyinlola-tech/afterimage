@@ -1,6 +1,6 @@
 # Dashboard
 
-This page describes a proposed dashboard. The current dashboard route is an illustrative screen with synthetic data; it has no live workspace, sources, requests or audit records.
+The `/console` route is an early operational dashboard. Cognito sign-in, organization creation/listing, project creation/listing, and reads of source and audit records use the shared API and SDK. Lineage, connectors, deletion, verification, resurrection, receipt, and settings screens described below are product requirements that are not yet implemented in the dashboard. No connected environment has been runtime-verified.
 
 ## Workspace overview
 

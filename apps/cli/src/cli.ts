@@ -6,16 +6,30 @@ import {
   connectorKinds,
   createConnector,
   createProject,
+  checkResurrections,
   initializeProject,
+  login,
+  logout,
   listConnectors,
   listProjects,
+  listResurrections,
   listSources,
   requestDeletion,
+  listDeletions,
+  executeDeletion,
+  getVerificationRun,
   recordLineageArtifact,
   runDoctor,
+  runVerification,
   showLineage,
   showDeletion,
   showStatus,
+  issueReceipt,
+  showReceipt,
+  createOrganization,
+  listOrganizations,
+  listAuditEvents,
+  listProjectTombstones,
 } from "./commands";
 import { formatCliError } from "./errors";
 
@@ -37,6 +51,13 @@ program.command("init")
   .option("--project-id <id>", "Existing Afterimage project ID")
   .option("--force", "Replace an existing configuration file")
   .action(initializeProject);
+const authCommand = program.command("auth").description("Sign in to Afterimage with Cognito OAuth");
+authCommand.command("login")
+  .description("Sign in in your browser using OAuth with PKCE")
+  .action(login);
+authCommand.command("logout")
+  .description("Remove the locally stored Afterimage access token")
+  .action(logout);
 program.command("status")
   .description("Check the configured Afterimage API")
   .option("--json", "Print machine-readable JSON")
@@ -45,6 +66,31 @@ program.command("doctor")
   .description("Check the CLI runtime, configuration, and API connection")
   .option("--json", "Print machine-readable JSON")
   .action(runDoctor);
+const organizationCommand = program.command("organizations").description("Manage your organization workspaces");
+organizationCommand.command("list")
+  .description("List organizations linked to the signed-in identity")
+  .option("--json", "Print machine-readable JSON")
+  .action(listOrganizations);
+organizationCommand.command("create")
+  .description("Create an organization and become its owner")
+  .requiredOption("--name <name>", "Organization name")
+  .option("--json", "Print machine-readable JSON")
+  .action(createOrganization);
+const auditCommand = program.command("audit").description("Inspect organization audit history");
+auditCommand.command("list")
+  .description("List recent audit events")
+  .option("--limit <number>", `Page size (1-${LIMITS.pageSizeMax})`, String(LIMITS.pageSizeDefault))
+  .option("--offset <number>", "Page offset", "0")
+  .option("--json", "Print machine-readable JSON")
+  .action(listAuditEvents);
+const tombstoneCommand = program.command("tombstones").description("Inspect persistent deletion tombstones");
+tombstoneCommand.command("list")
+  .description("List tombstones for a project without exposing fingerprint digests")
+  .requiredOption("--project-id <id>", "Project ID")
+  .option("--limit <number>", `Page size (1-${LIMITS.pageSizeMax})`, String(LIMITS.pageSizeDefault))
+  .option("--offset <number>", "Page offset", "0")
+  .option("--json", "Print machine-readable JSON")
+  .action(listProjectTombstones);
 program.command("sources")
   .description("Manage registered source inventory")
   .command("list")
@@ -95,6 +141,50 @@ deletionCommand.command("get <deletion-id>")
   .description("Inspect a deletion request, its recorded scope, and checks")
   .option("--json", "Print machine-readable JSON")
   .action(showDeletion);
+deletionCommand.command("execute <deletion-id>")
+  .description("Queue configured deletion jobs; simulation results are explicitly labeled")
+  .requiredOption("--idempotency-key <key>", "Stable key for safe request retries")
+  .option("--json", "Print machine-readable JSON")
+  .action(executeDeletion);
+deletionCommand.command("list")
+  .description("List deletion requests for a project")
+  .requiredOption("--project-id <id>", "Project ID")
+  .option("--limit <number>", `Page size (1-${LIMITS.pageSizeMax})`, String(LIMITS.pageSizeDefault))
+  .option("--offset <number>", "Page offset", "0")
+  .option("--json", "Print machine-readable JSON")
+  .action(listDeletions);
+const verificationCommand = program.command("verification").description("Run and inspect retrieval verification");
+verificationCommand.command("run <deletion-id>")
+  .description("Record retrieval observations for the known deletion scope")
+  .option("--json", "Print machine-readable JSON")
+  .action(runVerification);
+verificationCommand.command("get <run-id>")
+  .description("Inspect a verification run and its per-artifact outcomes")
+  .option("--json", "Print machine-readable JSON")
+  .action(getVerificationRun);
+const resurrectionCommand = program.command("resurrection").description("Check and inspect matching re-ingestion events");
+resurrectionCommand.command("check")
+  .description("Compare observed SHA-256 fingerprints with active tombstones")
+  .requiredOption("--project-id <id>", "Project ID")
+  .requiredOption("--fingerprint-digest <digest...>", "Observed SHA-256 digest(s); source contents are never sent")
+  .option("--json", "Print machine-readable JSON")
+  .action(checkResurrections);
+resurrectionCommand.command("list")
+  .description("List recorded resurrection events for a project")
+  .requiredOption("--project-id <id>", "Project ID")
+  .option("--limit <number>", `Page size (1-${LIMITS.pageSizeMax})`, String(LIMITS.pageSizeDefault))
+  .option("--offset <number>", "Page offset", "0")
+  .option("--json", "Print machine-readable JSON")
+  .action(listResurrections);
+const receiptCommand = program.command("receipt").description("Issue and verify signed deletion receipts");
+receiptCommand.command("issue <deletion-id>")
+  .description("Create a signed receipt for a recorded deletion request")
+  .option("--json", "Print machine-readable JSON")
+  .action(issueReceipt);
+receiptCommand.command("get <receipt-id>")
+  .description("Verify and inspect a stored deletion receipt")
+  .option("--json", "Print machine-readable JSON")
+  .action(showReceipt);
 const projectCommand = program.command("project").description("Manage projects in the selected organization");
 projectCommand.command("list")
   .description("List projects")

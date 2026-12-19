@@ -1,10 +1,10 @@
-import { HEADERS, HTTP_STATUS } from "../../packages/contracts/src/constants";
-import { deletionResponseSchema, getDeletionSchema } from "../../packages/contracts/src/schemas";
-import type { Deletion } from "../models";
+import { HEADERS, HTTP_STATUS } from "@afterimage/contracts";
+import { deletionResponseSchema, getDeletionSchema } from "@afterimage/contracts";
 import { resolveTenantContextMiddleware } from "../middlewares/resolveTenantContext.middleware";
 import type { FeatureRouteDependencies } from "../interfaces";
 import { getDeletionQuery, requestDeletionCommand } from "../services/deletions";
 import { parseInput } from "../validators";
+import { toDeletionView } from "../dtos";
 import { readJsonBody, writeErrorResponse } from "./http.controller";
 
 export async function requestDeletionController(
@@ -18,14 +18,15 @@ export async function requestDeletionController(
       memberships: dependencies.memberships,
       ids: { next: () => requestId },
     });
-    const deletion = await requestDeletionCommand(context, await readJsonBody(request), {
+    const input = await readJsonBody(request);
+    const result = await requestDeletionCommand(context, input, {
       unitOfWork: dependencies.deletionUnitOfWork,
       ids: dependencies.ids,
       clock: dependencies.clock,
     });
-    const response = deletionResponseSchema.parse({ data: toDeletionView(deletion), requestId });
+    const response = deletionResponseSchema.parse({ data: toDeletionView(result.deletion), requestId });
     return Response.json(response, {
-      status: HTTP_STATUS.Created,
+      status: result.replayed ? HTTP_STATUS.Ok : HTTP_STATUS.Created,
       headers: { [HEADERS.requestId]: requestId },
     });
   } catch (error) {
@@ -55,18 +56,4 @@ export async function getDeletionController(
   } catch (error) {
     return writeErrorResponse(error, requestId);
   }
-}
-
-function toDeletionView(deletion: Deletion) {
-  return {
-    id: deletion.id,
-    projectId: deletion.projectId,
-    sourceId: deletion.sourceId,
-    status: deletion.status,
-    reason: deletion.reason,
-    artifactIds: deletion.artifactIds,
-    checks: deletion.checks,
-    requestedAt: deletion.requestedAt,
-    completedAt: deletion.completedAt,
-  };
 }

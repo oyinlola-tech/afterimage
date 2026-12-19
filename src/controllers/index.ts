@@ -5,3 +5,11 @@ export { createProjectController, listProjectsController } from "./project.contr
 export { listConnectorsController, registerConnectorController } from "./connector.controller";
 export { recordArtifactController, getSourceLineageController } from "./lineage.controller";
 export { requestDeletionController, getDeletionController } from "./deletion.controller";
+export { listDeletionsController } from "./deletionList.controller";
+export { checkResurrectionsController, listResurrectionEventsController } from "./resurrection.controller";
+export { getReceiptController, issueReceiptController } from "./receipt.controller";
+export { executeDeletionController } from "./deletionExecution.controller";
+export { getVerificationRunController, runVerificationController } from "./verification.controller";
+export { createOrganizationController, listOrganizationsController } from "./organization.controller";
+export { listAuditEventsController } from "./audit.controller";
+export { listTombstonesController } from "./tombstone.controller";

@@ -1,7 +1,7 @@
 import { AfterimageClient } from "@afterimage/sdk";
 import { loadConfig } from "../config/cli.config";
-import { CLI_ERROR_MESSAGES, CLI_RUNTIME } from "../constants";
-import { CLI_ERROR_CODES, throwCliError } from "../errors";
+import { CLI_RUNTIME } from "../constants";
+import { CLI_ERROR_CODES, CLI_ERROR_MESSAGES, throwCliError } from "../errors";
 
 type OutputOptions = { json?: boolean };
 

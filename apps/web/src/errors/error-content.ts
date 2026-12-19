@@ -71,6 +71,19 @@ export const ERROR_PAGES: Record<string, ErrorCopy> = {
 
 export const ERROR_CODES = Object.keys(ERROR_PAGES);
 
+export const ERROR_MESSAGES = {
+  OUTBOUND_LINK_BLOCKED:
+    "That link isn’t one we can send you to. Only Afterimage’s own repository links are allowed.",
+} as const;
+
+export const ERROR_CODE = {
+  BAD_REQUEST: "400",
+  UNAUTHORIZED: "401",
+  FORBIDDEN: "403",
+  NOT_FOUND: "404",
+  INTERNAL_SERVER_ERROR: "500",
+} as const;
+
 export const REDIRECT_COPY = {
   code: "302",
   label: "Redirecting",

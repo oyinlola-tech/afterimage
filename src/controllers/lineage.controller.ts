@@ -1,9 +1,9 @@
-import { HEADERS, HTTP_STATUS } from "../../packages/contracts/src/constants";
+import { HEADERS, HTTP_STATUS } from "@afterimage/contracts";
 import {
   artifactResponseSchema,
   getSourceLineageSchema,
   sourceLineageResponseSchema,
-} from "../../packages/contracts/src/schemas";
+} from "@afterimage/contracts";
 import type { Artifact } from "../models";
 import { resolveTenantContextMiddleware } from "../middlewares/resolveTenantContext.middleware";
 import type { FeatureRouteDependencies } from "../interfaces";

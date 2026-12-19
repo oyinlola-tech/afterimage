@@ -1,93 +1,104 @@
-import { apiErrorSchema } from "../../contracts/src/errors";
 import {
   apiStatusSchema,
   artifactResponseSchema,
   connectorListResponseSchema,
   connectorResponseSchema,
-  createProjectSchema,
-  deletionResponseSchema,
-  getDeletionSchema,
   getSourceLineageSchema,
   listConnectorsSchema,
-  listProjectsSchema,
   recordArtifactSchema,
-  requestDeletionSchema,
   registerConnectorSchema,
-  projectListResponseSchema,
-  projectResponseSchema,
   registerSourceSchema,
   sourceListResponseSchema,
   sourceResponseSchema,
   sourceLineageResponseSchema,
-} from "../../contracts/src/schemas";
+} from "@afterimage/contracts";
 import type {
+  AuditEventListResponse,
   ApiStatus,
   ArtifactResponse,
   ConnectorListResponse,
   ConnectorResponse,
-  CreateProjectInput,
-  DeletionResponse,
-  GetDeletionInput,
+  CreateOrganizationInput,
+  ListAuditEventsInput,
   GetSourceLineageInput,
   ListConnectorsInput,
-  ListProjectsInput,
   ListSourcesInput,
-  ProjectListResponse,
-  ProjectResponse,
   RegisterConnectorInput,
   RecordArtifactInput,
+  ListTombstonesInput,
+  DeletionResponse,
+  DeletionExecutionResponse,
+  ExecuteDeletionInput,
+  GetDeletionInput,
+  ListDeletionsInput,
+  DeletionListResponse,
+  GetReceiptInput,
+  IdParamInput,
+  IssueReceiptInput,
+  ReceiptIntegrityResponse,
   RequestDeletionInput,
+  CheckResurrectionInput,
+  ListResurrectionEventsInput,
+  ResurrectionListResponse,
+  CheckResurrectionResponse,
+  CreateProjectInput,
+  ListProjectsInput,
+  ProjectListResponse,
+  ProjectResponse,
+  TombstoneListResponse,
   RegisterSourceInput,
   SourceListResponse,
   SourceResponse,
   SourceLineageResponse,
-} from "../../contracts/src/types";
+  RunVerificationInput,
+  VerificationRunResponse,
+  OrganizationListResponse,
+  OrganizationResponse,
+} from "@afterimage/contracts";
+import { API_METHODS, API_PATHS, API_V1_PREFIX } from "@afterimage/contracts";
+import { ApiTransport, type ClientOptions } from "./clientTransport";
+import { createOrganization, listOrganizations } from "./organizationClient";
+import { listAuditEvents } from "./auditClient";
+import { listTombstones } from "./tombstoneClient";
+import { createProject as createProjectRequest, listProjects as listProjectsRequest } from "./projectClient";
 import {
-  API_METHODS,
-  API_PATHS,
-  API_V1_PREFIX,
-  HEADERS,
-  HTTP_STATUS,
-} from "../../contracts/src/constants";
-import { AfterimageApiError, SDK_ERROR_CODES, SDK_ERROR_MESSAGES } from "./errors";
+  checkResurrections as checkResurrectionsRequest,
+  executeDeletion as executeDeletionRequest,
+  getDeletion as getDeletionRequest,
+  listDeletions as listDeletionsRequest,
+  getReceipt as getReceiptRequest,
+  getVerificationRun as getVerificationRunRequest,
+  issueReceipt as issueReceiptRequest,
+  listResurrections as listResurrectionsRequest,
+  requestDeletion as requestDeletionRequest,
+  runVerification as runVerificationRequest,
+} from "./lifecycleClient";
 
-export type ClientOptions = {
-  baseUrl: string;
-  getAccessToken?: () => Promise<string | null>;
-  getOrganizationId?: () => Promise<string | null>;
-  fetcher?: typeof fetch;
-  requestId?: () => string;
-};
-
-export class AfterimageClient {
-  private readonly baseUrl: string;
-  private readonly fetcher: typeof fetch;
-
-  constructor(private readonly options: ClientOptions) {
-    this.baseUrl = options.baseUrl.replace(/\/$/, "");
-    this.fetcher = options.fetcher ?? fetch;
+export class AfterimageClient extends ApiTransport {
+  constructor(options: ClientOptions) { super(options); }
+  createOrganization(input: CreateOrganizationInput): Promise<OrganizationResponse> {
+    return createOrganization(this, input);
+  }
+  listOrganizations(): Promise<OrganizationListResponse> {
+    return listOrganizations(this);
+  }
+  listAuditEvents(input?: ListAuditEventsInput): Promise<AuditEventListResponse> {
+    return listAuditEvents(this, input);
+  }
+  listTombstones(input: ListTombstonesInput): Promise<TombstoneListResponse> {
+    return listTombstones(this, input);
   }
 
   async getStatus(): Promise<ApiStatus> {
     const path = API_PATHS.status.slice(API_V1_PREFIX.length);
     return apiStatusSchema.parse(await this.request<unknown>(path));
   }
-
-  async createProject(input: CreateProjectInput): Promise<ProjectResponse> {
-    const request = createProjectSchema.parse(input);
-    const path = API_PATHS.projects.slice(API_V1_PREFIX.length);
-    const response = await this.request<unknown>(path, {
-      method: API_METHODS.Post,
-      body: JSON.stringify(request),
-    });
-    return projectResponseSchema.parse(response);
+  createProject(input: CreateProjectInput): Promise<ProjectResponse> {
+    return createProjectRequest(this, input);
   }
 
-  async listProjects(input: ListProjectsInput = {}): Promise<ProjectListResponse> {
-    const parsed = listProjectsSchema.parse(input);
-    const query = new URLSearchParams({ limit: String(parsed.limit), offset: String(parsed.offset) });
-    const path = `${API_PATHS.projects.slice(API_V1_PREFIX.length)}?${query}`;
-    return projectListResponseSchema.parse(await this.request<unknown>(path));
+  listProjects(input: ListProjectsInput = {}): Promise<ProjectListResponse> {
+    return listProjectsRequest(this, input);
   }
 
   async registerConnector(input: RegisterConnectorInput): Promise<ConnectorResponse> {
@@ -128,21 +139,44 @@ export class AfterimageClient {
     return sourceLineageResponseSchema.parse(await this.request<unknown>(path));
   }
 
-  async requestDeletion(input: RequestDeletionInput): Promise<DeletionResponse> {
-    const request = requestDeletionSchema.parse(input);
-    const path = API_PATHS.deletions.slice(API_V1_PREFIX.length);
-    const response = await this.request<unknown>(path, {
-      method: API_METHODS.Post,
-      body: JSON.stringify(request),
-    });
-    return deletionResponseSchema.parse(response);
+  requestDeletion(input: RequestDeletionInput): Promise<DeletionResponse> {
+    return requestDeletionRequest(this, input);
   }
 
-  async getDeletion(input: GetDeletionInput): Promise<DeletionResponse> {
-    const parsed = getDeletionSchema.parse(input);
-    const query = new URLSearchParams({ deletionId: parsed.deletionId });
-    const path = `${API_PATHS.deletions.slice(API_V1_PREFIX.length)}?${query}`;
-    return deletionResponseSchema.parse(await this.request<unknown>(path));
+  getDeletion(input: GetDeletionInput): Promise<DeletionResponse> {
+    return getDeletionRequest(this, input);
+  }
+
+  listDeletions(input: ListDeletionsInput): Promise<DeletionListResponse> {
+    return listDeletionsRequest(this, input);
+  }
+
+  executeDeletion(input: ExecuteDeletionInput): Promise<DeletionExecutionResponse> {
+    return executeDeletionRequest(this, input);
+  }
+
+  runVerification(input: RunVerificationInput): Promise<VerificationRunResponse> {
+    return runVerificationRequest(this, input);
+  }
+
+  getVerificationRun(input: IdParamInput): Promise<VerificationRunResponse> {
+    return getVerificationRunRequest(this, input);
+  }
+
+  issueReceipt(input: IssueReceiptInput): Promise<ReceiptIntegrityResponse> {
+    return issueReceiptRequest(this, input);
+  }
+
+  getReceipt(input: GetReceiptInput): Promise<ReceiptIntegrityResponse> {
+    return getReceiptRequest(this, input);
+  }
+
+  checkResurrections(input: CheckResurrectionInput): Promise<CheckResurrectionResponse> {
+    return checkResurrectionsRequest(this, input);
+  }
+
+  listResurrections(input: ListResurrectionEventsInput): Promise<ResurrectionListResponse> {
+    return listResurrectionsRequest(this, input);
   }
 
   async registerSource(input: RegisterSourceInput): Promise<SourceResponse> {
@@ -163,28 +197,5 @@ export class AfterimageClient {
     const queryString = query.toString();
     const path = `${API_PATHS.sources.slice(API_V1_PREFIX.length)}${queryString ? `?${queryString}` : ""}`;
     return sourceListResponseSchema.parse(await this.request<unknown>(path));
-  }
-
-  async request<T>(path: string, init: RequestInit = {}): Promise<T> {
-    const headers = new Headers(init.headers);
-    headers.set("accept", "application/json");
-    headers.set("x-request-id", this.options.requestId?.() ?? crypto.randomUUID());
-    if (init.body && !headers.has("content-type")) headers.set("content-type", "application/json");
-    const token = await this.options.getAccessToken?.();
-    if (token) headers.set("authorization", `Bearer ${token}`);
-    const organizationId = await this.options.getOrganizationId?.();
-    if (organizationId) headers.set(HEADERS.tenant, organizationId);
-    const response = await this.fetcher(`${this.baseUrl}${API_V1_PREFIX}${path}`, { ...init, headers });
-    if (response.status === HTTP_STATUS.NoContent) return undefined as T;
-    const payload: unknown = await response.json().catch(() => null);
-    if (!response.ok) {
-      const parsed = apiErrorSchema.safeParse(payload);
-      throw new AfterimageApiError(
-        response.status,
-        parsed.success ? parsed.data.error.code : SDK_ERROR_CODES.UnexpectedResponse,
-        parsed.success ? parsed.data.error.message : SDK_ERROR_MESSAGES.RequestFailed,
-      );
-    }
-    return payload as T;
   }
 }

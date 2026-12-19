@@ -1,6 +1,6 @@
 import { and, asc, count, eq } from "drizzle-orm";
 import { connectors } from "../databases/schema";
-import { systemKindSchema } from "../../packages/contracts/src/schemas";
+import { systemKindSchema } from "@afterimage/contracts";
 import type { PostgresTransaction } from "../databases";
 import type { TenantRepository } from "../interfaces";
 import type { Connector } from "../models";

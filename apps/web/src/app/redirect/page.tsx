@@ -3,7 +3,8 @@ import { HomeLink } from "../../components/errors/error-actions";
 import { ErrorScene } from "../../components/errors/error-scene";
 import { ErrorShell } from "../../components/errors/error-shell";
 import { RedirectCountdown } from "../../components/errors/redirect-countdown";
-import { ERROR_PAGES, REDIRECT_COPY } from "../../errors";
+import { ERROR_CODE, ERROR_MESSAGES, ERROR_PAGES, REDIRECT_COPY } from "../../errors";
+import { UI_TIMING } from "../../constants";
 import { isAllowedOutbound } from "../../lib/outbound";
 
 export const metadata: Metadata = { title: "Redirecting — Afterimage", robots: { index: false } };
@@ -18,8 +19,8 @@ export default async function RedirectPage({ searchParams }: Props) {
       <ErrorShell>
         <ErrorScene
           copy={{
-            ...ERROR_PAGES["400"],
-            body: "That link isn’t one we can send you to. Only Afterimage’s own repository links are allowed.",
+            ...ERROR_PAGES[ERROR_CODE.BAD_REQUEST],
+            body: ERROR_MESSAGES.OUTBOUND_LINK_BLOCKED,
           }}
         >
           <HomeLink />
@@ -35,7 +36,7 @@ export default async function RedirectPage({ searchParams }: Props) {
           body: `${REDIRECT_COPY.body} Destination: ${new URL(target).host}${new URL(target).pathname}`,
         }}
       >
-        <RedirectCountdown target={target} seconds={5} />
+        <RedirectCountdown target={target} seconds={UI_TIMING.outboundRedirectSeconds} />
         <HomeLink label="Stay on Afterimage." />
       </ErrorScene>
     </ErrorShell>

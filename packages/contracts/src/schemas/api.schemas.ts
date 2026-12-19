@@ -1,18 +1,29 @@
 import { z } from "zod";
 import { API_INFO, LIMITS } from "../constants";
-import { ArtifactKind, ArtifactVerdict, DeletionStatus, ObservationOutcome, Role, SystemKind } from "../enums";
+import {
+  ArtifactKind,
+  ArtifactVerdict,
+  DeletionStatus,
+  DeletionJobStatus,
+  DeletionAttemptResult,
+  DeletionAttemptErrorClass,
+  DeletionOperation,
+  ObservationOutcome,
+  RetryState,
+  Role,
+  SystemKind,
+} from "../enums";
 
 const id = z.uuid();
 const name = z.string().trim().min(1).max(LIMITS.nameMaxLength);
 const externalRef = z.string().trim().min(1).max(LIMITS.externalRefMaxLength);
-const fingerprintDigest = z.string().regex(/^[a-f0-9]{64}$/i);
+export const fingerprintDigestSchema = z.string().regex(/^[a-f0-9]{64}$/i);
 
 export const roleSchema = z.enum(Role);
 export const systemKindSchema = z.enum(SystemKind);
 export const artifactKindSchema = z.enum(ArtifactKind);
 export const observationOutcomeSchema = z.enum(ObservationOutcome);
 
-export const createOrganizationSchema = z.strictObject({ name });
 export const addMemberSchema = z.strictObject({ userId: externalRef, role: roleSchema });
 
 export const createProjectSchema = z.strictObject({
@@ -34,7 +45,7 @@ export const registerSourceSchema = z.strictObject({
   connectorId: id,
   name,
   externalRef,
-  fingerprintDigest,
+  fingerprintDigest: fingerprintDigestSchema,
 });
 export const listSourcesSchema = z.strictObject({
   projectId: id.optional(),
@@ -57,6 +68,11 @@ export const recordArtifactSchema = z.strictObject({
   kind: artifactKindSchema,
   locator: externalRef,
 });
+export const artifactRecordSchema = recordArtifactSchema.extend({
+  id,
+  organizationId: id,
+  createdAt: z.string().datetime(),
+});
 export const getSourceLineageSchema = z.strictObject({ sourceId: id });
 
 export const requestDeletionSchema = z.strictObject({
@@ -65,6 +81,11 @@ export const requestDeletionSchema = z.strictObject({
   idempotencyKey: z.string().min(1).max(LIMITS.idempotencyKeyMaxLength),
 });
 export const deletionStatusSchema = z.enum(DeletionStatus);
+export const deletionJobStatusSchema = z.enum(DeletionJobStatus);
+export const deletionOperationSchema = z.enum(DeletionOperation);
+export const deletionAttemptResultSchema = z.enum(DeletionAttemptResult);
+export const retryStateSchema = z.enum(RetryState);
+export const deletionAttemptErrorClassSchema = z.enum(DeletionAttemptErrorClass);
 export const artifactCheckSchema = z.strictObject({
   artifactId: id,
   connectorId: id.nullable(),
@@ -80,20 +101,9 @@ export const getDeletionSchema = z.strictObject({ deletionId: id });
 
 export const tenantIdSchema = z.uuid();
 
-export const runVerificationSchema = z.strictObject({ deletionId: id });
 export const issueReceiptSchema = z.strictObject({ deletionId: id });
+export const getReceiptSchema = z.strictObject({ receiptId: id });
 export const setLegalHoldSchema = z.strictObject({ sourceId: id, held: z.boolean() });
-
-export const checkResurrectionSchema = z.strictObject({
-  projectId: id,
-  fingerprintDigests: z.array(fingerprintDigest).min(1).max(LIMITS.pageSizeMax),
-});
-
-export const listResurrectionEventsSchema = z.strictObject({
-  projectId: id,
-  limit: z.coerce.number().int().min(1).max(LIMITS.pageSizeMax).default(LIMITS.pageSizeDefault),
-  offset: z.coerce.number().int().min(0).default(0),
-});
 
 export const pageSchema = z.strictObject({
   limit: z.coerce.number().int().min(1).max(LIMITS.pageSizeMax).default(LIMITS.pageSizeDefault),
@@ -192,18 +202,19 @@ export const sourceLineageResponseSchema = z.strictObject({
   }),
   requestId: z.string().min(1),
 });
+export const deletionViewSchema = z.strictObject({
+  id,
+  projectId: id,
+  sourceId: id,
+  status: deletionStatusSchema,
+  reason: z.string(),
+  artifactIds: z.array(id),
+  checks: z.array(artifactCheckSchema),
+  requestedAt: z.string().datetime(),
+  completedAt: z.string().datetime().nullable(),
+});
 export const deletionResponseSchema = z.strictObject({
-  data: z.strictObject({
-    id,
-    projectId: id,
-    sourceId: id,
-    status: deletionStatusSchema,
-    reason: z.string(),
-    artifactIds: z.array(id),
-    checks: z.array(artifactCheckSchema),
-    requestedAt: z.string().datetime(),
-    completedAt: z.string().datetime().nullable(),
-  }),
+  data: deletionViewSchema,
   requestId: z.string().min(1),
 });
 

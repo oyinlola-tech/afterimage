@@ -3,8 +3,7 @@ import { access } from "node:fs/promises";
 import { dirname } from "node:path";
 import { mkdir } from "node:fs/promises";
 import { getConfigPath, saveConfig, type CliConfig } from "../config/cli.config";
-import { CLI_ERROR_MESSAGES } from "../constants";
-import { CLI_ERROR_CODES, throwCliError } from "../errors";
+import { CLI_ERROR_CODES, CLI_ERROR_MESSAGES, throwCliError } from "../errors";
 
 type InitOptions = { apiUrl?: string; organizationId?: string; projectName?: string; projectId?: string; force?: boolean };
 

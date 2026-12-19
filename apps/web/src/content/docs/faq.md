@@ -2,7 +2,7 @@
 
 ## Does Afterimage delete data itself?
 
-Not yet. The API can record a scoped deletion request and tombstone, but it does not call provider systems or verify retrieval. Provider connectors and background execution are not implemented.
+An optional S3 worker adapter can delete an allowlisted object in an unversioned general purpose bucket. The API also records scoped requests and tombstones, and the worker records provider outcomes. No cloud runtime has been deployed or verified. S3 object presence does not establish AI retrieval status, and a provider acknowledgement does not prove physical erasure.
 
 ## Is a clear verification proof of erasure?
 
@@ -10,7 +10,7 @@ No. A clear check means no match on a named path at a specific time. See [verifi
 
 ## Why keep a tombstone after deletion?
 
-The deletion request API records a tombstone in the same tenant-scoped PostgreSQL transaction when configured. Matching, ingestion enforcement, and provider-side blocking/quarantine are not implemented.
+The deletion request API records a tombstone in the same tenant-scoped PostgreSQL transaction when configured. Manual exact-fingerprint matching is available. Automatic ingestion monitoring, enforcement, and provider-side blocking/quarantine are not implemented.
 
 ## Does Afterimage store my documents?
 
@@ -18,11 +18,11 @@ No source document contents are accepted by the source-registration API. When co
 
 ## Can I use the dashboard and the CLI together?
 
-Partially. The CLI can create/list catalog records, record/read lineage, and request/read deletion through the shared API; the dashboard remains illustrative and is not connected. Verification, resurrection, and receipt workflows are not exposed through the API.
+Partially. The CLI and dashboard share the same API. The dashboard currently manages organizations and projects and reads source and audit records; it does not yet include lifecycle screens. Optional S3 checks report object-key presence only, other verification probes are unreachable, and resurrection checks are manual rather than automatic.
 
 ## What happens when a legal hold applies?
 
-Legal hold handling is a planned safeguard and is not implemented in the current preview.
+Source legal holds are checked before a deletion request is recorded. Provider retention/Object Lock policies are not preflighted by the S3 adapter; provider errors are retried and eventually recorded as failure.
 
 ## Which systems are supported?
 

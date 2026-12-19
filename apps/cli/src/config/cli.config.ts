@@ -1,14 +1,13 @@
 import { chmod, lstat, readFile, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
-import { z } from "@afterimage/contracts";
-import { CLI_ERROR_MESSAGES } from "../constants";
-import { CLI_ERROR_CODES, throwCliError } from "../errors";
+import { LIMITS, z } from "@afterimage/contracts";
+import { CLI_ERROR_CODES, CLI_ERROR_MESSAGES, throwCliError } from "../errors";
 
 export const configSchema = z.strictObject({
   version: z.literal(1),
   apiUrl: z.url().refine((value) => ["http:", "https:"].includes(new URL(value).protocol)),
   organizationId: z.uuid().optional(),
-  project: z.strictObject({ name: z.string().trim().min(1).max(120), id: z.uuid().optional() }),
+  project: z.strictObject({ name: z.string().trim().min(1).max(LIMITS.nameMaxLength), id: z.uuid().optional() }),
 });
 export type CliConfig = z.infer<typeof configSchema>;
 

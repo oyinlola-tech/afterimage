@@ -1,6 +1,6 @@
 # Deletion lifecycle
 
-This document describes the intended lifecycle and the narrower behavior implemented in the current code. No provider deletion is currently executed by the API.
+This document describes the intended lifecycle and the narrower behavior implemented in the current code. The API can record local simulation outcomes, but it does not execute deletion against a real provider.
 
 ## Intended lifecycle
 
@@ -16,9 +16,9 @@ This document describes the intended lifecycle and the narrower behavior impleme
 
 ## Current code behavior
 
-The deletion command checks permission, request idempotency, source existence, legal hold, and an existing tombstone. It traverses known artifact descendants, then inserts a requested deletion, tombstone, and audit event. The authenticated API composes these writes in one tenant-scoped PostgreSQL unit of work when configured; an in-memory adapter is used by unit fixtures. Migration application and database execution remain unverified. It does not call providers, verify retrieval, enqueue jobs, or prove physical erasure.
+The deletion request command checks permission, request idempotency, source existence, legal hold, and an existing tombstone. It traverses known artifact descendants, then inserts a requested deletion, tombstone, and audit event. The authenticated API composes these writes in one tenant-scoped PostgreSQL unit of work when configured; an in-memory adapter is used by unit fixtures. The execution endpoint atomically creates pending attempts and durable job rows, then returns `202 Accepted` with job IDs. `processDeletionJob` claims a tenant-scoped job with an expiring lease, performs connector I/O outside the database transaction, and persists the outcome in a second transaction. An SQS publisher dispatches durable job IDs after commit, and a Lambda handler validates messages and reports per-record failures. A CloudFormation template defines the queue, DLQ, permissions, and event-source mapping, but is not deployed. Transient connector exceptions release the durable job for SQS redelivery. No real provider connector, deployed worker, or retrieval probe exists yet. The local simulation remains non-production and never changes authoritative deletion status. Migration application and database execution are unverified.
 
-The engine and in-memory use cases include verification classification, tombstone matching, and canonical receipt construction. These are primitives, not a deployed lifecycle. The HTTP API exposes status, project and connector metadata create/list, source register/list, artifact record, source-lineage read, and deletion request create/read operations. Verification, resurrection, and receipt operations are not exposed.
+Verification classification is deterministic. Authenticated verification run/read routes now persist each scoped probe and result with the deletion status and audit entry in tenant-scoped PostgreSQL transactions. The optional S3 probe checks exact object-key presence in allowlisted unversioned buckets; other probes report unreachable. These observations do not establish that a provider contains no copies or that downstream AI retrieval is clear. Exact-fingerprint tombstone matching is exposed through authenticated resurrection check/list routes with tenant-scoped event and audit persistence. These are not a deployed lifecycle: real provider probes, scheduled verification, and automatic ingestion-triggered checks remain unavailable.
 
 ## Outcome language
 

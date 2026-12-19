@@ -1,6 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { createMemoryDatabase } from "../../src/databases";
-import { ArtifactKind, DeletionStatus, Role, SystemKind } from "../../src/enums";
+import {
+  ArtifactKind,
+  ArtifactVerdict,
+  DeletionStatus,
+  ObservationOutcome,
+  Role,
+  SystemKind,
+} from "../../src/enums";
 import { createMemoryRepositories, createMemoryUnitOfWork } from "../../src/repositories";
 import { requestDeletionCommand } from "../../src/services/deletions";
 import { detectResurrectionsCommand, listResurrectionEventsQuery } from "../../src/services/resurrection";
@@ -75,7 +82,7 @@ async function setup() {
     reason: "Synthetic test request",
     idempotencyKey: "fixture-key-03",
   }, { unitOfWork, ids: generated, clock });
-  return { database, repositories, unitOfWork, deletion };
+  return { database, repositories, unitOfWork, deletion: deletion.deletion };
 }
 
 function sequence(...values: string[]) {
@@ -91,12 +98,12 @@ describe("verification and resurrection workflows", () => {
       unitOfWork: state.unitOfWork,
       ids: sequence("30000000-0000-4000-8000-000000000020", "30000000-0000-4000-8000-000000000021"),
       clock,
-      sourceProbe: { observe: async () => { sourceProbed = true; return "absent"; } },
-      connectorProbe: { observe: async () => "absent" },
+      sourceProbe: { observe: async () => { sourceProbed = true; return ObservationOutcome.Absent; } },
+      connectorProbe: { observe: async () => ObservationOutcome.Absent },
     });
     expect(sourceProbed).toBe(true);
     expect(run.status).toBe(DeletionStatus.Verified);
-    expect(run.checks.map(({ verdict }) => verdict)).toEqual(["gone", "gone"]);
+    expect(run.checks.map(({ verdict }) => verdict)).toEqual([ArtifactVerdict.Gone, ArtifactVerdict.Gone]);
     expect(state.database.deletions.get(state.deletion.id)?.status).toBe(DeletionStatus.Verified);
     expect(state.database.verificationRuns.size).toBe(1);
   });
@@ -108,10 +115,13 @@ describe("verification and resurrection workflows", () => {
       ids: sequence("30000000-0000-4000-8000-000000000030", "30000000-0000-4000-8000-000000000031"),
       clock,
       sourceProbe: { observe: async () => { throw new Error("Synthetic provider failure"); } },
-      connectorProbe: { observe: async () => "present" },
+      connectorProbe: { observe: async () => ObservationOutcome.Present },
     });
     expect(run.status).toBe(DeletionStatus.Failed);
-    expect(run.checks.map(({ verdict }) => verdict)).toEqual(["unverified", "lingering"]);
+    expect(run.checks.map(({ verdict }) => verdict)).toEqual([
+      ArtifactVerdict.Unverified,
+      ArtifactVerdict.Lingering,
+    ]);
     const loaded = await getVerificationRunQuery(context, { id: run.id }, state.repositories);
     expect(loaded.id).toBe(run.id);
   });

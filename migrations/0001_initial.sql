@@ -75,27 +75,35 @@ CREATE TABLE tombstones (
 );
 CREATE TABLE deletion_attempts (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(), organization_id uuid NOT NULL, deletion_request_id uuid NOT NULL,
+  execution_key text NOT NULL, scope_key text NOT NULL,
   connector_id uuid NOT NULL, artifact_id uuid, attempt_number integer NOT NULL, operation text NOT NULL,
   result text NOT NULL, error_class text, retry_state text NOT NULL, started_at timestamptz NOT NULL, completed_at timestamptz,
   FOREIGN KEY (organization_id, deletion_request_id) REFERENCES deletion_requests(organization_id, id),
   FOREIGN KEY (organization_id, connector_id) REFERENCES connectors(organization_id, id),
-  FOREIGN KEY (organization_id, artifact_id) REFERENCES artifacts(organization_id, id)
+  FOREIGN KEY (organization_id, artifact_id) REFERENCES artifacts(organization_id, id),
+  UNIQUE (organization_id, deletion_request_id, execution_key, scope_key)
 );
 CREATE TABLE verification_runs (
-  id uuid PRIMARY KEY DEFAULT gen_random_uuid(), organization_id uuid NOT NULL, deletion_request_id uuid NOT NULL,
-  status text NOT NULL, started_at timestamptz NOT NULL DEFAULT now(), completed_at timestamptz,
-  UNIQUE (organization_id, id), FOREIGN KEY (organization_id, deletion_request_id) REFERENCES deletion_requests(organization_id, id)
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(), organization_id uuid NOT NULL, project_id uuid NOT NULL, source_id uuid NOT NULL,
+  deletion_request_id uuid NOT NULL,
+  status text NOT NULL, started_at timestamptz NOT NULL, completed_at timestamptz NOT NULL,
+  UNIQUE (organization_id, id), FOREIGN KEY (organization_id, project_id) REFERENCES projects(organization_id, id),
+  FOREIGN KEY (organization_id, source_id) REFERENCES sources(organization_id, id),
+  FOREIGN KEY (organization_id, deletion_request_id) REFERENCES deletion_requests(organization_id, id)
 );
 CREATE TABLE verification_probes (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(), organization_id uuid NOT NULL, verification_run_id uuid NOT NULL,
-  connector_id uuid NOT NULL, artifact_id uuid, probe_type text NOT NULL, started_at timestamptz NOT NULL,
-  completed_at timestamptz, FOREIGN KEY (organization_id, verification_run_id) REFERENCES verification_runs(organization_id, id),
+  connector_id uuid, source_id uuid, artifact_id uuid, probe_type text NOT NULL, started_at timestamptz NOT NULL,
+  completed_at timestamptz NOT NULL, FOREIGN KEY (organization_id, verification_run_id) REFERENCES verification_runs(organization_id, id),
   FOREIGN KEY (organization_id, connector_id) REFERENCES connectors(organization_id, id),
-  FOREIGN KEY (organization_id, artifact_id) REFERENCES artifacts(organization_id, id)
+  FOREIGN KEY (organization_id, source_id) REFERENCES sources(organization_id, id),
+  FOREIGN KEY (organization_id, artifact_id) REFERENCES artifacts(organization_id, id),
+  CHECK ((source_id IS NULL) <> (artifact_id IS NULL))
 );
 CREATE TABLE verification_results (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(), organization_id uuid NOT NULL, probe_id uuid NOT NULL,
-  outcome text NOT NULL, confidence numeric, limitation text, observed_at timestamptz NOT NULL,
+  outcome text NOT NULL, verdict text NOT NULL, confidence numeric, limitation text, observed_at timestamptz NOT NULL,
+  UNIQUE (organization_id, probe_id),
   FOREIGN KEY (organization_id, probe_id) REFERENCES verification_probes(organization_id, id)
 );
 CREATE TABLE resurrection_events (
@@ -113,7 +121,7 @@ CREATE TABLE evidence_records (
 CREATE TABLE deletion_receipts (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(), organization_id uuid NOT NULL, deletion_request_id uuid NOT NULL,
   version text NOT NULL, payload text NOT NULL, digest text NOT NULL, signature text NOT NULL, key_id text NOT NULL,
-  issued_at timestamptz NOT NULL DEFAULT now(), UNIQUE (organization_id, deletion_request_id),
+  issued_at timestamptz NOT NULL DEFAULT now(),
   FOREIGN KEY (organization_id, deletion_request_id) REFERENCES deletion_requests(organization_id, id)
 );
 CREATE TABLE audit_events (
@@ -132,6 +140,7 @@ CREATE INDEX deletion_status_idx ON deletion_requests(organization_id, status, r
 CREATE INDEX tombstone_fingerprint_idx ON tombstones(organization_id, fingerprint_digest);
 CREATE INDEX attempt_request_idx ON deletion_attempts(organization_id, deletion_request_id, attempt_number);
 CREATE INDEX verification_deletion_idx ON verification_runs(organization_id, deletion_request_id, started_at DESC);
+CREATE INDEX receipt_deletion_idx ON deletion_receipts(organization_id, deletion_request_id, issued_at DESC);
 CREATE INDEX resurrection_detected_idx ON resurrection_events(organization_id, detected_at DESC);
 CREATE INDEX audit_subject_idx ON audit_events(organization_id, subject_id, occurred_at DESC);
 
@@ -157,6 +166,19 @@ ALTER TABLE audit_events ENABLE ROW LEVEL SECURITY;
 CREATE POLICY tenant_scope ON organizations
   USING (id = nullif(current_setting('app.organization_id', true), '')::uuid)
   WITH CHECK (id = nullif(current_setting('app.organization_id', true), '')::uuid);
+
+CREATE POLICY organization_member_read ON organizations FOR SELECT USING (
+  EXISTS (
+    SELECT 1 FROM organization_members
+    WHERE organization_members.organization_id = organizations.id
+      AND organization_members.user_id = nullif(current_setting('app.user_id', true), '')::uuid
+      AND organization_members.status = 'active'
+  )
+);
+
+CREATE POLICY organization_membership_read_self ON organization_members FOR SELECT USING (
+  user_id = nullif(current_setting('app.user_id', true), '')::uuid
+);
 
 DO $$
 DECLARE table_name text;

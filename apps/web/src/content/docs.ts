@@ -61,6 +61,13 @@ export const DOCS: DocEntry[] = [
     group: "Guides",
   },
   {
+    slug: "resurrection",
+    file: file("resurrection"),
+    title: "Resurrection checks",
+    summary: "Exact fingerprint matching against persisted tombstones.",
+    group: "Guides",
+  },
+  {
     slug: "receipts",
     file: file("receipts"),
     title: "Receipts",

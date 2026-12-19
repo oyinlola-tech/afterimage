@@ -1,5 +1,6 @@
-import type { DomainEventName, ObservationOutcome } from "../enums";
+import type { DeletionAttemptResult, DomainEventName, ObservationOutcome, S3VersioningStatus } from "../enums";
 import type { Artifact, Connector, Source } from "../models";
+import type { DeletionJobMessage } from "@afterimage/contracts";
 
 export interface Clock {
   now(): Date;
@@ -25,8 +26,32 @@ export interface ConnectorProbe {
   observe(request: ProbeRequest): Promise<ObservationOutcome>;
 }
 
+export interface ArtifactDeletionConnector {
+  deleteArtifact(request: ProbeRequest & { attemptNumber: number; idempotencyKey: string }): Promise<DeletionAttemptResult>;
+}
+
+export interface ObjectStoreClient {
+  getBucketVersioning(bucket: string): Promise<S3VersioningStatus | null>;
+}
+
+export interface ObjectStoreDeletionClient extends ObjectStoreClient {
+  deleteObject(bucket: string, key: string): Promise<void>;
+}
+
+export interface ObjectStorePresenceClient extends ObjectStoreClient {
+  objectExists(bucket: string, key: string): Promise<boolean>;
+}
+
+export interface DeletionConnectorRegistry {
+  forSystem(systemKind: Connector["systemKind"]): ArtifactDeletionConnector | null;
+}
+
+export interface DeletionJobPublisher {
+  publish(messages: readonly DeletionJobMessage[]): Promise<void>;
+}
+
 export interface SourceProbe {
-  observe(request: { organizationId: string; source: Source }): Promise<ObservationOutcome>;
+  observe(request: { organizationId: string; source: Source; connector: Connector }): Promise<ObservationOutcome>;
 }
 
 export type AuthenticatedUser = { userId: string };

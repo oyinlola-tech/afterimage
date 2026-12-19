@@ -37,6 +37,8 @@ export const ERROR_MESSAGES = {
   SourceAlreadyRegistered: "Source reference is already registered by this connector",
   IdempotencyKeyReused: "Idempotency key was already used for a different request",
   TombstoneAlreadyExists: "A deletion tombstone already exists for this source",
+  DeletionExecutionNotAllowed: "A verified or legally held deletion cannot be executed",
+  DeletionQueueUnavailable: "Deletion work could not be dispatched; retry with the same idempotency key",
   VerificationScopeMissingIdentity: "Verification scope must include the source identity",
   VerificationScopeTooLarge: "Verification scope exceeds the configured maximum",
   ArtifactProjectMismatch: "Source, connector, and project must share the same tenant and project",
@@ -50,7 +52,9 @@ export const CONFIGURATION_ERROR_MESSAGES = {
   Api: "API environment configuration is invalid",
   Authentication: "Authentication environment configuration is invalid",
   Database: "Database environment configuration is invalid",
-  SigningKey: "Local signing key must contain at least 32 characters",
+  DeletionQueue: "Deletion queue environment configuration is invalid",
+  S3Deletion: "S3 deletion connector environment configuration is invalid",
+  SigningKey: "Local receipt signing requires a 32-character key and is unavailable in production",
 } as const;
 
 export type ErrorDetail = { path: string; message: string };

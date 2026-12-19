@@ -1,7 +1,7 @@
 import { ROLE_PERMISSIONS } from "../../../constants";
 import { Permission } from "../../../enums";
 import { forbidden, notFound } from "../../../errors";
-import type { Repositories } from "../../../interfaces";
+import type { ResurrectionRepositories } from "../../../interfaces";
 import type { ResurrectionEvent } from "../../../models";
 import type { TenantContext } from "../../../types";
 import { listResurrectionEventsSchema, parseInput } from "../../../validators";
@@ -9,7 +9,7 @@ import { listResurrectionEventsSchema, parseInput } from "../../../validators";
 export async function listResurrectionEventsQuery(
   context: TenantContext,
   input: unknown,
-  repositories: Repositories,
+  repositories: ResurrectionRepositories,
 ): Promise<{ items: ResurrectionEvent[]; total: number; limit: number; offset: number }> {
   if (!ROLE_PERMISSIONS[context.role].includes(Permission.ResurrectionRead)) throw forbidden();
   const request = parseInput(listResurrectionEventsSchema, input);

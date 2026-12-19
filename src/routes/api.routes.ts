@@ -1,4 +1,4 @@
-import { API_METHODS, API_PATHS } from "../../packages/contracts/src/constants";
+import { API_METHODS, API_PATHS } from "@afterimage/contracts";
 import {
   createProjectController,
   getApiStatus,
@@ -10,7 +10,19 @@ import {
   registerConnectorController,
   recordArtifactController,
   getDeletionController,
+  listDeletionsController,
   requestDeletionController,
+  checkResurrectionsController,
+  listResurrectionEventsController,
+  getReceiptController,
+  issueReceiptController,
+  executeDeletionController,
+  getVerificationRunController,
+  runVerificationController,
+  createOrganizationController,
+  listOrganizationsController,
+  listAuditEventsController,
+  listTombstonesController,
 } from "../controllers";
 import { writeErrorResponse } from "../controllers/http.controller";
 import { notFound } from "../errors";
@@ -25,6 +37,18 @@ export async function routeApiRequest(
   if (request.method === API_METHODS.Get && url.pathname === API_PATHS.status) {
     return getApiStatus(requestId);
   }
+  if (request.method === API_METHODS.Get && url.pathname === API_PATHS.organizations && dependencies) {
+    return listOrganizationsController(request, requestId, dependencies);
+  }
+  if (request.method === API_METHODS.Post && url.pathname === API_PATHS.organizations && dependencies) {
+    return createOrganizationController(request, requestId, dependencies);
+  }
+  if (request.method === API_METHODS.Get && url.pathname === API_PATHS.auditEvents && dependencies) {
+    return listAuditEventsController(request, requestId, dependencies);
+  }
+  if (request.method === API_METHODS.Get && url.pathname === API_PATHS.tombstones && dependencies) {
+    return listTombstonesController(request, requestId, dependencies);
+  }
   if (request.method === API_METHODS.Get && url.pathname === API_PATHS.projects && dependencies) {
     return listProjectsController(request, requestId, dependencies);
   }
@@ -38,10 +62,33 @@ export async function routeApiRequest(
     return recordArtifactController(request, requestId, dependencies);
   }
   if (request.method === API_METHODS.Get && url.pathname === API_PATHS.deletions && dependencies) {
-    return getDeletionController(request, requestId, dependencies);
+    return url.searchParams.has("deletionId")
+      ? getDeletionController(request, requestId, dependencies)
+      : listDeletionsController(request, requestId, dependencies);
   }
   if (request.method === API_METHODS.Post && url.pathname === API_PATHS.deletions && dependencies) {
     return requestDeletionController(request, requestId, dependencies);
+  }
+  if (request.method === API_METHODS.Post && url.pathname === API_PATHS.deletionExecutions && dependencies) {
+    return executeDeletionController(request, requestId, dependencies);
+  }
+  if (request.method === API_METHODS.Get && url.pathname === API_PATHS.verificationRuns && dependencies) {
+    return getVerificationRunController(request, requestId, dependencies);
+  }
+  if (request.method === API_METHODS.Post && url.pathname === API_PATHS.verificationRuns && dependencies) {
+    return runVerificationController(request, requestId, dependencies);
+  }
+  if (request.method === API_METHODS.Get && url.pathname === API_PATHS.resurrections && dependencies) {
+    return listResurrectionEventsController(request, requestId, dependencies);
+  }
+  if (request.method === API_METHODS.Post && url.pathname === API_PATHS.resurrections && dependencies) {
+    return checkResurrectionsController(request, requestId, dependencies);
+  }
+  if (request.method === API_METHODS.Get && url.pathname === API_PATHS.receipts && dependencies) {
+    return getReceiptController(request, requestId, dependencies);
+  }
+  if (request.method === API_METHODS.Post && url.pathname === API_PATHS.receipts && dependencies) {
+    return issueReceiptController(request, requestId, dependencies);
   }
   if (request.method === API_METHODS.Post && url.pathname === API_PATHS.connectors && dependencies) {
     return registerConnectorController(request, requestId, dependencies);

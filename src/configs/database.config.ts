@@ -1,4 +1,4 @@
-import { z } from "../../packages/contracts/src";
+import { z } from "@afterimage/contracts";
 import { invalidDatabaseConfiguration } from "../errors";
 import { RuntimeEnvironment } from "../enums";
 
@@ -14,6 +14,7 @@ export function loadDatabaseConfig(environment: NodeJS.ProcessEnv = process.env)
   return {
     url: parsed.data.DATABASE_URL,
     poolMax: parsed.data.DATABASE_POOL_MAX,
+    environment: parsed.data.NODE_ENV,
     ssl: parsed.data.NODE_ENV === RuntimeEnvironment.Production ? { rejectUnauthorized: true } : undefined,
   };
 }

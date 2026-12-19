@@ -1,7 +1,7 @@
-import type { z } from "../../packages/contracts/src";
+import type { z } from "@afterimage/contracts";
 import { validationError } from "../errors";
 
-export * from "../../packages/contracts/src/schemas";
+export * from "@afterimage/contracts";
 
 export function parseInput<S extends z.ZodType>(schema: S, input: unknown): z.output<S> {
   const result = schema.safeParse(input);

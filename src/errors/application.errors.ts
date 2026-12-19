@@ -1,4 +1,4 @@
-import { AppError, CONFIGURATION_ERROR_MESSAGES, ERROR_MESSAGES, ErrorCode, type ErrorDetail } from "../../packages/contracts/src/errors";
+import { AppError, CONFIGURATION_ERROR_MESSAGES, ERROR_MESSAGES, ErrorCode, type ErrorDetail } from "@afterimage/contracts";
 
 export {
   AppError,
@@ -7,8 +7,8 @@ export {
   ErrorCode,
   ERROR_STATUS,
   isAppError,
-} from "../../packages/contracts/src/errors";
-export type { ErrorBody, ErrorDetail } from "../../packages/contracts/src/errors";
+} from "@afterimage/contracts";
+export type { ErrorBody, ErrorDetail } from "@afterimage/contracts";
 
 export const notFound = (entity: string) => new AppError(ErrorCode.NotFound, `${entity} not found`);
 export const forbidden = () => new AppError(ErrorCode.Forbidden, ERROR_MESSAGES.PermissionDenied);
@@ -26,6 +26,8 @@ export const payloadTooLarge = () => new AppError(ErrorCode.PayloadTooLarge, ERR
 export const requestFailed = () => new AppError(ErrorCode.Internal, ERROR_MESSAGES.RequestFailed);
 export const featureApiUnavailable = () =>
   new AppError(ErrorCode.ServiceUnavailable, ERROR_MESSAGES.FeatureApiUnavailable);
+export const deletionQueueUnavailable = () =>
+  new AppError(ErrorCode.ServiceUnavailable, ERROR_MESSAGES.DeletionQueueUnavailable);
 
 export class ConfigurationError extends Error {
   constructor(message: string) {
@@ -39,4 +41,8 @@ export const invalidAuthConfiguration = () =>
   new ConfigurationError(CONFIGURATION_ERROR_MESSAGES.Authentication);
 export const invalidDatabaseConfiguration = () =>
   new ConfigurationError(CONFIGURATION_ERROR_MESSAGES.Database);
+export const invalidDeletionQueueConfiguration = () =>
+  new ConfigurationError(CONFIGURATION_ERROR_MESSAGES.DeletionQueue);
+export const invalidS3DeletionConfiguration = () =>
+  new ConfigurationError(CONFIGURATION_ERROR_MESSAGES.S3Deletion);
 export const invalidSigningKey = () => new ConfigurationError(CONFIGURATION_ERROR_MESSAGES.SigningKey);

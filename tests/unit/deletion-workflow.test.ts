@@ -169,10 +169,10 @@ describe("tenant scoped lineage and deletion request", () => {
       reason: "Synthetic erasure request",
       idempotencyKey: "request-key-01",
     }, { unitOfWork: state.unitOfWork, ids: generated, clock });
-    expect(deletion.status).toBe(DeletionStatus.Requested);
-    expect(deletion.artifactIds).toEqual([ids.source, ids.child, ids.embedding]);
-    expect(deletion.checks).toEqual([]);
-    expect(deletion.completedAt).toBeNull();
+    expect(deletion.deletion.status).toBe(DeletionStatus.Requested);
+    expect(deletion.deletion.artifactIds).toEqual([ids.source, ids.child, ids.embedding]);
+    expect(deletion.deletion.checks).toEqual([]);
+    expect(deletion.deletion.completedAt).toBeNull();
     expect(state.database.tombstones.size).toBe(1);
     expect(state.database.auditEvents.size).toBe(1);
   });
@@ -185,7 +185,9 @@ describe("tenant scoped lineage and deletion request", () => {
     const dependencies = { unitOfWork: state.unitOfWork, ids: generated, clock };
     const first = await requestDeletionCommand(context, input, dependencies);
     const replay = await requestDeletionCommand(context, input, dependencies);
-    expect(replay.id).toBe(first.id);
+    expect(replay.deletion.id).toBe(first.deletion.id);
+    expect(first.replayed).toBe(false);
+    expect(replay.replayed).toBe(true);
     await expect(requestDeletionCommand(context, { ...input, sourceId: ids.child }, dependencies))
       .rejects.toMatchObject({ code: "conflict" });
     expect(state.database.deletions.size).toBe(1);

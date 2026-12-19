@@ -1,5 +1,5 @@
-import { HEADERS } from "../../packages/contracts/src/constants";
-import { sourceListResponseSchema } from "../../packages/contracts/src/schemas";
+import { HEADERS } from "@afterimage/contracts";
+import { sourceListResponseSchema } from "@afterimage/contracts";
 import { listSourcesQuery } from "../services/sources";
 import { resolveTenantContextMiddleware } from "../middlewares/resolveTenantContext.middleware";
 import type { FeatureRouteDependencies } from "../interfaces";
