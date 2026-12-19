@@ -5,8 +5,10 @@ import {
   DeletionOperation,
   DeletionStatus,
   ObservationOutcome,
+  RECEIPT_LIMITATIONS,
   RetryState,
   VerificationStatus,
+  type SystemKind,
 } from "@afterimage/contracts";
 
 export type JsonValue =
@@ -54,6 +56,8 @@ export type ReceiptInput = {
   organizationId: string;
   deletionId: string;
   sourceId: string;
+  artifactIds: readonly string[];
+  registeredSystems: readonly { id: string; name: string; kind: SystemKind }[];
   status: DeletionStatus;
   requestedAt: string;
   completedAt: string | null;
@@ -75,18 +79,43 @@ export function buildReceiptPayload(input: ReceiptInput): string {
       ...run,
       checks: [...run.checks].sort((a, b) => a.artifactId.localeCompare(b.artifactId)),
     }));
-  const checkedSystems = [...new Set(checks.flatMap((check) => check.connectorId ?? []))].sort();
+  const allChecks = [...checks, ...verificationRuns.flatMap((run) => run.checks)];
+  const registeredSystems = [...input.registeredSystems].sort((left, right) => left.id.localeCompare(right.id));
+  const checkedSystems = [...new Set(allChecks.flatMap((check) =>
+    check.connectorId ? [check.connectorId] : []))].sort();
   const attemptedSystems = [...new Set(attempts.map((attempt) => attempt.connectorId))].sort();
-  const unverifiedSystems = [...new Set(checks
-    .filter((check) => check.connectorId && check.verdict === ArtifactVerdict.Unverified)
-    .map((check) => check.connectorId as string))].sort();
+  const unverifiedSystems = [...new Set(allChecks.flatMap((check) =>
+    check.connectorId && check.verdict === ArtifactVerdict.Unverified ? [check.connectorId] : []))].sort();
+  const checkedSystemIds = new Set(checkedSystems);
+  const systemsNotChecked = registeredSystems.filter((system) => !checkedSystemIds.has(system.id));
+  const limitations = getReceiptLimitations(allChecks.length, unverifiedSystems.length, attempts);
   return canonicalJson({
     ...input,
+    artifactIds: [...input.artifactIds].sort(),
+    registeredSystems,
     checks,
     attempts,
     verificationRuns,
     checkedSystems,
     attemptedSystems,
     unverifiedSystems,
+    systemsNotChecked,
+    limitations,
   });
+}
+
+function getReceiptLimitations(
+  checkCount: number,
+  unverifiedSystemCount: number,
+  attempts: readonly ReceiptAttempt[],
+): string[] {
+  const limitations = [RECEIPT_LIMITATIONS.PhysicalErasureNotProven,
+    RECEIPT_LIMITATIONS.UnregisteredSystemsOutOfScope];
+  if (!checkCount) limitations.push(RECEIPT_LIMITATIONS.NoRetrievalChecksRecorded);
+  if (unverifiedSystemCount) limitations.push(RECEIPT_LIMITATIONS.UnverifiedRetrievalChecks);
+  if (attempts.some((attempt) => attempt.result === DeletionAttemptResult.SimulatedDeleted ||
+    attempt.result === DeletionAttemptResult.SimulatedRetained)) {
+    limitations.push(RECEIPT_LIMITATIONS.SimulationIsNotProviderEvidence);
+  }
+  return limitations;
 }

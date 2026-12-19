@@ -89,6 +89,15 @@
     flex-direction: column;
   }
 
+  .console-receipt-summary .console-section-heading {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .console-receipt-summary .console-section-heading .console-button {
+    width: 100%;
+  }
+
   .console-resource-forms,
   .console-resource-lists,
   .console-lineage-form {

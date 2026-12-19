@@ -6,6 +6,7 @@ import type {
   DeletionExecutionStatusResponse,
   ProjectListResponse,
   ResurrectionListResponse,
+  ReceiptIntegrityResponse,
   SourceListResponse,
   TombstoneListResponse,
   VerificationRunResponse,
@@ -35,6 +36,7 @@ export function useDeletionLifecycle({
   const [tombstones, setTombstones] = useState<TombstoneListResponse["data"] | null>(null);
   const [resurrections, setResurrections] = useState<ResurrectionListResponse["data"] | null>(null);
   const [verification, setVerification] = useState<VerificationRunResponse["data"] | null>(null);
+  const [receipt, setReceipt] = useState<ReceiptIntegrityResponse["data"] | null>(null);
   const [loading, setLoading] = useState(false);
   const [busyId, setBusyId] = useState("");
   const [error, setError] = useState("");
@@ -74,7 +76,7 @@ export function useDeletionLifecycle({
   }, [configuration, organizationId, projectId]);
 
   useEffect(() => { void loadLifecycle(); }, [loadLifecycle]);
-  useEffect(() => { setVerification(null); }, [projectId]);
+  useEffect(() => { setVerification(null); setReceipt(null); }, [projectId]);
 
   function selectProject(nextProjectId: string) {
     setProjectId(nextProjectId);
@@ -85,6 +87,7 @@ export function useDeletionLifecycle({
     setLoading(true);
     setError("");
     setNotice("");
+    setReceipt(null);
   }
 
   async function requestDeletion(sourceId: string, reason: string): Promise<boolean> {
@@ -175,7 +178,8 @@ export function useDeletionLifecycle({
     setNotice("");
     try {
       const response = await createDashboardClient(configuration, organizationId).issueReceipt({ deletionId });
-      setNotice(`Receipt ${response.data.receipt.id} issued. Digest: ${response.data.receipt.digest}. Signature valid: ${response.data.signatureValid ? "yes" : "no"}.`);
+      setReceipt(response.data);
+      setNotice(`Receipt ${response.data.receipt.id} ${response.data.signatureValid && response.data.digestValid ? "issued and integrity verified" : "issued with an integrity verification failure"}.`);
     } catch (cause) {
       setError(dashboardRequestError(cause, DASHBOARD_ERROR_MESSAGES.RequestFailed));
     } finally {
@@ -186,6 +190,6 @@ export function useDeletionLifecycle({
   return {
     projectId, selectProject, deletions, executionHistory, tombstones, resurrections, verification,
     loading, busyId, error, notice, loadLifecycle, requestDeletion, queueExecution,
-    runVerification, issueReceipt, refreshExecutionHistory,
+    runVerification, issueReceipt, refreshExecutionHistory, receipt,
   };
 }

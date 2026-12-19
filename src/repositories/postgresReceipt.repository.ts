@@ -7,6 +7,7 @@ import { createPostgresDeletionRepositories } from "./postgresDeletion.repositor
 import { createPostgresAuditRepository } from "./postgresAudit.repository";
 import { createPostgresDeletionAttemptRepository } from "./postgresDeletionAttempt.repository";
 import { createPostgresVerificationRepository } from "./postgresVerification.repository";
+import { createPostgresConnectorRepository } from "./postgresConnector.repository";
 
 type ReceiptPort = Pick<TenantRepository<Receipt>, "insert" | "findById" | "findAll">;
 
@@ -29,6 +30,7 @@ function createReceiptRepositories(transaction: PostgresTransaction): ReceiptRep
       )).for("update");
     },
     deletions: deletionRepositories.deletions,
+    connectors: createPostgresConnectorRepository(transaction),
     deletionAttempts: createPostgresDeletionAttemptRepository(transaction),
     verificationRuns: createPostgresVerificationRepository(transaction),
     receipts: createPostgresReceiptRepository(transaction),

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { AfterimageClient } from "../../packages/sdk/src";
+import { receiptPayloadSchema } from "../../packages/contracts/src";
 import { DeletionStatus, Role } from "../../src/enums";
 import { sha256Hasher } from "../../src/lib";
 import { routeApiRequest } from "../../src/routes";
@@ -40,6 +41,7 @@ describe("receipt API and shared SDK", () => {
     const issued = await client.issueReceipt({ deletionId: API_FIXTURE_IDS.deletion });
     const replayed = await client.issueReceipt({ deletionId: API_FIXTURE_IDS.deletion });
     const loaded = await client.getReceipt({ receiptId: issued.data.receipt.id });
+    const payload = receiptPayloadSchema.parse(JSON.parse(issued.data.receipt.payload));
 
     expect(issued.data.receipt.id).toBe(API_FIXTURE_IDS.receipt);
     expect(replayed.data.receipt.id).toBe(issued.data.receipt.id);
@@ -47,6 +49,9 @@ describe("receipt API and shared SDK", () => {
     expect(issued.data.signatureValid).toBe(true);
     expect(loaded.data.digestValid).toBe(true);
     expect(loaded.data.signatureValid).toBe(true);
+    expect(payload.artifactIds).toEqual([API_FIXTURE_IDS.source]);
+    expect(payload.registeredSystems.map((system) => system.id)).toContain(API_FIXTURE_IDS.connector);
+    expect(payload.systemsNotChecked.map((system) => system.id)).toContain(API_FIXTURE_IDS.connector);
     expect(sha256Hasher.digest(loaded.data.receipt.payload)).toBe(loaded.data.receipt.digest);
     expect(fixture.database.auditEvents.size).toBe(1);
     expect(fixture.getTransactionOrganizationId()).toBe(API_FIXTURE_IDS.organization);

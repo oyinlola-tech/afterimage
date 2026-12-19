@@ -21,6 +21,9 @@ export async function issueReceiptCommand(
     await repositories.lockDeletion?.(context.organizationId, request.deletionId);
     const deletion = await repositories.deletions.findById(context.organizationId, request.deletionId);
     if (!deletion) throw notFound("Deletion request");
+    const registeredSystems = await repositories.connectors.findAll(context.organizationId, {
+      projectId: deletion.projectId,
+    });
     const attempts = await repositories.deletionAttempts.findAll(context.organizationId, {
       deletionId: deletion.id,
     });
@@ -34,6 +37,12 @@ export async function issueReceiptCommand(
       organizationId: context.organizationId,
       deletionId: deletion.id,
       sourceId: deletion.sourceId,
+      artifactIds: deletion.artifactIds,
+      registeredSystems: registeredSystems.map(({ id, name, systemKind }) => ({
+        id,
+        name,
+        kind: systemKind,
+      })),
       status: deletion.status,
       requestedAt: deletion.requestedAt,
       completedAt: deletion.completedAt,

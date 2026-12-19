@@ -6,7 +6,7 @@ import type { TenantRepository } from "../interfaces";
 import type { Connector } from "../models";
 import type { PageRequest } from "../types";
 
-type ConnectorPort = Pick<TenantRepository<Connector>, "insert" | "findById" | "list">;
+type ConnectorPort = Pick<TenantRepository<Connector>, "insert" | "findById" | "findAll" | "list">;
 
 export function createPostgresConnectorRepository(transaction: PostgresTransaction): ConnectorPort {
   return {
@@ -27,6 +27,13 @@ export function createPostgresConnectorRepository(transaction: PostgresTransacti
         eq(connectors.id, id),
       )).limit(1);
       return row ? mapConnector(row) : null;
+    },
+    async findAll(organizationId, filter) {
+      const rows = await transaction.select().from(connectors).where(and(
+        eq(connectors.organizationId, organizationId),
+        filter?.projectId ? eq(connectors.projectId, filter.projectId) : undefined,
+      )).orderBy(asc(connectors.createdAt), asc(connectors.id));
+      return rows.map(mapConnector);
     },
     async list(organizationId, page: PageRequest, filter) {
       const where = and(

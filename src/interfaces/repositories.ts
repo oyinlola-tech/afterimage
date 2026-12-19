@@ -162,6 +162,7 @@ export interface ResurrectionUnitOfWork {
 export type ReceiptRepositories = {
   lockDeletion?(organizationId: string, deletionId: string): Promise<void>;
   deletions: Pick<TenantRepository<Deletion>, "findById">;
+  connectors: Pick<TenantRepository<Connector>, "findAll">;
   deletionAttempts: Pick<TenantRepository<DeletionAttempt>, "findAll">;
   verificationRuns: Pick<TenantRepository<VerificationRun>, "findAll">;
   receipts: Pick<TenantRepository<Receipt>, "insert" | "findById" | "findAll">;

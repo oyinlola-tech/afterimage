@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { buildReceiptPayload } from "../../packages/engine/src";
-import { RECEIPT_VERSION } from "../../src/constants";
+import { RECEIPT_LIMITATIONS, RECEIPT_VERSION } from "../../src/constants";
 import {
   ArtifactVerdict,
   DeletionAttemptResult,
@@ -18,6 +18,11 @@ describe("receipt integrity primitives", () => {
       organizationId: "org-01",
       deletionId: "deletion-01",
       sourceId: "source-01",
+      artifactIds: ["source-01", "a-02", "a-01"],
+      registeredSystems: [
+        { id: "connector-02", name: "Synthetic vector store", kind: "vector_index" },
+        { id: "connector-01", name: "Synthetic object store", kind: "object_store" },
+      ],
       status: DeletionStatus.PartiallyVerified,
       requestedAt: "2026-01-01T00:00:00.000Z",
       completedAt: null,
@@ -45,6 +50,9 @@ describe("receipt integrity primitives", () => {
     expect(payload).toContain('"checkedSystems":["connector-01"]');
     expect(payload).toContain('"unverifiedSystems":["connector-01"]');
     expect(payload).toContain('"attemptedSystems":["connector-01"]');
+    expect(payload).toContain('"artifactIds":["a-01","a-02","source-01"]');
+    expect(payload).toContain('"systemsNotChecked":[{"id":"connector-02"');
+    expect(payload).toContain(RECEIPT_LIMITATIONS.PhysicalErasureNotProven);
     expect(payload).toContain('"simulated_retained"');
   });
 

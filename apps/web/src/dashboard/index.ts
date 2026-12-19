@@ -7,6 +7,8 @@ export { DeletionRequestRecord } from "./DeletionRequestRecord";
 export { LifecycleRecords } from "./LifecycleRecords";
 export { ProjectResourcesPanel } from "./ProjectResourcesPanel";
 export { ProjectResourceLists } from "./ProjectResourceLists";
+export { ReceiptPayloadDetails } from "./ReceiptPayloadDetails";
+export { ReceiptSummary } from "./ReceiptSummary";
 export { SourceLineagePanel } from "./SourceLineagePanel";
 export { VerificationSummary } from "./VerificationSummary";
 export { useDeletionLifecycle } from "./useDeletionLifecycle";

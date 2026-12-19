@@ -15,7 +15,14 @@ export const LIMITS = {
   requestIdMaxLength: 128,
 } as const;
 
-export const RECEIPT_VERSION = "afterimage.receipt.v2";
+export const RECEIPT_VERSION = "afterimage.receipt.v3";
+export const RECEIPT_LIMITATIONS = {
+  PhysicalErasureNotProven: "This receipt does not prove physical erasure.",
+  UnregisteredSystemsOutOfScope: "Systems not registered in this project are outside the recorded coverage.",
+  NoRetrievalChecksRecorded: "No retrieval verification checks are recorded in this receipt.",
+  UnverifiedRetrievalChecks: "One or more configured retrieval checks remain unverified.",
+  SimulationIsNotProviderEvidence: "Simulated deletion attempts are not evidence of provider operations.",
+} as const;
 export const DELETION_JOB_LIMITS = { maxClaims: 5, claimLeaseMilliseconds: 60_000 } as const;
 export const API_VERSION = "v1";
 export const API_HOST_FALLBACK = "api.afterimage.invalid";

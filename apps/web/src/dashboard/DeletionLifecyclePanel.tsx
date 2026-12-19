@@ -6,6 +6,7 @@ import { LIMITS } from "@afterimage/contracts";
 import type { DashboardConfiguration } from "../config";
 import { LifecycleRecords } from "./LifecycleRecords";
 import { VerificationSummary } from "./VerificationSummary";
+import { ReceiptSummary } from "./ReceiptSummary";
 import { useDeletionLifecycle } from "./useDeletionLifecycle";
 
 type Project = ProjectListResponse["data"]["items"][number];
@@ -93,6 +94,7 @@ export function DeletionLifecyclePanel({
         />
       ) : !lifecycle.error ? <p className="console-empty">Create a project to view its lifecycle records.</p> : null}
       {lifecycle.verification && <VerificationSummary verification={lifecycle.verification} />}
+      {lifecycle.receipt && <ReceiptSummary integrity={lifecycle.receipt} />}
     </section>
   );
 }

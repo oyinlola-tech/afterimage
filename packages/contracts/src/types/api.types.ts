@@ -38,6 +38,7 @@ export type VerificationRunResponse = z.infer<typeof schemas.verificationRunResp
 export type IssueReceiptInput = z.infer<typeof schemas.issueReceiptSchema>;
 export type GetReceiptInput = z.infer<typeof schemas.getReceiptSchema>;
 export type ReceiptIntegrityResponse = z.infer<typeof schemas.receiptIntegrityResponseSchema>;
+export type ReceiptPayload = z.infer<typeof schemas.receiptPayloadSchema>;
 export type SetLegalHoldInput = z.infer<typeof schemas.setLegalHoldSchema>;
 export type CheckResurrectionInput = z.infer<typeof schemas.checkResurrectionSchema>;
 export type ListResurrectionEventsInput = z.input<typeof schemas.listResurrectionEventsSchema>;

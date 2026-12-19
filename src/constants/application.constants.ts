@@ -1,4 +1,4 @@
-export { HEADERS, LIMITS, RECEIPT_VERSION } from "@afterimage/contracts";
+export { HEADERS, LIMITS, RECEIPT_LIMITATIONS, RECEIPT_VERSION } from "@afterimage/contracts";
 export { ROLE_PERMISSIONS } from "./permissions";
 
 import { DeletionStatus } from "@afterimage/contracts";
