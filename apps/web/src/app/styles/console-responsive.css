@@ -86,7 +86,8 @@
   }
 
   .console-resource-forms,
-  .console-resource-lists {
+  .console-resource-lists,
+  .console-lineage-form {
     grid-template-columns: 1fr;
   }
 

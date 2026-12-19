@@ -11,6 +11,8 @@ import { DASHBOARD_PAGE_SIZE } from "../constants";
 import { DASHBOARD_ERROR_MESSAGES, dashboardRequestError } from "../errors";
 import type { DashboardConfiguration } from "../config";
 import { createDashboardClient } from "../auth";
+import { ProjectResourceLists } from "./ProjectResourceLists";
+import { SourceLineagePanel } from "./SourceLineagePanel";
 
 type Project = ProjectListResponse["data"]["items"][number];
 type Connector = ConnectorListResponse["data"]["items"][number];
@@ -33,7 +35,7 @@ export function ProjectResourcesPanel({
   const [sources, setSources] = useState<Source[]>([]);
   const [connectorName, setConnectorName] = useState("");
   const [endpointRef, setEndpointRef] = useState("");
-  const [systemKind, setSystemKind] = useState(SystemKind.ObjectStore);
+  const [systemKind, setSystemKind] = useState<(typeof SystemKind)[keyof typeof SystemKind]>(SystemKind.ObjectStore);
   const [sourceName, setSourceName] = useState("");
   const [externalRef, setExternalRef] = useState("");
   const [fingerprintDigest, setFingerprintDigest] = useState("");
@@ -163,18 +165,15 @@ export function ProjectResourcesPanel({
           <button className="console-button is-primary" disabled={busy || !connectorId} type="submit">Register source</button>
         </form>
       </div>
-      {loading ? <p className="console-empty" role="status">Loading project resources…</p> : <ResourceLists connectors={connectors} sources={sources} />}
+      {loading ? <p className="console-empty" role="status">Loading project resources…</p> : <ProjectResourceLists connectors={connectors} sources={sources} />}
+      {!loading && <SourceLineagePanel
+        configuration={configuration}
+        key={`lineage-${projectId}`}
+        organizationId={organizationId}
+        projectId={projectId}
+        sources={sources}
+        connectors={connectors}
+      />}
     </section>
   );
-}
-
-function ResourceLists({ connectors, sources }: { connectors: Connector[]; sources: Source[] }) {
-  return <div className="console-resource-lists">
-    <section aria-labelledby="connector-list-title"><div className="console-section-heading"><h3 id="connector-list-title">Connector references</h3><span>{connectors.length} shown</span></div>
-      {connectors.length ? connectors.map((connector) => <article className="console-record" key={connector.id}><div><strong>{connector.name}</strong><p>{connector.systemKind} · {connector.endpointRef}</p></div></article>) : <p className="console-empty">No connector references registered.</p>}
-    </section>
-    <section aria-labelledby="source-list-title"><div className="console-section-heading"><h3 id="source-list-title">Registered sources</h3><span>{sources.length} shown</span></div>
-      {sources.length ? sources.map((source) => <article className="console-record" key={source.id}><div><strong>{source.name}</strong><p>{source.externalRef}</p></div><span className="console-status">{source.legalHold ? "Legal hold" : source.deletedAt ? "Deleted" : "Active"}</span></article>) : <p className="console-empty">No sources registered.</p>}
-    </section>
-  </div>;
 }

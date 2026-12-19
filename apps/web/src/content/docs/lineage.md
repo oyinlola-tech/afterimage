@@ -1,25 +1,27 @@
 # Lineage
 
-Lineage answers one question: where did this information go? The current dashboard has no lineage screen. The API can record artifact references and read the registered source graph through tenant-scoped PostgreSQL adapters when configured; source discovery and provider-reported graph data are not connected.
+Lineage describes the registered path from a source to its derived artifacts. The dashboard can record artifact references and parent links through the shared API, then show the resulting graph as an accessible list. These relationships are supplied by a client or operator; Afterimage does not discover them automatically.
 
 ## How lineage is built
 
 1. A client registers a source by provider-scoped identity and SHA-256 digest. Document text is never sent to the registration API.
-2. A client registers derived artifacts and their parent identifiers.
-3. Afterimage walks the graph from the source to every descendant. Loops and repeated edges are handled safely, so each artifact is counted once.
+2. A client or operator registers derived artifacts and their parent identifiers from the CLI or dashboard.
+3. Afterimage walks the graph from the source to its descendants. Loops and repeated edges are handled safely, so each artifact is counted once.
 
-## Observed and inferred edges
+The current API stores parent identifiers but does not store discovery method or confidence. The UI must not claim an edge was directly observed or inferred unless that evidence is added separately.
 
-Each edge is labelled:
+## Intended provenance model
+
+The product model distinguishes:
 
 - **Observed**: a connector reported the relationship directly.
 - **Inferred**: Afterimage derived the relationship, for example from a cache key that references a summary.
 
-Inferred edges are shown with lower confidence and are listed separately on receipts.
+Inferred edges should be shown with lower confidence and listed separately on receipts when provenance support is implemented.
 
 ## Coverage gaps
 
-The stored graph is only as complete as the artifact references submitted by clients. Provider discovery, coverage-gap records, and a lineage UI are not implemented; do not treat a missing edge as evidence that no copy exists.
+The stored graph is only as complete as the artifact references submitted by clients. Provider discovery and coverage-gap records are not implemented; do not treat a missing edge as evidence that no copy exists. The current dashboard shows a list, not an interactive graph.
 
 ## Example
 
@@ -33,4 +35,4 @@ The stored graph is only as complete as the artifact references submitted by cli
 | Summary            | LLM pipeline | Observed  |
 | 3 cached answers   | Answer cache | Inferred  |
 
-All identifiers above are synthetic.
+All identifiers above are synthetic. The table illustrates a possible pipeline; it is not generated from current system integrations.

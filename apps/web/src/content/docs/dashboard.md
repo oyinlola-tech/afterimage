@@ -12,7 +12,7 @@ The catalog panel can register connector references and source metadata for a pr
 
 ## Lineage
 
-The API and CLI can record artifacts and read source lineage. Interactive graph and keyboard list views are not implemented in the console. See [lineage](lineage.md) for the current API and product boundaries.
+The console can record derived-artifact metadata and parent links, then show the source and its recorded artifacts in an accessible list. Teams supply these relationships; Afterimage does not discover them automatically. An interactive graph is not implemented. See [lineage](lineage.md) for the current API and product boundaries.
 
 ## Deletion requests
 
