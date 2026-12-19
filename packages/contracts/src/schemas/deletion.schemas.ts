@@ -4,6 +4,7 @@ import {
   deletionAttemptErrorClassSchema,
   deletionAttemptResultSchema,
   deletionOperationSchema,
+  deletionJobStatusSchema,
   deletionStatusSchema,
   retryStateSchema,
   deletionViewSchema,
@@ -30,6 +31,7 @@ export const executeDeletionSchema = z.strictObject({
   deletionId: id,
   idempotencyKey: z.string().min(1).max(LIMITS.idempotencyKeyMaxLength),
 });
+export const getDeletionExecutionSchema = z.strictObject({ deletionId: id });
 
 export const deletionAttemptViewSchema = z.strictObject({
   id,
@@ -51,6 +53,23 @@ export const deletionExecutionResponseSchema = z.strictObject({
     status: deletionStatusSchema,
     jobIds: z.array(id),
     items: z.array(deletionAttemptViewSchema),
+  }),
+  requestId: z.string().min(1),
+});
+
+export const deletionExecutionStatusResponseSchema = z.strictObject({
+  data: z.strictObject({
+    deletionId: id,
+    items: z.array(deletionAttemptViewSchema.extend({
+      job: z.strictObject({
+        id,
+        status: deletionJobStatusSchema,
+        claimCount: z.number().int().nonnegative(),
+        createdAt: z.string().datetime(),
+        startedAt: z.string().datetime().nullable(),
+        completedAt: z.string().datetime().nullable(),
+      }).nullable(),
+    })),
   }),
   requestId: z.string().min(1),
 });

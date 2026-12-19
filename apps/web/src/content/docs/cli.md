@@ -1,6 +1,6 @@
 # CLI reference
 
-The CLI supports project configuration, OAuth PKCE sign-in, API availability, organization creation/listing, project creation/listing, connector reference creation/listing, source listing, lineage inspection/recording, deletion request listing/inspection/creation/execution, verification run/read, exact-fingerprint resurrection checks/event listing, and receipt issue/read. It uses the shared `@afterimage/sdk` HTTP client. Deletion execution queues jobs for a worker; provider and verification capabilities depend on the configured runtime.
+The CLI supports project configuration, OAuth PKCE sign-in, API availability, organization creation/listing, project creation/listing, connector reference creation/listing, source listing, lineage inspection/recording, deletion request listing/inspection/creation/execution/attempt history, verification run/read, exact-fingerprint resurrection checks/event listing, and receipt issue/read. It uses the shared `@afterimage/sdk` HTTP client. Deletion execution queues jobs for a worker; provider and verification capabilities depend on the configured runtime.
 
 ## Install and run from this workspace
 
@@ -33,6 +33,7 @@ node apps/cli/dist/cli.mjs --help
 | `afterimage deletion get <deletion-id>` | Inspect the request state, scope, and recorded checks. |
 | `afterimage deletion list --project-id <id>` | List project deletion requests with pagination. |
 | `afterimage deletion execute <deletion-id> --idempotency-key <key>` | Queue per-scope deletion jobs; the worker records outcomes asynchronously. |
+| `afterimage deletion attempts <deletion-id>` | Read persisted per-scope outcomes and worker job states. |
 | `afterimage verification run <deletion-id>` | Record per-scope observations; S3 checks exact object-key presence, while other probes are reported as unreachable. |
 | `afterimage verification get <run-id>` | Inspect a persisted verification run. |
 | `afterimage resurrection check --project-id <id> --fingerprint-digest <digest...>` | Compare observed SHA-256 digests with tombstones and record exact matches. |

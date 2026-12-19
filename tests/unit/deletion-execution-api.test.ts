@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { AfterimageClient } from "../../packages/sdk/src";
+import { API_PATHS, HEADERS } from "../../packages/contracts/src";
 import { SIMULATED_CONNECTOR_ENDPOINTS } from "../../src/constants";
 import {
   ArtifactKind,
@@ -132,6 +133,24 @@ describe("deletion execution API and shared SDK", () => {
       DeletionAttemptResult.SimulatedDeleted,
       DeletionAttemptResult.SimulatedDeleted,
     ]);
+    const history = await client.getDeletionExecution({ deletionId: deletion.data.id });
+    expect(history.data.items.map(({ result }) => result)).toEqual(outcomes);
+    expect(history.data.items.map(({ job }) => job?.status)).toEqual([
+      DeletionJobStatus.Completed,
+      DeletionJobStatus.Completed,
+      DeletionJobStatus.Completed,
+      DeletionJobStatus.Completed,
+    ]);
+    const crossOrganizationRead = await routeApiRequest(new Request(
+      `https://api.test${API_PATHS.deletionExecutions}?deletionId=${deletion.data.id}`,
+      {
+        headers: {
+          authorization: "Bearer synthetic-token",
+          [HEADERS.tenant]: "20000000-0000-4000-8000-000000000001",
+        },
+      },
+    ), "request-cross-organization-history", fixture.dependencies);
+    expect(crossOrganizationRead.status).toBe(403);
     expect(fixture.database.deletionAttempts.size).toBe(4);
     expect(fixture.database.deletions.get(API_FIXTURE_IDS.deletion)?.status).toBe(DeletionStatus.Requested);
   });

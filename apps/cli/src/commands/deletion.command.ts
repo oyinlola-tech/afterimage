@@ -63,3 +63,22 @@ export async function executeDeletion(deletionId: string, options: { idempotency
     console.log(`${attempt.result}\tconnector=${attempt.connectorId}\tattempt=${attempt.attemptNumber}`);
   }
 }
+
+export async function showDeletionAttempts(deletionId: string, options: ShowOptions): Promise<void> {
+  const { client } = await createAuthenticatedClient();
+  const response = await client.getDeletionExecution({ deletionId });
+  if (options.json) {
+    console.log(JSON.stringify(response));
+    return;
+  }
+  if (!response.data.items.length) {
+    console.log(`No execution attempts recorded for ${deletionId}.`);
+    return;
+  }
+  for (const attempt of response.data.items) {
+    const jobState = attempt.job ? `${attempt.job.status} (claims=${attempt.job.claimCount})` : "job unavailable";
+    console.log(
+      `${attempt.result}\t${attempt.retryState}\tjob=${jobState}\tconnector=${attempt.connectorId}\tattempt=${attempt.attemptNumber}`,
+    );
+  }
+}

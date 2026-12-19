@@ -2,6 +2,8 @@ export { DashboardApp } from "./DashboardApp";
 export { DashboardAuthPanel } from "./DashboardAuthPanel";
 export { DashboardWorkspace } from "./DashboardWorkspace";
 export { DeletionLifecyclePanel } from "./DeletionLifecyclePanel";
+export { DeletionAttemptHistory } from "./DeletionAttemptHistory";
+export { DeletionRequestRecord } from "./DeletionRequestRecord";
 export { LifecycleRecords } from "./LifecycleRecords";
 export { ProjectResourcesPanel } from "./ProjectResourcesPanel";
 export { ProjectResourceLists } from "./ProjectResourceLists";

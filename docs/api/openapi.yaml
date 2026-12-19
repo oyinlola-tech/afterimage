@@ -679,6 +679,47 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/ErrorResponse' }
   /api/v1/deletion-executions:
+    get:
+      operationId: getDeletionExecution
+      summary: Read persisted deletion attempts and worker states
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: x-afterimage-organization
+          in: header
+          required: true
+          schema: { type: string, format: uuid }
+        - name: deletionId
+          in: query
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: Tenant-scoped attempt and job records for the deletion.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/DeletionExecutionStatusResponse' }
+        '400':
+          description: Invalid deletion identifier.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+        '401':
+          description: Authentication is missing or invalid.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+        '403':
+          description: The user lacks deletion-read permission.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+        '404':
+          description: The deletion request does not exist in the selected organization.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+
     post:
       operationId: executeDeletion
       summary: Queue deletion attempts for a recorded scope
@@ -1411,6 +1452,50 @@ components:
               type: array
               items: { $ref: '#/components/schemas/DeletionAttemptView' }
         requestId: { type: string, minLength: 1 }
+    DeletionExecutionStatusResponse:
+      type: object
+      additionalProperties: false
+      required: [data, requestId]
+      properties:
+        data:
+          type: object
+          additionalProperties: false
+          required: [deletionId, items]
+          properties:
+            deletionId: { type: string, format: uuid }
+            items:
+              type: array
+              items: { $ref: '#/components/schemas/DeletionExecutionAttemptView' }
+        requestId: { type: string, minLength: 1 }
+    DeletionExecutionAttemptView:
+      type: object
+      additionalProperties: false
+      required: [id, deletionId, connectorId, artifactId, attemptNumber, operation, result, errorClass, retryState, startedAt, completedAt, job]
+      properties:
+        id: { type: string, format: uuid }
+        deletionId: { type: string, format: uuid }
+        connectorId: { type: string, format: uuid }
+        artifactId: { type: [string, 'null'], format: uuid }
+        attemptNumber: { type: integer, minimum: 1 }
+        operation: { type: string, enum: [delete] }
+        result: { type: string, enum: [pending, deleted, retained, unsupported, failed, simulated_deleted, simulated_retained] }
+        errorClass: { type: [string, 'null'], enum: [adapter_failure, worker_claims_exhausted, null] }
+        retryState: { type: string, enum: [not_scheduled, scheduled, exhausted, not_applicable] }
+        startedAt: { type: [string, 'null'], format: date-time }
+        completedAt: { type: [string, 'null'], format: date-time }
+        job:
+          oneOf:
+            - type: 'null'
+            - type: object
+              additionalProperties: false
+              required: [id, status, claimCount, createdAt, startedAt, completedAt]
+              properties:
+                id: { type: string, format: uuid }
+                status: { type: string, enum: [pending, processing, completed, failed] }
+                claimCount: { type: integer, minimum: 0 }
+                createdAt: { type: string, format: date-time }
+                startedAt: { type: [string, 'null'], format: date-time }
+                completedAt: { type: [string, 'null'], format: date-time }
     VerificationRunResponse:
       type: object
       additionalProperties: false

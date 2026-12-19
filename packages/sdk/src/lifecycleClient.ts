@@ -4,10 +4,12 @@ import {
   API_V1_PREFIX,
   checkResurrectionSchema,
   deletionExecutionResponseSchema,
+  deletionExecutionStatusResponseSchema,
   deletionListResponseSchema,
   deletionResponseSchema,
   executeDeletionSchema,
   getDeletionSchema,
+  getDeletionExecutionSchema,
   getReceiptSchema,
   idParamSchema,
   issueReceiptSchema,
@@ -22,10 +24,12 @@ import {
   type CheckResurrectionInput,
   type CheckResurrectionResponse,
   type DeletionExecutionResponse,
+  type DeletionExecutionStatusResponse,
   type DeletionListResponse,
   type DeletionResponse,
   type ExecuteDeletionInput,
   type GetDeletionInput,
+  type GetDeletionExecutionInput,
   type GetReceiptInput,
   type IdParamInput,
   type IssueReceiptInput,
@@ -78,6 +82,16 @@ export async function executeDeletion(client: ApiTransport, input: ExecuteDeleti
     body: JSON.stringify(request),
   });
   return deletionExecutionResponseSchema.parse(response);
+}
+
+export async function getDeletionExecution(
+  client: ApiTransport,
+  input: GetDeletionExecutionInput,
+): Promise<DeletionExecutionStatusResponse> {
+  const parsed = getDeletionExecutionSchema.parse(input);
+  const query = new URLSearchParams({ deletionId: parsed.deletionId });
+  const path = `${API_PATHS.deletionExecutions.slice(API_V1_PREFIX.length)}?${query}`;
+  return deletionExecutionStatusResponseSchema.parse(await client.request<unknown>(path));
 }
 
 export async function runVerification(client: ApiTransport, input: RunVerificationInput): Promise<VerificationRunResponse> {

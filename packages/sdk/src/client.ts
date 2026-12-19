@@ -28,8 +28,10 @@ import type {
   ListTombstonesInput,
   DeletionResponse,
   DeletionExecutionResponse,
+  DeletionExecutionStatusResponse,
   ExecuteDeletionInput,
   GetDeletionInput,
+  GetDeletionExecutionInput,
   ListDeletionsInput,
   DeletionListResponse,
   GetReceiptInput,
@@ -64,6 +66,7 @@ import { createProject as createProjectRequest, listProjects as listProjectsRequ
 import {
   checkResurrections as checkResurrectionsRequest,
   executeDeletion as executeDeletionRequest,
+  getDeletionExecution as getDeletionExecutionRequest,
   getDeletion as getDeletionRequest,
   listDeletions as listDeletionsRequest,
   getReceipt as getReceiptRequest,
@@ -153,6 +156,10 @@ export class AfterimageClient extends ApiTransport {
 
   executeDeletion(input: ExecuteDeletionInput): Promise<DeletionExecutionResponse> {
     return executeDeletionRequest(this, input);
+  }
+
+  getDeletionExecution(input: GetDeletionExecutionInput): Promise<DeletionExecutionStatusResponse> {
+    return getDeletionExecutionRequest(this, input);
   }
 
   runVerification(input: RunVerificationInput): Promise<VerificationRunResponse> {

@@ -243,6 +243,14 @@
 
 .console-lifecycle-record {
   align-items: flex-start;
+  display: block;
+}
+
+.console-lifecycle-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 18px;
 }
 
 .console-lifecycle-summary {
@@ -261,6 +269,30 @@
   min-height: 36px;
   padding: 7px 10px;
   font-size: 12px;
+}
+
+.console-attempt-list {
+  display: grid;
+  gap: 8px;
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.console-attempt-list li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--surface-secondary);
+  color: var(--content-secondary);
+  font-size: 12px;
+}
+
+.console-attempt-list strong {
+  color: var(--content-primary);
+  text-transform: capitalize;
 }
 
 .console-resource-forms,

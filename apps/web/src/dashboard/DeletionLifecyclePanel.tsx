@@ -82,12 +82,14 @@ export function DeletionLifecyclePanel({
       {lifecycle.loading ? <p className="console-empty" role="status">Loading lifecycle records…</p> : lifecycle.deletions || lifecycle.tombstones || lifecycle.resurrections ? (
         <LifecycleRecords
           deletions={lifecycle.deletions?.items ?? null}
+          executionHistory={lifecycle.executionHistory}
           tombstones={lifecycle.tombstones?.items ?? null}
           resurrections={lifecycle.resurrections?.items ?? null}
           busyId={lifecycle.busyId}
           onExecute={lifecycle.queueExecution}
           onVerify={lifecycle.runVerification}
           onReceipt={lifecycle.issueReceipt}
+          onRefreshExecution={lifecycle.refreshExecutionHistory}
         />
       ) : !lifecycle.error ? <p className="console-empty">Create a project to view its lifecycle records.</p> : null}
       {lifecycle.verification && <VerificationSummary verification={lifecycle.verification} />}

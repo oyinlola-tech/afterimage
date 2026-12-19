@@ -85,6 +85,10 @@
     justify-content: flex-start;
   }
 
+  .console-lifecycle-row {
+    flex-direction: column;
+  }
+
   .console-resource-forms,
   .console-resource-lists,
   .console-lineage-form {

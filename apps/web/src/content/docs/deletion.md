@@ -2,7 +2,7 @@
 
 The API records and reads scoped deletion requests. When configured, the request, calculated artifact scope, tombstone, and audit event are written in one tenant-scoped PostgreSQL transaction. Requests can be listed by project. Execution atomically records pending per-scope attempts and jobs, then publishes those jobs after commit when SQS is configured. A lease-aware worker, SQS publisher, Lambda handler, and queue/DLQ template exist in source, but no AWS resources have been deployed.
 
-The worker includes a non-production simulation and an optional allowlisted S3 object deletion adapter. S3 deletion is limited to unversioned general purpose buckets; provider acknowledgement does not prove physical erasure. See [S3 connector limits](connectors.md). The dashboard does not yet include deletion management screens.
+The worker includes a non-production simulation and an optional allowlisted S3 object deletion adapter. S3 deletion is limited to unversioned general purpose buckets; provider acknowledgement does not prove physical erasure. See [S3 connector limits](connectors.md). The dashboard can request and queue deletion, inspect persisted attempts and worker job states, run configured checks, and issue a receipt. Attempt history is fetched from the shared API and may be refreshed after workers update their records.
 
 ## Creating and inspecting requests
 
@@ -11,6 +11,7 @@ afterimage deletion request <source-id> --reason "Erasure request REF-2041" --id
 afterimage deletion list --project-id <project-id>
 afterimage deletion get <deletion-id>
 afterimage deletion execute <deletion-id> --idempotency-key <execution-key>
+afterimage deletion attempts <deletion-id>
 ```
 
 Execution queues work; it does not synchronously run provider operations. Retrying with the same execution key returns the same durable jobs for republishing. The worker records each provider outcome separately.

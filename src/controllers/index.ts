@@ -8,7 +8,7 @@ export { requestDeletionController, getDeletionController } from "./deletion.con
 export { listDeletionsController } from "./deletionList.controller";
 export { checkResurrectionsController, listResurrectionEventsController } from "./resurrection.controller";
 export { getReceiptController, issueReceiptController } from "./receipt.controller";
-export { executeDeletionController } from "./deletionExecution.controller";
+export { executeDeletionController, getDeletionExecutionController } from "./deletionExecution.controller";
 export { getVerificationRunController, runVerificationController } from "./verification.controller";
 export { createOrganizationController, listOrganizationsController } from "./organization.controller";
 export { listAuditEventsController } from "./audit.controller";

@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type {
   DeletionListResponse,
+  DeletionExecutionStatusResponse,
   ProjectListResponse,
   ResurrectionListResponse,
   SourceListResponse,
@@ -30,6 +31,7 @@ export function useDeletionLifecycle({
 }) {
   const [projectId, setProjectId] = useState(projects[0]?.id ?? "");
   const [deletions, setDeletions] = useState<DeletionListResponse["data"] | null>(null);
+  const [executionHistory, setExecutionHistory] = useState<Record<string, DeletionExecutionStatusResponse["data"]["items"] | null>>({});
   const [tombstones, setTombstones] = useState<TombstoneListResponse["data"] | null>(null);
   const [resurrections, setResurrections] = useState<ResurrectionListResponse["data"] | null>(null);
   const [verification, setVerification] = useState<VerificationRunResponse["data"] | null>(null);
@@ -55,6 +57,7 @@ export function useDeletionLifecycle({
       setDeletions(deletionResponse.status === "fulfilled" ? deletionResponse.value.data : null);
       setTombstones(tombstoneResponse.status === "fulfilled" ? tombstoneResponse.value.data : null);
       setResurrections(resurrectionResponse.status === "fulfilled" ? resurrectionResponse.value.data : null);
+      setExecutionHistory({});
       const rejected = responses.find((response) => response.status === "rejected");
       if (rejected?.status === "rejected") {
         setError(dashboardRequestError(rejected.reason, DASHBOARD_ERROR_MESSAGES.WorkspaceLoad));
@@ -62,6 +65,7 @@ export function useDeletionLifecycle({
     } catch (cause) {
       setError(dashboardRequestError(cause, DASHBOARD_ERROR_MESSAGES.WorkspaceLoad));
       setDeletions(null);
+      setExecutionHistory({});
       setTombstones(null);
       setResurrections(null);
     } finally {
@@ -75,6 +79,7 @@ export function useDeletionLifecycle({
   function selectProject(nextProjectId: string) {
     setProjectId(nextProjectId);
     setDeletions(null);
+    setExecutionHistory({});
     setTombstones(null);
     setResurrections(null);
     setLoading(true);
@@ -122,10 +127,26 @@ export function useDeletionLifecycle({
         idempotencyKey,
       });
       executionKeys.current.delete(deletionId);
-      setNotice(`Execution queued with ${response.data.jobIds.length} job(s). Connector results will appear as workers report them.`);
+      setNotice(`Execution queued with ${response.data.jobIds.length} job(s). Refresh attempts to see worker results.`);
       await loadLifecycle();
+      await refreshExecutionHistory(deletionId);
     } catch (cause) {
       setError(dashboardRequestError(cause, DASHBOARD_ERROR_MESSAGES.RequestFailed));
+    } finally {
+      setBusyId("");
+    }
+  }
+
+  async function refreshExecutionHistory(deletionId: string) {
+    setBusyId(deletionId);
+    setError("");
+    try {
+      const response = await createDashboardClient(configuration, organizationId)
+        .getDeletionExecution({ deletionId });
+      setExecutionHistory((current) => ({ ...current, [deletionId]: response.data.items }));
+    } catch (cause) {
+      setExecutionHistory((current) => ({ ...current, [deletionId]: null }));
+      setError(dashboardRequestError(cause, DASHBOARD_ERROR_MESSAGES.WorkspaceLoad));
     } finally {
       setBusyId("");
     }
@@ -163,8 +184,8 @@ export function useDeletionLifecycle({
   }
 
   return {
-    projectId, selectProject, deletions, tombstones, resurrections, verification,
+    projectId, selectProject, deletions, executionHistory, tombstones, resurrections, verification,
     loading, busyId, error, notice, loadLifecycle, requestDeletion, queueExecution,
-    runVerification, issueReceipt,
+    runVerification, issueReceipt, refreshExecutionHistory,
   };
 }

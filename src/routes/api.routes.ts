@@ -17,6 +17,7 @@ import {
   getReceiptController,
   issueReceiptController,
   executeDeletionController,
+  getDeletionExecutionController,
   getVerificationRunController,
   runVerificationController,
   createOrganizationController,
@@ -69,8 +70,9 @@ export async function routeApiRequest(
   if (request.method === API_METHODS.Post && url.pathname === API_PATHS.deletions && dependencies) {
     return requestDeletionController(request, requestId, dependencies);
   }
-  if (request.method === API_METHODS.Post && url.pathname === API_PATHS.deletionExecutions && dependencies) {
-    return executeDeletionController(request, requestId, dependencies);
+  if (url.pathname === API_PATHS.deletionExecutions && dependencies) {
+    if (request.method === API_METHODS.Post) return executeDeletionController(request, requestId, dependencies);
+    if (request.method === API_METHODS.Get) return getDeletionExecutionController(request, requestId, dependencies);
   }
   if (request.method === API_METHODS.Get && url.pathname === API_PATHS.verificationRuns && dependencies) {
     return getVerificationRunController(request, requestId, dependencies);
