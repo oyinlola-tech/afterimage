@@ -30,6 +30,21 @@ export async function requestDeletionCommand(
       return { deletion: existing, replayed: true };
     }
 
+    const sourceBeforeLock = await repositories.sources.findById(context.organizationId, request.sourceId);
+    if (!sourceBeforeLock) throw notFound("Source");
+    const projectLocked = await repositories.projects.lockForUpdate(context.organizationId, sourceBeforeLock.projectId);
+    if (!projectLocked) {
+      throw notFound("Project");
+    }
+    const concurrentRequest = (await repositories.deletions.findAll(context.organizationId, {
+      idempotencyKey: request.idempotencyKey,
+    }))[0];
+    if (concurrentRequest) {
+      if (concurrentRequest.sourceId !== request.sourceId || concurrentRequest.reason !== request.reason) {
+        throw conflict(ERROR_MESSAGES.IdempotencyKeyReused);
+      }
+      return { deletion: concurrentRequest, replayed: true };
+    }
     const source = await repositories.sources.findById(context.organizationId, request.sourceId);
     if (!source) throw notFound("Source");
     if (source.legalHold) throw legalHold();

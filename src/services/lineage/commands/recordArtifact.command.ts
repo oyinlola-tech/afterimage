@@ -1,7 +1,7 @@
 import { getDescendantIds, LineageDepthExceededError } from "../../../../packages/engine/src";
 import { ROLE_PERMISSIONS } from "../../../constants";
-import { AuditAction, Permission } from "../../../enums";
-import { ERROR_MESSAGES, forbidden, invalid, lineageDepthExceeded, notFound } from "../../../errors";
+import { AuditAction, Permission, ResurrectionDisposition } from "../../../enums";
+import { conflict, ERROR_MESSAGES, forbidden, invalid, lineageDepthExceeded, notFound } from "../../../errors";
 import type { CatalogUnitOfWork, Clock, IdGenerator } from "../../../interfaces";
 import type { Artifact } from "../../../models";
 import type { TenantContext } from "../../../types";
@@ -17,13 +17,47 @@ export async function recordArtifactCommand(
   const request = parseInput(recordArtifactSchema, input);
   if (!ROLE_PERMISSIONS[context.role].includes(Permission.LineageWrite)) throw forbidden();
 
-  return dependencies.unitOfWork.transaction(context.organizationId, async (repositories) => {
+  const result = await dependencies.unitOfWork.transaction(context.organizationId, async (repositories) => {
+    const project = await repositories.projects.findById(context.organizationId, request.projectId);
+    if (!project) throw notFound("Lineage parent");
+    const projectLocked = await repositories.projects.lockForUpdate(context.organizationId, project.id);
+    if (!projectLocked) throw notFound("Lineage parent");
     const source = await repositories.sources.findById(context.organizationId, request.sourceId);
     const connector = await repositories.connectors.findById(context.organizationId, request.connectorId);
-    const project = await repositories.projects.findById(context.organizationId, request.projectId);
-    if (!source || !connector || !project) throw notFound("Lineage parent");
+    if (!source || !connector) throw notFound("Lineage parent");
     if (source.projectId !== project.id || connector.projectId !== project.id) {
       throw invalid(ERROR_MESSAGES.ArtifactProjectMismatch);
+    }
+
+    const tombstones = await repositories.tombstones.findAll(context.organizationId, {
+      projectId: project.id,
+      sourceId: source.id,
+    });
+    if (tombstones.length) {
+      const detectedAt = dependencies.clock.now().toISOString();
+      for (const tombstone of tombstones) {
+        const eventId = dependencies.ids.next();
+        await repositories.resurrectionEvents.insert({
+          id: eventId,
+          organizationId: context.organizationId,
+          projectId: project.id,
+          sourceId: source.id,
+          tombstoneId: tombstone.id,
+          fingerprintDigest: tombstone.fingerprintDigest.toLowerCase(),
+          disposition: ResurrectionDisposition.Detected,
+          detectedAt,
+        });
+        await repositories.auditEvents.insert({
+          id: dependencies.ids.next(),
+          organizationId: context.organizationId,
+          action: AuditAction.ResurrectionDetected,
+          actorId: context.actorId,
+          subjectId: eventId,
+          requestId: context.requestId,
+          occurredAt: detectedAt,
+        });
+      }
+      return { blockedByTombstone: true as const };
     }
 
     const artifacts = await repositories.artifacts.findAll(context.organizationId, {
@@ -74,6 +108,8 @@ export async function recordArtifactCommand(
       requestId: context.requestId,
       occurredAt: dependencies.clock.now().toISOString(),
     });
-    return artifact;
+    return { artifact };
   });
+  if ("blockedByTombstone" in result) throw conflict(ERROR_MESSAGES.ResurrectionBlocked);
+  return result.artifact;
 }

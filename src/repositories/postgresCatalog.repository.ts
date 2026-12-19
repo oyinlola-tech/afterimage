@@ -48,6 +48,7 @@ export function createPostgresCatalogPorts(database: PostgresDatabase): {
         return withTenantTransaction(database, organizationId, (transaction) => {
           const catalogRepositories = createPostgresSourceRepositories(transaction);
           return work({
+            projects: catalogRepositories.projects,
             sources: catalogRepositories.sources,
             artifacts: catalogRepositories.artifacts,
             auditEvents: catalogRepositories.auditEvents,
@@ -145,10 +146,13 @@ function createMembershipRepository(database: PostgresDatabase): MembershipRepos
 }
 
 export function createPostgresSourceRepositories(transaction: PostgresTransaction): CatalogRepositories {
+  const deletionRepositories = createPostgresDeletionRepositories(transaction);
   return {
     projects: createPostgresProjectRepository(transaction),
     connectors: createPostgresConnectorRepository(transaction),
     artifacts: createPostgresArtifactRepository(transaction),
+    tombstones: deletionRepositories.tombstones,
+    resurrectionEvents: createPostgresResurrectionRepository(transaction),
     sources: {
       async findAll(organizationId, filter) {
         const rows = await transaction.select().from(sources)

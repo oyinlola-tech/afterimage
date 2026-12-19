@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { getDescendantIds, LineageDepthExceededError, type Artifact } from "../../packages/engine/src";
+import {
+  findResurrections,
+  getDescendantIds,
+  LineageDepthExceededError,
+  type Artifact,
+} from "../../packages/engine/src";
 
 describe("getDescendantIds", () => {
   it("returns all downstream artifacts in traversal order", () => {
@@ -36,5 +41,19 @@ describe("getDescendantIds", () => {
       { id: "embedding", parentIds: ["chunk"] },
     ];
     expect(() => getDescendantIds(artifacts, "source", 1)).toThrow(LineageDepthExceededError);
+  });
+});
+
+describe("findResurrections", () => {
+  it("normalizes exact SHA-256 digests and returns canonical matched digests", () => {
+    const result = findResurrections([
+      { fingerprintDigest: "A".repeat(64), sourceId: "source", deletionId: "deletion" },
+    ], ["a".repeat(64)]);
+
+    expect(result).toEqual([{
+      fingerprintDigest: "a".repeat(64),
+      sourceId: "source",
+      deletionId: "deletion",
+    }]);
   });
 });

@@ -19,4 +19,4 @@ Execution queues work; it does not synchronously run provider operations. Retryi
 
 The API records `requested`, `verifying`, `verified`, `partially_verified`, `failed`, or `held` states. Only configured provider responses and verification observations update lifecycle status. A local simulation is labeled and does not change authoritative deletion status. Unsupported connectors, failed operations, legal holds, unknown coverage, and pending work remain distinguishable in stored records and receipts.
 
-The tombstone remains available for exact-fingerprint resurrection checks. Those checks do not detect paraphrases or automatically block ingestion. A receipt summarizes only recorded evidence and states its limits; it is not proof that every copy has been erased.
+The tombstone remains available for exact-fingerprint resurrection checks. The catalog API blocks and records attempts to register a source with a matching digest or add artifacts to a tombstoned source. This does not block writes made directly to external providers or detect paraphrases. A receipt summarizes only recorded evidence and states its limits; it is not proof that every copy has been erased.

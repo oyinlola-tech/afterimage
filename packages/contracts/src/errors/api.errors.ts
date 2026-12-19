@@ -37,6 +37,7 @@ export const ERROR_MESSAGES = {
   SourceAlreadyRegistered: "Source reference is already registered by this connector",
   IdempotencyKeyReused: "Idempotency key was already used for a different request",
   TombstoneAlreadyExists: "A deletion tombstone already exists for this source",
+  ResurrectionBlocked: "Source data matches a deletion tombstone; re-ingestion was blocked and recorded",
   DeletionExecutionNotAllowed: "A verified or legally held deletion cannot be executed",
   DeletionQueueUnavailable: "Deletion work could not be dispatched; retry with the same idempotency key",
   VerificationScopeMissingIdentity: "Verification scope must include the source identity",

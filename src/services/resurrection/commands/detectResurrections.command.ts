@@ -31,7 +31,7 @@ export async function detectResurrectionsCommand(
       })),
       request.fingerprintDigests.map((fingerprintDigest) => fingerprintDigest.toLowerCase()),
     );
-    const tombstoneByMatch = new Map(tombstones.map((item) => [matchKey(item.fingerprintDigest, item.sourceId), item]));
+    const tombstoneByMatch = new Map(tombstones.map((item) => [matchKey(item.fingerprintDigest.toLowerCase(), item.sourceId), item]));
     const detectedAt = dependencies.clock.now().toISOString();
     const events = matches.flatMap((match): ResurrectionEvent[] => {
       const tombstone = tombstoneByMatch.get(matchKey(match.fingerprintDigest, match.sourceId));

@@ -49,6 +49,10 @@ export interface MembershipRepository {
   listByOrganization(organizationId: string): Promise<Membership[]>;
 }
 
+export type ProjectRepository = TenantRepository<Project> & {
+  lockForUpdate(organizationId: string, projectId: string): Promise<boolean>;
+};
+
 export type OrganizationMember = { organization: Organization; role: Membership["role"] };
 
 export interface OrganizationUnitOfWork {
@@ -79,7 +83,7 @@ export type FeatureRouteDependencies = {
 export interface Repositories {
   organizations: OrganizationRepository;
   memberships: MembershipRepository;
-  projects: TenantRepository<Project>;
+  projects: ProjectRepository;
   sources: TenantRepository<Source>;
   connectors: TenantRepository<Connector>;
   artifacts: TenantRepository<Artifact>;
@@ -101,6 +105,7 @@ export interface UnitOfWork {
 }
 
 export type DeletionRepositories = {
+  projects: Pick<ProjectRepository, "findById" | "lockForUpdate">;
   sources: Pick<TenantRepository<Source>, "findById">;
   artifacts: Pick<TenantRepository<Artifact>, "findAll">;
   deletions: Pick<TenantRepository<Deletion>, "insert" | "findById" | "findAll" | "list">;
@@ -187,10 +192,12 @@ export interface VerificationUnitOfWork {
 }
 
 export type CatalogRepositories = {
-  projects: Pick<TenantRepository<Project>, "insert" | "findById" | "list">;
+  projects: Pick<ProjectRepository, "insert" | "findById" | "list" | "lockForUpdate">;
   sources: Pick<TenantRepository<Source>, "insert" | "findAll" | "list">;
   connectors: Pick<TenantRepository<Connector>, "insert" | "findById" | "list">;
   artifacts: Pick<TenantRepository<Artifact>, "insert" | "findAll">;
+  tombstones: Pick<TenantRepository<Tombstone>, "findAll">;
+  resurrectionEvents: Pick<TenantRepository<ResurrectionEvent>, "insert">;
   auditEvents: Pick<TenantRepository<AuditEvent>, "insert" | "list">;
 };
 

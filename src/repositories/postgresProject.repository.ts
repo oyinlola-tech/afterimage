@@ -5,7 +5,9 @@ import type { TenantRepository } from "../interfaces";
 import type { Project } from "../models";
 import type { PageRequest } from "../types";
 
-type ProjectPort = Pick<TenantRepository<Project>, "insert" | "findById" | "list">;
+type ProjectPort = Pick<TenantRepository<Project>, "insert" | "findById" | "list"> & {
+  lockForUpdate(organizationId: string, projectId: string): Promise<boolean>;
+};
 
 export function createPostgresProjectRepository(transaction: PostgresTransaction): ProjectPort {
   return {
@@ -24,6 +26,13 @@ export function createPostgresProjectRepository(transaction: PostgresTransaction
         eq(projects.id, id),
       )).limit(1);
       return rows[0] ? mapProject(rows[0]) : null;
+    },
+    async lockForUpdate(organizationId, id) {
+      const rows = await transaction.select({ id: projects.id }).from(projects).where(and(
+        eq(projects.organizationId, organizationId),
+        eq(projects.id, id),
+      )).for("update");
+      return rows.length > 0;
     },
     async list(organizationId, page: PageRequest) {
       const where = eq(projects.organizationId, organizationId);

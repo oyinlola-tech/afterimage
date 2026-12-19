@@ -6,13 +6,15 @@ export function findResurrections(
 ): Tombstone[] {
   const byFingerprint = new Map<string, Tombstone[]>();
   for (const tombstone of tombstones) {
-    const matches = byFingerprint.get(tombstone.fingerprintDigest) ?? [];
-    matches.push(tombstone);
-    byFingerprint.set(tombstone.fingerprintDigest, matches);
+    const fingerprintDigest = tombstone.fingerprintDigest.toLowerCase();
+    const matches = byFingerprint.get(fingerprintDigest) ?? [];
+    matches.push({ ...tombstone, fingerprintDigest });
+    byFingerprint.set(fingerprintDigest, matches);
   }
   const seen = new Set<string>();
   const matches: Tombstone[] = [];
-  for (const fingerprintDigest of fingerprintDigests) {
+  for (const value of fingerprintDigests) {
+    const fingerprintDigest = value.toLowerCase();
     const tombstoneMatches = byFingerprint.get(fingerprintDigest);
     if (!tombstoneMatches || seen.has(fingerprintDigest)) continue;
     seen.add(fingerprintDigest);

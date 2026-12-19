@@ -33,7 +33,7 @@ export function createMemoryRepositories(database: MemoryDatabase): Repositories
           .map((membership) => structuredClone(membership));
       },
     },
-    projects: createMemoryTenantRepository(database.projects, "Project"),
+    projects: createMemoryProjectRepository(database.projects),
     sources: createMemoryTenantRepository(database.sources, "Source"),
     connectors: createMemoryTenantRepository(database.connectors, "Connector"),
     artifacts: createMemoryTenantRepository(database.artifacts, "Artifact"),
@@ -45,6 +45,17 @@ export function createMemoryRepositories(database: MemoryDatabase): Repositories
     resurrectionEvents: createMemoryTenantRepository(database.resurrectionEvents, "Resurrection event"),
     receipts: createMemoryTenantRepository(database.receipts, "Receipt"),
     auditEvents: createMemoryAuditRepository(database.auditEvents),
+  };
+}
+
+function createMemoryProjectRepository(table: MemoryDatabase["projects"]) {
+  const repository = createMemoryTenantRepository(table, "Project");
+  return {
+    ...repository,
+    async lockForUpdate(organizationId: string, projectId: string): Promise<boolean> {
+      const project = await repository.findById(organizationId, projectId);
+      return project !== null;
+    },
   };
 }
 
