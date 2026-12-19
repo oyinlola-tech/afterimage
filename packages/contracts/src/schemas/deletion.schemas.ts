@@ -30,12 +30,16 @@ export const deletionListResponseSchema = z.strictObject({
 export const executeDeletionSchema = z.strictObject({
   deletionId: id,
   idempotencyKey: z.string().min(1).max(LIMITS.idempotencyKeyMaxLength),
+  scopeKeys: z.array(z.string().min(1).max(LIMITS.deletionScopeKeyMaxLength)).min(1)
+    .max(LIMITS.verificationScopeMax).optional()
+    .refine((keys) => keys === undefined || new Set(keys).size === keys.length),
 });
 export const getDeletionExecutionSchema = z.strictObject({ deletionId: id });
 
 export const deletionAttemptViewSchema = z.strictObject({
   id,
   deletionId: id,
+  scopeKey: z.string().min(1).max(LIMITS.deletionScopeKeyMaxLength),
   connectorId: id,
   artifactId: id.nullable(),
   attemptNumber: z.number().int().positive(),

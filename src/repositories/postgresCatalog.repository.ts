@@ -24,7 +24,7 @@ import { createPostgresReceiptUnitOfWork } from "./postgresReceipt.repository";
 import { createPostgresDeletionAttemptRepository } from "./postgresDeletionAttempt.repository";
 import { createPostgresDeletionJobRepository } from "./postgresDeletionJob.repository";
 import { findPostgresUser } from "./postgresIdentity.repository";
-import { organizationMembers, sources, users } from "../databases/schema";
+import { deletionRequests, organizationMembers, sources, users } from "../databases/schema";
 import { notFound } from "../errors";
 
 export function createPostgresCatalogPorts(database: PostgresDatabase): {
@@ -63,6 +63,12 @@ export function createPostgresCatalogPorts(database: PostgresDatabase): {
           const deletionRepositories = createPostgresDeletionRepositories(transaction);
           const catalogRepositories = createPostgresSourceRepositories(transaction);
           return work({
+            async lockDeletion(tenantId, deletionId) {
+              await transaction.select({ id: deletionRequests.id }).from(deletionRequests).where(and(
+                eq(deletionRequests.organizationId, tenantId),
+                eq(deletionRequests.id, deletionId),
+              )).for("update");
+            },
             deletions: deletionRepositories.deletions,
             sources: catalogRepositories.sources,
             artifacts: createPostgresArtifactRepository(transaction),

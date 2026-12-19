@@ -18,6 +18,7 @@ export function LifecycleRecords({
   executionHistory,
   busyId,
   onExecute,
+  onRetry,
   onVerify,
   onReceipt,
   onRefreshExecution,
@@ -28,6 +29,7 @@ export function LifecycleRecords({
   executionHistory: Record<string, Attempt[] | null>;
   busyId: string;
   onExecute: (deletionId: string) => void;
+  onRetry: (deletionId: string, scopeKeys: string[]) => void;
   onVerify: (deletionId: string) => void;
   onReceipt: (deletionId: string) => void;
   onRefreshExecution: (deletionId: string) => void;
@@ -50,6 +52,7 @@ export function LifecycleRecords({
                 attempts={executionHistory[deletion.id]}
                 busy={Boolean(busyId)}
                 onExecute={onExecute}
+                onRetry={onRetry}
                 onVerify={onVerify}
                 onReceipt={onReceipt}
                 onRefreshExecution={onRefreshExecution}

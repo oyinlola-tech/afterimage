@@ -14,6 +14,7 @@ export function DeletionAttemptHistory({ items }: {
       {items.map((attempt) => (
         <li key={attempt.id}>
           <strong>{attempt.result}</strong>
+          <span>Scope: {attempt.scopeKey}</span>
           <span>Attempt {attempt.attemptNumber} · retry {attempt.retryState}</span>
           <span>
             Worker job: {attempt.job?.status ?? "unavailable"}

@@ -18,7 +18,7 @@ The console can record derived-artifact metadata and parent links, then show reg
 
 Choose an eligible source and provide a reason to create a request. The current form does not show a full scope preview before creation. Execution is a separate, explicitly confirmed action. Sources on legal hold or already marked deleted are excluded from the request form.
 
-The console reports the API response when work is queued and can refresh the persisted attempt/job timeline. It does not currently expose a retry action. Connector acknowledgements and simulation results must not be presented as universal erasure.
+The console reports the API response when work is queued and can refresh the persisted attempt/job timeline. It offers a scoped retry only for the latest failed, retained, or unsupported outcomes; successful and pending scopes are excluded. Connector acknowledgements and simulation results must not be presented as universal erasure.
 
 ## Verification and resurrection
 

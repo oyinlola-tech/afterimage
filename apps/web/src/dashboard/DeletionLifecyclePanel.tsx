@@ -88,6 +88,7 @@ export function DeletionLifecyclePanel({
           resurrections={lifecycle.resurrections?.items ?? null}
           busyId={lifecycle.busyId}
           onExecute={lifecycle.queueExecution}
+          onRetry={lifecycle.queueExecution}
           onVerify={lifecycle.runVerification}
           onReceipt={lifecycle.issueReceipt}
           onRefreshExecution={lifecycle.refreshExecutionHistory}

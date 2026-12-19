@@ -39,6 +39,8 @@ export const ERROR_MESSAGES = {
   TombstoneAlreadyExists: "A deletion tombstone already exists for this source",
   ResurrectionBlocked: "Source data matches a deletion tombstone; re-ingestion was blocked and recorded",
   DeletionExecutionNotAllowed: "A verified or legally held deletion cannot be executed",
+  DeletionRetryScopeInvalid: "Retry scopes must belong to the deletion request",
+  DeletionRetryNotAllowed: "Only the latest failed, retained, or unsupported scope attempt can be retried",
   DeletionQueueUnavailable: "Deletion work could not be dispatched; retry with the same idempotency key",
   VerificationScopeMissingIdentity: "Verification scope must include the source identity",
   VerificationScopeTooLarge: "Verification scope exceeds the configured maximum",

@@ -83,10 +83,6 @@ describe("deletion execution API and shared SDK", () => {
       deletionId: deletion.data.id,
       idempotencyKey: "synthetic-execution-01",
     });
-    const retry = await client.executeDeletion({
-      deletionId: deletion.data.id,
-      idempotencyKey: "synthetic-execution-02",
-    });
 
     expect(first.data.status).toBe(DeletionStatus.Requested);
     expect(first.data.items.map(({ result }) => result)).toEqual([
@@ -96,11 +92,13 @@ describe("deletion execution API and shared SDK", () => {
     expect(first.data.jobIds).toHaveLength(2);
     expect(replay.data.items.map(({ id }) => id)).toEqual(first.data.items.map(({ id }) => id));
     expect(replay.data.jobIds).toEqual(first.data.jobIds);
-    expect(retry.data.status).toBe(DeletionStatus.Requested);
-    expect(retry.data.items.slice(-2).map(({ result }) => result)).toEqual([
-      DeletionAttemptResult.Pending,
-      DeletionAttemptResult.Pending,
-    ]);
+    const pendingScopeKey = first.data.items[0]?.scopeKey;
+    if (!pendingScopeKey) throw new Error("The pending attempt scope key is missing");
+    await expect(client.executeDeletion({
+      deletionId: deletion.data.id,
+      idempotencyKey: "synthetic-retry-pending",
+      scopeKeys: [pendingScopeKey],
+    })).rejects.toMatchObject({ status: 409 });
     const executionUnitOfWork = fixture.dependencies.deletionExecutionUnitOfWork;
     const connectors = fixture.dependencies.deletionConnectors;
     if (!executionUnitOfWork || !connectors) throw new Error("Worker dependencies are unavailable");
@@ -118,7 +116,40 @@ describe("deletion execution API and shared SDK", () => {
     const releasedJob = fixture.database.deletionJobs.get(first.data.jobIds[0]);
     expect(releasedJob?.status).toBe(DeletionJobStatus.Pending);
     expect(releasedJob?.claimCount).toBe(1);
-    for (const jobId of [...first.data.jobIds, ...retry.data.jobIds]) {
+    for (const jobId of first.data.jobIds) {
+      await processDeletionJob(API_FIXTURE_IDS.organization, jobId, {
+        unitOfWork: executionUnitOfWork,
+        connectors,
+        clock: fixture.dependencies.clock,
+        ids: fixture.dependencies.ids,
+      });
+    }
+    const retryScopeKey = first.data.items[0]?.scopeKey;
+    if (!retryScopeKey) throw new Error("The source attempt scope key is missing");
+    const retry = await client.executeDeletion({
+      deletionId: deletion.data.id,
+      idempotencyKey: "synthetic-execution-02",
+      scopeKeys: [retryScopeKey],
+    });
+    const retryReplay = await client.executeDeletion({
+      deletionId: deletion.data.id,
+      idempotencyKey: "synthetic-execution-02",
+      scopeKeys: [retryScopeKey],
+    });
+    expect(retry.data.jobIds).toHaveLength(1);
+    expect(retry.data.items.map(({ scopeKey }) => scopeKey)).toEqual([retryScopeKey]);
+    expect(retryReplay.data.items.map(({ id }) => id)).toEqual(retry.data.items.map(({ id }) => id));
+    await expect(client.executeDeletion({
+      deletionId: deletion.data.id,
+      idempotencyKey: "synthetic-execution-02",
+      scopeKeys: first.data.items.map(({ scopeKey }) => scopeKey),
+    })).rejects.toMatchObject({ status: 409 });
+    await expect(client.executeDeletion({
+      deletionId: deletion.data.id,
+      idempotencyKey: "synthetic-execution-03",
+      scopeKeys: [retryScopeKey],
+    })).rejects.toMatchObject({ status: 409 });
+    for (const jobId of retry.data.jobIds) {
       await processDeletionJob(API_FIXTURE_IDS.organization, jobId, {
         unitOfWork: executionUnitOfWork,
         connectors,
@@ -130,7 +161,6 @@ describe("deletion execution API and shared SDK", () => {
     expect(outcomes).toEqual([
       DeletionAttemptResult.SimulatedRetained,
       DeletionAttemptResult.SimulatedRetained,
-      DeletionAttemptResult.SimulatedDeleted,
       DeletionAttemptResult.SimulatedDeleted,
     ]);
     const history = await client.getDeletionExecution({ deletionId: deletion.data.id });

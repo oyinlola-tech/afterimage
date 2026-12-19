@@ -723,7 +723,7 @@ paths:
     post:
       operationId: executeDeletion
       summary: Queue deletion attempts for a recorded scope
-      description: Persists pending per-scope attempts and durable jobs with a per-execution idempotency key. Provider execution is performed by a worker after the request transaction commits.
+      description: Persists pending per-scope attempts and durable jobs with a per-execution idempotency key. Optional scopeKeys retries only the latest failed, retained, or unsupported attempt for each listed deletion scope. Provider execution is performed by a worker after the request transaction commits.
       security:
         - bearerAuth: []
       parameters:
@@ -748,7 +748,7 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/DeletionExecutionResponse' }
         '400':
-          description: Invalid deletion identifier or idempotency key.
+          description: Invalid deletion identifier, idempotency key, or scope key list.
           content:
             application/json:
               schema: { $ref: '#/components/schemas/ErrorResponse' }
@@ -768,7 +768,7 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/ErrorResponse' }
         '409':
-          description: The request is verified or held and cannot be executed again.
+          description: The request is verified or held, a retry scope is not currently eligible, or the idempotency key was reused with a different scope set.
           content:
             application/json:
               schema: { $ref: '#/components/schemas/ErrorResponse' }
@@ -1417,13 +1417,20 @@ components:
       properties:
         deletionId: { type: string, format: uuid }
         idempotencyKey: { type: string, minLength: 1, maxLength: 128 }
+        scopeKeys:
+          type: array
+          minItems: 1
+          maxItems: 200
+          uniqueItems: true
+          items: { type: string, minLength: 1, maxLength: 64 }
     DeletionAttemptView:
       type: object
       additionalProperties: false
-      required: [id, deletionId, connectorId, artifactId, attemptNumber, operation, result, errorClass, retryState, startedAt, completedAt]
+      required: [id, deletionId, scopeKey, connectorId, artifactId, attemptNumber, operation, result, errorClass, retryState, startedAt, completedAt]
       properties:
         id: { type: string, format: uuid }
         deletionId: { type: string, format: uuid }
+        scopeKey: { type: string, minLength: 1, maxLength: 64 }
         connectorId: { type: string, format: uuid }
         artifactId: { type: [string, 'null'], format: uuid }
         attemptNumber: { type: integer, minimum: 1 }
@@ -1470,10 +1477,11 @@ components:
     DeletionExecutionAttemptView:
       type: object
       additionalProperties: false
-      required: [id, deletionId, connectorId, artifactId, attemptNumber, operation, result, errorClass, retryState, startedAt, completedAt, job]
+      required: [id, deletionId, scopeKey, connectorId, artifactId, attemptNumber, operation, result, errorClass, retryState, startedAt, completedAt, job]
       properties:
         id: { type: string, format: uuid }
         deletionId: { type: string, format: uuid }
+        scopeKey: { type: string, minLength: 1, maxLength: 64 }
         connectorId: { type: string, format: uuid }
         artifactId: { type: [string, 'null'], format: uuid }
         attemptNumber: { type: integer, minimum: 1 }

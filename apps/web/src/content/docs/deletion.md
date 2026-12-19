@@ -14,7 +14,7 @@ afterimage deletion execute <deletion-id> --idempotency-key <execution-key>
 afterimage deletion attempts <deletion-id>
 ```
 
-Execution queues work; it does not synchronously run provider operations. Retrying with the same execution key returns the same durable jobs for republishing. The worker records each provider outcome separately.
+Execution queues work; it does not synchronously run provider operations. Replaying the same execution key and scope set returns the same durable jobs for republishing. To retry, pass scope keys from `afterimage deletion attempts` or the dashboard. Only scopes whose latest outcome is failed, retained, or unsupported are eligible. The retry creates a new attempt for those scopes only; the API locks the deletion row while it validates and queues them.
 
 ## Request states and limits
 

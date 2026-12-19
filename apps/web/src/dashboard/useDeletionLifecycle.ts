@@ -117,20 +117,27 @@ export function useDeletionLifecycle({
     }
   }
 
-  async function queueExecution(deletionId: string) {
-    if (!window.confirm("Queue deletion work for this request? This will send jobs to its configured connectors.")) return;
+  async function queueExecution(deletionId: string, scopeKeys?: string[]) {
+    const prompt = scopeKeys?.length
+      ? `Retry deletion for ${scopeKeys.length} eligible scope(s)? Successful scopes are not included.`
+      : "Queue deletion work for every scope in this request? This will send jobs to its configured connectors.";
+    if (!window.confirm(prompt)) return;
     setBusyId(deletionId);
     setError("");
     setNotice("");
     try {
-      const idempotencyKey = executionKeys.current.get(deletionId) ?? crypto.randomUUID();
-      executionKeys.current.set(deletionId, idempotencyKey);
+      const requestKey = `${deletionId}:${scopeKeys ? [...scopeKeys].sort().join(",") : "all"}`;
+      const idempotencyKey = executionKeys.current.get(requestKey) ?? crypto.randomUUID();
+      executionKeys.current.set(requestKey, idempotencyKey);
       const response = await createDashboardClient(configuration, organizationId).executeDeletion({
         deletionId,
         idempotencyKey,
+        ...(scopeKeys ? { scopeKeys } : {}),
       });
-      executionKeys.current.delete(deletionId);
-      setNotice(`Execution queued with ${response.data.jobIds.length} job(s). Refresh attempts to see worker results.`);
+      executionKeys.current.delete(requestKey);
+      setNotice(scopeKeys
+        ? `Retry queued for ${response.data.jobIds.length} scope(s). Refresh attempts to see worker results.`
+        : `Execution queued with ${response.data.jobIds.length} job(s). Refresh attempts to see worker results.`);
       await loadLifecycle();
       await refreshExecutionHistory(deletionId);
     } catch (cause) {

@@ -121,6 +121,7 @@ export interface DeletionUnitOfWork {
 }
 
 export type DeletionExecutionRepositories = {
+  lockDeletion?(organizationId: string, deletionId: string): Promise<void>;
   deletions: Pick<TenantRepository<Deletion>, "findById" | "update">;
   sources: Pick<TenantRepository<Source>, "findAll">;
   artifacts: Pick<TenantRepository<Artifact>, "findAll">;

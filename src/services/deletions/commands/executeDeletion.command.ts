@@ -11,6 +11,7 @@ import {
 } from "../../../enums";
 import { ROLE_PERMISSIONS } from "../../../constants";
 import { ERROR_MESSAGES, conflict, forbidden, notFound } from "../../../errors";
+import { assertRetryableScopes, sameScopes, selectRequestedTargets } from "./retryScopes";
 import type {
   Clock,
   DeletionExecutionRepositories,
@@ -44,6 +45,7 @@ export async function executeDeletionCommand(
   if (!ROLE_PERMISSIONS[context.role].includes(Permission.DeletionExecute)) throw forbidden();
 
   const result = await dependencies.unitOfWork.transaction(context.organizationId, async (repositories) => {
+    await repositories.lockDeletion?.(context.organizationId, request.deletionId);
     const deletion = await repositories.deletions.findById(context.organizationId, request.deletionId);
     if (!deletion) throw notFound("Deletion request");
     if (deletion.status === DeletionStatus.Verified || deletion.status === DeletionStatus.Held) {
@@ -56,11 +58,19 @@ export async function executeDeletionCommand(
       projectId: deletion.projectId,
     });
     const targets = buildTargets(deletion.artifactIds, source, artifacts);
+    const scopedTargets = selectRequestedTargets(targets, request.scopeKeys);
     const priorAttempts = await repositories.deletionAttempts.findAll(context.organizationId, {
       deletionId: deletion.id,
     });
     const replayedAttempts = priorAttempts.filter((attempt) => attempt.executionKey === request.idempotencyKey);
-    const missingTargets = targets.filter((target) =>
+    if (replayedAttempts.length && !sameScopes(
+      scopedTargets.map(({ scopeKey }) => scopeKey),
+      replayedAttempts.map(({ scopeKey }) => scopeKey),
+    )) throw conflict(ERROR_MESSAGES.IdempotencyKeyReused);
+    if (request.scopeKeys && replayedAttempts.length === 0) {
+      assertRetryableScopes(request.scopeKeys, priorAttempts, scopedTargets.map(({ scopeKey }) => scopeKey));
+    }
+    const missingTargets = scopedTargets.filter((target) =>
       !replayedAttempts.some((attempt) => attempt.scopeKey === target.scopeKey));
     if (missingTargets.length === 0) {
       const replayedJobs = await Promise.all(replayedAttempts.map((attempt) =>

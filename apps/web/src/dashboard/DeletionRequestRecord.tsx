@@ -1,5 +1,7 @@
 import {
   DeletionStatus,
+  LIMITS,
+  RETRYABLE_DELETION_RESULTS,
   type DeletionExecutionStatusResponse,
   type DeletionListResponse,
 } from "@afterimage/contracts";
@@ -14,6 +16,7 @@ export function DeletionRequestRecord({
   attempts,
   busy,
   onExecute,
+  onRetry,
   onVerify,
   onReceipt,
   onRefreshExecution,
@@ -22,10 +25,12 @@ export function DeletionRequestRecord({
   attempts: Attempt[] | null | undefined;
   busy: boolean;
   onExecute: (deletionId: string) => void;
+  onRetry: (deletionId: string, scopeKeys: string[]) => void;
   onVerify: (deletionId: string) => void;
   onReceipt: (deletionId: string) => void;
   onRefreshExecution: (deletionId: string) => void;
 }) {
+  const retryableScopeKeys = getRetryableScopeKeys(attempts);
   return (
     <article className="console-record console-lifecycle-record">
       <div className="console-lifecycle-row">
@@ -41,8 +46,18 @@ export function DeletionRequestRecord({
             Refresh attempts
           </button>
           <button className="console-button is-quiet" disabled={busy} onClick={() => onExecute(deletion.id)} type="button">
-            Queue execution
+            Queue all scopes
           </button>
+          {retryableScopeKeys.length > 0 && (
+            <button
+              className="console-button is-quiet"
+              disabled={busy}
+              onClick={() => onRetry(deletion.id, retryableScopeKeys)}
+              type="button"
+            >
+              Retry {retryableScopeKeys.length} eligible scope(s)
+            </button>
+          )}
           <button className="console-button is-quiet" disabled={busy} onClick={() => onVerify(deletion.id)} type="button">
             Run checks
           </button>
@@ -54,6 +69,18 @@ export function DeletionRequestRecord({
       <DeletionAttemptHistory items={attempts} />
     </article>
   );
+}
+
+function getRetryableScopeKeys(attempts: Attempt[] | null | undefined): string[] {
+  const latestByScope = new Map<string, Attempt>();
+  for (const attempt of attempts ?? []) {
+    const latest = latestByScope.get(attempt.scopeKey);
+    if (!latest || attempt.attemptNumber > latest.attemptNumber) latestByScope.set(attempt.scopeKey, attempt);
+  }
+  return [...latestByScope.values()]
+    .filter((attempt) => RETRYABLE_DELETION_RESULTS.some((result) => result === attempt.result))
+    .slice(0, LIMITS.verificationScopeMax)
+    .map((attempt) => attempt.scopeKey);
 }
 
 function formatDate(value: string): string {

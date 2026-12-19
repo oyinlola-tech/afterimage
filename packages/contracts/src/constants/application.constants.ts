@@ -1,4 +1,4 @@
-import { ServiceStatus } from "../enums";
+import { DeletionAttemptResult, ServiceStatus } from "../enums";
 
 export const LIMITS = {
   nameMaxLength: 120,
@@ -13,7 +13,15 @@ export const LIMITS = {
   verificationScopeMax: 200,
   apiRequestBytesMax: 1_048_576,
   requestIdMaxLength: 128,
+  deletionScopeKeyMaxLength: 64,
 } as const;
+
+export const RETRYABLE_DELETION_RESULTS = [
+  DeletionAttemptResult.Retained,
+  DeletionAttemptResult.Failed,
+  DeletionAttemptResult.Unsupported,
+  DeletionAttemptResult.SimulatedRetained,
+] as const;
 
 export const RECEIPT_VERSION = "afterimage.receipt.v3";
 export const RECEIPT_LIMITATIONS = {

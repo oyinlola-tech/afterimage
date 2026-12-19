@@ -51,16 +51,24 @@ export async function showDeletion(deletionId: string, options: ShowOptions): Pr
   console.log(`Verification checks recorded: ${response.data.checks.length}.`);
 }
 
-export async function executeDeletion(deletionId: string, options: { idempotencyKey: string; json?: boolean }): Promise<void> {
+export async function executeDeletion(deletionId: string, options: {
+  idempotencyKey: string;
+  scopeKey?: string[];
+  json?: boolean;
+}): Promise<void> {
   const { client } = await createAuthenticatedClient();
-  const response = await client.executeDeletion({ deletionId, idempotencyKey: options.idempotencyKey });
+  const response = await client.executeDeletion({
+    deletionId,
+    idempotencyKey: options.idempotencyKey,
+    ...(options.scopeKey ? { scopeKeys: options.scopeKey } : {}),
+  });
   if (options.json) {
     console.log(JSON.stringify(response));
     return;
   }
   console.log(`Execution attempts recorded for ${deletionId}; request status: ${response.data.status}.`);
   for (const attempt of response.data.items) {
-    console.log(`${attempt.result}\tconnector=${attempt.connectorId}\tattempt=${attempt.attemptNumber}`);
+    console.log(`${attempt.result}\tconnector=${attempt.connectorId}\tscope=${attempt.scopeKey}\tattempt=${attempt.attemptNumber}`);
   }
 }
 
@@ -78,7 +86,7 @@ export async function showDeletionAttempts(deletionId: string, options: ShowOpti
   for (const attempt of response.data.items) {
     const jobState = attempt.job ? `${attempt.job.status} (claims=${attempt.job.claimCount})` : "job unavailable";
     console.log(
-      `${attempt.result}\t${attempt.retryState}\tjob=${jobState}\tconnector=${attempt.connectorId}\tattempt=${attempt.attemptNumber}`,
+      `${attempt.result}\t${attempt.retryState}\tjob=${jobState}\tconnector=${attempt.connectorId}\tscope=${attempt.scopeKey}\tattempt=${attempt.attemptNumber}`,
     );
   }
 }

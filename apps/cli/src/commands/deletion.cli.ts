@@ -23,6 +23,7 @@ export function registerDeletionCommands(program: Command): void {
   deletionCommand.command("execute <deletion-id>")
     .description("Queue configured deletion jobs; simulation results are explicitly labeled")
     .requiredOption("--idempotency-key <key>", "Stable key for safe request retries")
+    .option("--scope-key <scope-key...>", "Retry only failed, retained, or unsupported scopes")
     .option("--json", "Print machine-readable JSON")
     .action(executeDeletion);
   deletionCommand.command("attempts <deletion-id>")

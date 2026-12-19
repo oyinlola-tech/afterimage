@@ -25,6 +25,7 @@ export async function getDeletionExecutionQuery(
       return {
         id: attempt.id,
         deletionId: attempt.deletionId,
+        scopeKey: attempt.scopeKey,
         connectorId: attempt.connectorId,
         artifactId: attempt.artifactId,
         attemptNumber: attempt.attemptNumber,
