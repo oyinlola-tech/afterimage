@@ -49,6 +49,8 @@ node apps/cli/dist/cli.mjs --help
 | `afterimage resurrection list --project-id <id>` | List recorded resurrection events. |
 | `afterimage receipt issue <deletion-id>` | Create a signed snapshot of the request's recorded scope and checks. |
 | `afterimage receipt get <receipt-id>` | Read a receipt and check its digest and signature. |
+| `afterimage receipt verify <receipt-id>` | Verify the stored receipt digest and signature. |
+| `afterimage receipt download <receipt-id> --output <path>` | Save the receipt integrity response as a new private JSON file; existing files are never overwritten. |
 
 Organization creation and listing do not require an organization selector. For CI, initialize without prompts and provide a short-lived token through the CI secret store. Create or list organizations, then set an organization selector before tenant-scoped commands:
 

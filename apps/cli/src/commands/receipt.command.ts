@@ -1,5 +1,6 @@
 import type { ReceiptIntegrityResponse } from "@afterimage/contracts";
 import { createAuthenticatedClient } from "../lib/apiClient";
+import { writeReceiptDownload } from "../lib/writeReceiptDownload";
 
 type ReceiptOptions = { json?: boolean };
 
@@ -13,6 +14,15 @@ export async function showReceipt(receiptId: string, options: ReceiptOptions): P
   const { client } = await createAuthenticatedClient();
   const response = await client.getReceipt({ receiptId });
   printReceipt(response, options);
+}
+
+export async function downloadReceipt(receiptId: string, options: { output: string }): Promise<void> {
+  const { client } = await createAuthenticatedClient();
+  const response = await client.getReceipt({ receiptId });
+  await writeReceiptDownload(options.output, response);
+  console.log(`Downloaded receipt ${receiptId} to ${options.output}.`);
+  console.log(`Digest: ${response.data.digestValid ? "valid" : "invalid"}`);
+  console.log(`Signature: ${response.data.signatureValid ? "valid" : "invalid"}`);
 }
 
 function printReceipt(

@@ -28,6 +28,7 @@ import {
   showStatus,
   issueReceipt,
   showReceipt,
+  downloadReceipt,
   createOrganization,
   listOrganizations,
   listAuditEvents,
@@ -200,6 +201,14 @@ receiptCommand.command("get <receipt-id>")
   .description("Verify and inspect a stored deletion receipt")
   .option("--json", "Print machine-readable JSON")
   .action(showReceipt);
+receiptCommand.command("verify <receipt-id>")
+  .description("Verify a receipt digest and signature")
+  .option("--json", "Print machine-readable JSON")
+  .action(showReceipt);
+receiptCommand.command("download <receipt-id>")
+  .description("Save a receipt integrity response without overwriting an existing file")
+  .requiredOption("--output <path>", "New file path for the receipt JSON")
+  .action(downloadReceipt);
 const projectCommand = program.command("project").description("Manage projects in the selected organization");
 projectCommand.command("list")
   .description("List projects")

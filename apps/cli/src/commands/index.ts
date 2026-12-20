@@ -8,7 +8,7 @@ export { exportLineage, recordLineageArtifact, showLineage, traceRegisteredLinea
 export { executeDeletion, listDeletions, previewDeletionScope, requestDeletion, showDeletion, showDeletionAttempts } from "./deletion.command";
 export { registerDeletionCommands } from "./deletion.cli";
 export { getVerificationRun, listVerificationRuns, runVerification } from "./verification.command";
-export { issueReceipt, showReceipt } from "./receipt.command";
+export { downloadReceipt, issueReceipt, showReceipt } from "./receipt.command";
 export { checkResurrections, listResurrections } from "./resurrection.command";
 export { runDoctor, showStatus } from "./status.command";
 export { registerVerificationCommands } from "./verification.cli";
