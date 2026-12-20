@@ -34,16 +34,21 @@ describe("deletion request API and shared SDK", () => {
       locator: "fixture/source-delete-01/chunk",
       createdAt: "2026-01-01T00:00:00.000Z",
     });
+    const responseStatuses: number[] = [];
     const client = new AfterimageClient({
       baseUrl: "https://api.test",
       requestId: () => "request-deletion-01",
       getAccessToken: async () => "synthetic-token",
       getOrganizationId: async () => API_FIXTURE_IDS.organization,
-      fetcher: async (input, init) => routeApiRequest(
-        new Request(input, init),
-        "request-deletion-01",
-        fixture.dependencies,
-      ),
+      fetcher: async (input, init) => {
+        const response = await routeApiRequest(
+          new Request(input, init),
+          "request-deletion-01",
+          fixture.dependencies,
+        );
+        responseStatuses.push(response.status);
+        return response;
+      },
     });
     const input = {
       sourceId: API_FIXTURE_IDS.source,
@@ -60,8 +65,7 @@ describe("deletion request API and shared SDK", () => {
     const read = await client.getDeletion({ deletionId: created.data.id });
     const listed = await client.listDeletions({ projectId: API_FIXTURE_IDS.project });
 
-    expect(created.status).toBe(201);
-    expect(replayed.status).toBe(200);
+    expect(responseStatuses).toEqual([200, 201, 200, 200, 200]);
     expect(created.data).toMatchObject({
       status: DeletionStatus.Requested,
       artifactIds: [API_FIXTURE_IDS.source, API_FIXTURE_IDS.artifact],
