@@ -30,6 +30,7 @@ export const SIMULATED_CONNECTOR_ENDPOINTS = {
   RetainOnce: "simulation://retain-once",
 } as const;
 export const CONTROLLED_RETRIEVAL_ENDPOINT = "afterimage:controlled-retrieval";
+export const CONTROLLED_VECTOR_LIMITS = { dimensions: 1536, records: 2000, results: 100 } as const;
 
 export const RECEIPT_VERSION = "afterimage.receipt.v3";
 export const RECEIPT_LIMITATIONS = {

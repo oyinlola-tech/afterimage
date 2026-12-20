@@ -1,8 +1,10 @@
 import { and, eq } from "drizzle-orm";
 import { controlledRetrievalRecords, withTenantTransaction, type PostgresDatabase } from "../databases";
-import { CONTROLLED_RETRIEVAL_ENDPOINT } from "@afterimage/contracts";
+import { CONTROLLED_RETRIEVAL_ENDPOINT, CONTROLLED_VECTOR_LIMITS } from "@afterimage/contracts";
+import { rankControlledVectors, type VectorMatch } from "./controlledVectorSearch";
 import { ArtifactKind, ConnectorCapability, DeletionAttemptResult, ObservationOutcome, SystemKind } from "../enums";
 import type { Connector } from "../models";
+import { ERROR_MESSAGES } from "../errors";
 import type { ConnectorProbe, DeletionConnectorRegistry, ProbeRequest, SourceProbe } from "../interfaces";
 
 function isScoped(request: ProbeRequest): boolean {
@@ -28,6 +30,7 @@ export function createControlledRetrievalConnector(database: PostgresDatabase): 
   deletionRegistry: DeletionConnectorRegistry;
   connectorProbe: ConnectorProbe;
   sourceProbe: SourceProbe;
+  search: (organizationId: string, connector: Connector, query: readonly number[], limit: number) => Promise<VectorMatch[]>;
 } {
   async function observe(request: ProbeRequest): Promise<ObservationOutcome> {
     if (!isScoped(request) || !request.connector.capabilities.includes(ConnectorCapability.Verify)) {
@@ -41,6 +44,24 @@ export function createControlledRetrievalConnector(database: PostgresDatabase): 
     });
   }
   return {
+    async search(organizationId, connector, query, limit) {
+      if (connector.organizationId !== organizationId || connector.systemKind !== SystemKind.VectorIndex
+        || connector.endpointRef !== CONTROLLED_RETRIEVAL_ENDPOINT
+        || !connector.capabilities.includes(ConnectorCapability.Verify)) {
+        throw new Error(ERROR_MESSAGES.ControlledVectorScope);
+      }
+      return withTenantTransaction(database, organizationId, async (transaction) => {
+        const records = await transaction.select({
+          locator: controlledRetrievalRecords.locator,
+          embedding: controlledRetrievalRecords.embedding,
+        }).from(controlledRetrievalRecords).where(and(
+          eq(controlledRetrievalRecords.organizationId, organizationId),
+          eq(controlledRetrievalRecords.projectId, connector.projectId),
+          eq(controlledRetrievalRecords.connectorId, connector.id),
+        )).limit(CONTROLLED_VECTOR_LIMITS.records + 1);
+        return rankControlledVectors(query, records, limit);
+      });
+    },
     deletionRegistry: {
       forSystem(kind) {
         if (kind !== SystemKind.Database && kind !== SystemKind.VectorIndex) return null;
