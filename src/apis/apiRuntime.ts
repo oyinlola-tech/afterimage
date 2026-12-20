@@ -13,10 +13,13 @@ let catalogRuntime: ReturnType<typeof createCatalogRouteRuntime> | undefined;
 export async function routeApiRequestWithRuntime(request: Request, requestId: string): Promise<Response> {
   const url = new URL(request.url);
   const runtimePaths = [
+    API_PATHS.identity,
     API_PATHS.sources,
     API_PATHS.sourceLegalHold,
     API_PATHS.projects,
     API_PATHS.connectors,
+    API_PATHS.connectorHealth,
+    API_PATHS.vectorSearch,
     API_PATHS.lineage,
     API_PATHS.artifacts,
     API_PATHS.deletions,

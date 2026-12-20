@@ -142,3 +142,5 @@ Do not mark an item complete based only on documentation or a local preview. The
 - Added tenant-scoped project inspection via GET /api/v1/projects?projectId=, shared SDK getProject and CLI project inspect. GitHub checks remain unverified.
 
 - Added CLI controlled vector search using a bounded JSON file input and the shared authenticated SDK. GitHub validation remains pending.
+
+- Added a parameterized backend CloudFormation template for HTTP API, Lambda, SQS and IAM using existing Cognito, PostgreSQL networking and a database secret. No resources were deployed. The runtime allowlist now includes identity, vector search and connector health routes. CloudFormation validation and deployment remain pending.
