@@ -3,6 +3,76 @@ import type { ArtifactKind, SourceLineageResponse } from "@afterimage/contracts"
 export type Lineage = SourceLineageResponse["data"];
 export type LineageArtifact = Lineage["artifacts"][number];
 export type LineageKindFilter = "all" | ArtifactKind;
+export type LineageGraphNode = {
+  id: string;
+  depth: number;
+  row: number;
+  label: string;
+  kind: string;
+  parentIds: string[];
+};
+export type LineageGraphEdge = { id: string; from: string; to: string };
+export type LineageGraphLayout = {
+  nodes: LineageGraphNode[];
+  edges: LineageGraphEdge[];
+  width: number;
+  height: number;
+};
+
+const GRAPH_CARD_WIDTH = 210;
+const GRAPH_CARD_HEIGHT = 82;
+const GRAPH_COLUMN_GAP = 54;
+const GRAPH_ROW_GAP = 24;
+const GRAPH_PADDING = 18;
+
+export function createLineageGraphLayout(lineage: Lineage): LineageGraphLayout {
+  const artifactById = new Map(lineage.artifacts.map((artifact) => [artifact.id, artifact]));
+  const depths = new Map([[lineage.source.id, 0]]);
+  const visiting = new Set<string>();
+  const getDepth = (id: string): number => {
+    const knownDepth = depths.get(id);
+    if (knownDepth !== undefined) return knownDepth;
+    const artifact = artifactById.get(id);
+    if (!artifact || visiting.has(id)) return 0;
+    visiting.add(id);
+    const parentDepths = artifact.parentArtifactIds.map(getDepth);
+    visiting.delete(id);
+    const depth = Math.max(0, ...parentDepths) + 1;
+    depths.set(id, depth);
+    return depth;
+  };
+  lineage.artifacts.forEach((artifact) => getDepth(artifact.id));
+
+  const levels = new Map<number, LineageGraphNode[]>();
+  levels.set(0, [{ id: lineage.source.id, depth: 0, row: 0, label: lineage.source.name, kind: "Source", parentIds: [] }]);
+  for (const artifact of lineage.artifacts) {
+    const depth = depths.get(artifact.id) ?? 1;
+    const nodes = levels.get(depth) ?? [];
+    nodes.push({
+      id: artifact.id,
+      depth,
+      row: nodes.length,
+      label: artifact.locator,
+      kind: artifact.kind.replaceAll("_", " "),
+      parentIds: artifact.parentArtifactIds,
+    });
+    levels.set(depth, nodes);
+  }
+
+  const nodes = [...levels.values()].flat();
+  const nodeIds = new Set(nodes.map(({ id }) => id));
+  const edges = nodes.flatMap((node) => node.parentIds
+    .filter((parentId) => nodeIds.has(parentId))
+    .map((parentId) => ({ id: `${parentId}-${node.id}`, from: parentId, to: node.id })));
+  const maxDepth = Math.max(...nodes.map(({ depth }) => depth));
+  const maxRows = Math.max(...[...levels.values()].map((level) => level.length));
+  return {
+    nodes,
+    edges,
+    width: GRAPH_PADDING * 2 + (maxDepth + 1) * GRAPH_CARD_WIDTH + maxDepth * GRAPH_COLUMN_GAP,
+    height: GRAPH_PADDING * 2 + maxRows * GRAPH_CARD_HEIGHT + (maxRows - 1) * GRAPH_ROW_GAP,
+  };
+}
 
 export function filterLineageArtifacts(
   artifacts: readonly LineageArtifact[],

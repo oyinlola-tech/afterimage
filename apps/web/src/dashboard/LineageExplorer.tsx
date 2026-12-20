@@ -2,6 +2,7 @@ import type { SourceLineageResponse } from "@afterimage/contracts";
 import { ArtifactKind } from "@afterimage/contracts";
 import { ArtifactDetails } from "./ArtifactDetails";
 import { getConnectedArtifactIds, type LineageKindFilter } from "./lineageExplorer.utils";
+import { LineageGraph } from "./LineageGraph";
 
 type Lineage = SourceLineageResponse["data"];
 const artifactKinds = Object.values(ArtifactKind).filter((kind) => kind !== ArtifactKind.SourceDocument);
@@ -30,6 +31,13 @@ export function LineageExplorer({
           {artifactKinds.map((artifactKind) => <option key={artifactKind} value={artifactKind}>{artifactKind.replaceAll("_", " ")}</option>)}
         </select></label>
       </div>
+      <LineageGraph
+        lineage={lineage}
+        search={search}
+        kindFilter={kindFilter}
+        selectedArtifactId={selectedArtifact?.id ?? ""}
+        onSelect={onSelect}
+      />
       {artifacts.length ? (
         <ul className="console-lineage-nodes" aria-label="Registered source lineage">
           <li className="console-lineage-node is-source">

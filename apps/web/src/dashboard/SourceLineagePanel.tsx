@@ -50,7 +50,7 @@ export function SourceLineagePanel({
   const [notice, setNotice] = useState("");
   const source = projectSources.find((item) => item.id === sourceId);
   const filteredArtifacts = filterLineageArtifacts(lineage?.artifacts ?? [], search, kindFilter);
-  const selectedArtifact = filteredArtifacts.find((artifact) => artifact.id === selectedArtifactId) ?? null;
+  const selectedArtifact = lineage?.artifacts.find((artifact) => artifact.id === selectedArtifactId) ?? null;
 
   const loadLineage = useCallback(async () => {
     if (!sourceId) return;

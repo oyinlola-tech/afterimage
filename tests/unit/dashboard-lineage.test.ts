@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { ArtifactKind } from "../../packages/contracts/src";
 import {
+  createLineageGraphLayout,
   filterLineageArtifacts,
   getConnectedArtifactIds,
   getDownstreamArtifactIds,
@@ -28,6 +29,25 @@ const lineage: Lineage = {
 };
 
 describe("dashboard lineage explorer transformations", () => {
+  it("lays out registered parents before their children and preserves diamond edges", () => {
+    const layout = createLineageGraphLayout(lineage);
+    const depthById = new Map(layout.nodes.map(({ id, depth }) => [id, depth]));
+
+    expect(depthById).toEqual(new Map([
+      ["source-01", 0],
+      ["artifact-01", 1],
+      ["artifact-02", 2],
+      ["artifact-03", 3],
+      ["artifact-04", 4],
+    ]));
+    expect(layout.edges).toHaveLength(5);
+    expect(layout.edges).toContainEqual({
+      id: "artifact-03-artifact-04",
+      from: "artifact-03",
+      to: "artifact-04",
+    });
+  });
+
   it("filters registered artifacts by text and type", () => {
     expect(filterLineageArtifacts(lineage.artifacts, "one", ArtifactKind.Embedding))
       .toEqual([lineage.artifacts[1]]);
