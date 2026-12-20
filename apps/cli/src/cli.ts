@@ -14,6 +14,7 @@ import {
   listProjects,
   listResurrections,
   listSources,
+  registerSource,
   setSourceLegalHold,
   registerDeletionCommands,
   getVerificationRun,
@@ -99,6 +100,15 @@ sourceCommand.command("list")
   .option("--offset <number>", "Page offset", "0")
   .option("--json", "Print machine-readable JSON")
   .action(listSources);
+sourceCommand.command("register")
+  .description("Register source metadata using a SHA-256 digest; source contents are not uploaded")
+  .option("--project-id <id>", "Project ID (defaults to the configured project)")
+  .requiredOption("--connector-id <id>", "Registered connector ID")
+  .requiredOption("--name <name>", "Source label")
+  .requiredOption("--external-ref <reference>", "Non-secret provider source reference")
+  .requiredOption("--fingerprint-digest <sha256>", "SHA-256 digest of source contents")
+  .option("--json", "Print machine-readable JSON")
+  .action(registerSource);
 sourceCommand.command("legal-hold <source-id>")
   .description("Set or release an administrator-managed source legal hold")
   .addOption(

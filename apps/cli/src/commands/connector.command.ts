@@ -9,7 +9,7 @@ export async function listConnectors(options: ListOptions): Promise<void> {
   const { client, config } = await createAuthenticatedClient();
   const projectId = options.projectId ?? config.project.id;
   if (!projectId) {
-    throwCliError(CLI_ERROR_CODES.Configuration, CLI_ERROR_MESSAGES.ConnectorProjectRequired);
+    throwCliError(CLI_ERROR_CODES.Configuration, CLI_ERROR_MESSAGES.ProjectRequired);
   }
   const response = await client.listConnectors({
     projectId,
@@ -34,7 +34,7 @@ export async function createConnector(options: CreateOptions): Promise<void> {
   const { client, config } = await createAuthenticatedClient();
   const projectId = options.projectId ?? config.project.id;
   if (!projectId) {
-    throwCliError(CLI_ERROR_CODES.Configuration, CLI_ERROR_MESSAGES.ConnectorProjectRequired);
+    throwCliError(CLI_ERROR_CODES.Configuration, CLI_ERROR_MESSAGES.ProjectRequired);
   }
   const response = await client.registerConnector({
     projectId,

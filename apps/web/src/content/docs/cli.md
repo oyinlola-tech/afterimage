@@ -27,6 +27,7 @@ node apps/cli/dist/cli.mjs --help
 | `afterimage connectors list` | List connector references for the configured or selected project. |
 | `afterimage connectors create --name <name> --kind <kind> --endpoint-ref <reference>` | Register non-secret connector metadata for a project. |
 | `afterimage sources list` | List source metadata, optionally filtered with `--project-id`. |
+| `afterimage sources register --connector-id <id> --name <name> --external-ref <reference> --fingerprint-digest <sha256>` | Register source metadata only. The command sends a digest and reference, never document contents. |
 | `afterimage lineage show <source-id>` | Show a source and its registered derived artifacts. |
 | `afterimage lineage record <source-id> --project-id <id> --connector-id <id> --kind <kind> --locator <reference>` | Record an artifact and its parent relationships. |
 | `afterimage deletion request <source-id> --reason <reason> --idempotency-key <key>` | Record a scoped deletion request and tombstone. |

@@ -14,7 +14,7 @@ The package currently provides:
 - `demo seed` to create a synthetic `Demo Enterprise` workspace, `Enterprise Knowledge Assistant` project, employee-001 source, and a ten-artifact lineage graph through the shared API. Connector references use the non-production simulation adapter and are labelled as synthetic; the command seeds metadata and does not run provider deletion or retrieval verification.
 - `audit list` to read paginated organization audit history when the caller has audit-read permission.
 - `tombstones list --project-id <id>` to inspect a project's persistent deletion markers without retrieving their fingerprint digests.
-- `sources list` to read the authenticated source inventory through `@afterimage/sdk`, with project filtering and human-readable or JSON output.
+- `sources list` and `sources register` to read or add authenticated source metadata through `@afterimage/sdk`. Registration sends a SHA-256 digest and non-secret reference only; it never sends document contents. Project selection follows the explicit option or configured default.
 - `project list` and `project create` to manage project records through the same SDK and organization context.
 - `connectors list` and `connectors create` to manage non-secret endpoint references through the same SDK. These commands do not test provider connectivity or perform discovery.
 - `lineage show <source-id>` and `lineage record <source-id>` to read or extend the registered artifact graph through the same API. Artifact locators are references only; contents are never uploaded through these commands.

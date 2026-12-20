@@ -1,7 +1,36 @@
-import { LIMITS, ResourceStatus } from "@afterimage/contracts";
+import { fingerprintDigestSchema, LIMITS, ResourceStatus } from "@afterimage/contracts";
 import { createAuthenticatedClient } from "../lib/apiClient";
+import { CLI_ERROR_CODES, CLI_ERROR_MESSAGES, throwCliError } from "../errors";
 
 type ListOptions = { limit?: string; offset?: string; projectId?: string; json?: boolean };
+type RegisterOptions = {
+  projectId?: string;
+  connectorId: string;
+  name: string;
+  externalRef: string;
+  fingerprintDigest: string;
+  json?: boolean;
+};
+
+export async function registerSource(options: RegisterOptions): Promise<void> {
+  const { client, config } = await createAuthenticatedClient();
+  const projectId = options.projectId ?? config.project.id;
+  if (!projectId) {
+    throwCliError(CLI_ERROR_CODES.Configuration, CLI_ERROR_MESSAGES.ProjectRequired);
+  }
+  const response = await client.registerSource({
+    projectId,
+    connectorId: options.connectorId,
+    name: options.name,
+    externalRef: options.externalRef,
+    fingerprintDigest: fingerprintDigestSchema.parse(options.fingerprintDigest),
+  });
+  if (options.json) {
+    console.log(JSON.stringify(response));
+    return;
+  }
+  console.log(`Registered source ${response.data.name} (${response.data.id}). Source contents were not uploaded.`);
+}
 
 export async function listSources(options: ListOptions): Promise<void> {
   const { client, config } = await createAuthenticatedClient();
