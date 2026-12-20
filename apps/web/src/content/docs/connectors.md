@@ -27,7 +27,7 @@ If a connector lacks a capability, the affected systems appear as unsupported in
 
 ## Adding a connector
 
-The API can register and list connector metadata for a project, including declared capabilities. Registration stores only a non-secret endpoint reference; it does not validate the provider, discover data, or store credentials. Deletion workers skip references without `delete`; verification records them as unreachable without calling a probe. The worker's optional S3 adapter uses its AWS role and an explicit bucket allowlist. Other provider operations are not implemented. Integrations must keep secrets server-side and use only the permissions required by their declared capabilities.
+The API, CLI, and dashboard can register and list connector metadata for a project, including declared capabilities. Registration stores only a non-secret endpoint reference; it does not validate the provider, discover data, or store credentials. Deletion workers skip references without `delete`; verification records them as unreachable without calling a probe. The worker's optional S3 adapter uses its AWS role and an explicit bucket allowlist. Other provider operations are not implemented. Integrations must keep secrets server-side and use only the permissions required by their declared capabilities.
 
 ## Real and simulated connectors
 

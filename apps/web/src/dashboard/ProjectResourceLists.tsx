@@ -30,7 +30,9 @@ export function ProjectResourceLists({
         </div>
         {connectors.items.length ? connectors.items.map((connector) => (
           <article className="console-record" key={connector.id}>
-            <div><strong>{connector.name}</strong><p>{connector.systemKind} · {connector.endpointRef}</p></div>
+            <div><strong>{connector.name}</strong><p>{connector.systemKind} · {connector.endpointRef}</p>
+              <p>Declared: {connector.capabilities.join(", ") || "no operations"}</p>
+            </div>
           </article>
         )) : <p className="console-empty">No connector references registered.</p>}
         <RecordPagination

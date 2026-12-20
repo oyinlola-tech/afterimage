@@ -46,6 +46,7 @@ export function ProjectResourcesPanel({
         connectorName={resources.connectorName}
         endpointRef={resources.endpointRef}
         systemKind={resources.systemKind}
+        capabilities={resources.capabilities}
         sourceName={resources.sourceName}
         externalRef={resources.externalRef}
         fingerprintDigest={resources.fingerprintDigest}
@@ -54,6 +55,7 @@ export function ProjectResourcesPanel({
         onConnectorNameChange={resources.setConnectorName}
         onEndpointRefChange={resources.setEndpointRef}
         onSystemKindChange={resources.setSystemKind}
+        onCapabilityToggle={resources.toggleCapability}
         onSourceNameChange={resources.setSourceName}
         onExternalRefChange={resources.setExternalRef}
         onFingerprintDigestChange={resources.setFingerprintDigest}

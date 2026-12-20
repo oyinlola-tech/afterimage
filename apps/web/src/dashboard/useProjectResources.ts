@@ -31,6 +31,7 @@ export function useProjectResources({
   const [connectorName, setConnectorName] = useState("");
   const [endpointRef, setEndpointRef] = useState("");
   const [systemKind, setSystemKind] = useState<(typeof SystemKind)[keyof typeof SystemKind]>(SystemKind.ObjectStore);
+  const [capabilities, setCapabilities] = useState<ConnectorCapability[]>([ConnectorCapability.Delete]);
   const [sourceName, setSourceName] = useState("");
   const [externalRef, setExternalRef] = useState("");
   const [fingerprintDigest, setFingerprintDigest] = useState("");
@@ -86,10 +87,11 @@ export function useProjectResources({
         name: connectorName,
         systemKind,
         endpointRef,
-        capabilities: [ConnectorCapability.Delete],
+        capabilities,
       });
       setConnectorName("");
       setEndpointRef("");
+      setCapabilities([ConnectorCapability.Delete]);
       setConnectorId(response.data.id);
       setNotice("Connector reference registered. No credentials or provider connection were configured.");
       setConnectorOffset(0);
@@ -160,6 +162,12 @@ export function useProjectResources({
     setNotice("");
   }
 
+  function toggleCapability(capability: ConnectorCapability, checked: boolean) {
+    setCapabilities((current) => checked
+      ? [...new Set([...current, capability])]
+      : current.filter((item) => item !== capability));
+  }
+
   function selectConnectorPage(offset: number) {
     resourceRequestSequence.current += 1;
     setLoading(true);
@@ -179,6 +187,7 @@ export function useProjectResources({
     connectorName,
     endpointRef,
     systemKind,
+    capabilities,
     sourceName,
     externalRef,
     fingerprintDigest,
@@ -198,6 +207,7 @@ export function useProjectResources({
     setConnectorName,
     setEndpointRef,
     setSystemKind,
+    toggleCapability,
     setSourceName,
     setExternalRef,
     setFingerprintDigest,
