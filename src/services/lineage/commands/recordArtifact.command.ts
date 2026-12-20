@@ -1,6 +1,7 @@
 import { getDescendantIds, LineageDepthExceededError } from "../../../../packages/engine/src";
 import { ROLE_PERMISSIONS } from "../../../constants";
-import { AuditAction, Permission, ResurrectionDisposition } from "../../../enums";
+import { CONTROLLED_RETRIEVAL_ENDPOINT } from "@afterimage/contracts";
+import { AuditAction, Permission, ResurrectionDisposition, SystemKind } from "../../../enums";
 import { conflict, ERROR_MESSAGES, forbidden, invalid, lineageDepthExceeded, notFound } from "../../../errors";
 import type { CatalogUnitOfWork, Clock, IdGenerator } from "../../../interfaces";
 import type { Artifact } from "../../../models";
@@ -27,6 +28,10 @@ export async function recordArtifactCommand(
     if (!source || !connector) throw notFound("Lineage parent");
     if (source.projectId !== project.id || connector.projectId !== project.id) {
       throw invalid(ERROR_MESSAGES.ArtifactProjectMismatch);
+    }
+    if (request.embedding && (connector.systemKind !== SystemKind.VectorIndex
+      || connector.endpointRef !== CONTROLLED_RETRIEVAL_ENDPOINT)) {
+      throw invalid(ERROR_MESSAGES.ControlledVectorScope);
     }
 
     const tombstones = await repositories.tombstones.findAll(context.organizationId, {
@@ -101,6 +106,11 @@ export async function recordArtifactCommand(
       throw error;
     }
     await repositories.artifacts.insert(artifact);
+    if (request.embedding) {
+      await repositories.controlledVectors.insert(
+        context.organizationId, project.id, connector.id, artifact.locator, request.embedding,
+      );
+    }
     await repositories.auditEvents.insert({
       id: dependencies.ids.next(),
       organizationId: context.organizationId,

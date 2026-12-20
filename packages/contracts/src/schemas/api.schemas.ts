@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { API_INFO, LIMITS } from "../constants";
+import { API_INFO, CONTROLLED_VECTOR_LIMITS, LIMITS } from "../constants";
 import {
   ArtifactKind,
   ArtifactVerdict,
@@ -72,8 +72,10 @@ export const recordArtifactSchema = z.strictObject({
   connectorId: id,
   kind: artifactKindSchema,
   locator: externalRef,
+  embedding: z.array(z.number().finite()).min(1).max(CONTROLLED_VECTOR_LIMITS.dimensions)
+    .refine((values) => values.some((value) => value !== 0)).optional(),
 });
-export const artifactRecordSchema = recordArtifactSchema.extend({
+export const artifactRecordSchema = recordArtifactSchema.omit({ embedding: true }).extend({
   id,
   organizationId: id,
   createdAt: z.string().datetime(),

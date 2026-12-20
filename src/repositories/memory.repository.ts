@@ -4,11 +4,19 @@ import type { AuditEvent, Deletion, Membership, Tombstone, VerificationRun } fro
 import { createMemoryTenantRepository } from "./memoryTenant.repository";
 import { createMemoryDeletionJobRepository } from "./memoryDeletionJob.repository";
 import type { Page, PageRequest } from "../types";
+import { conflict, ERROR_MESSAGES } from "../errors";
 
 const membershipKey = (organizationId: string, userId: string) => `${organizationId}:${userId}`;
 
 export function createMemoryRepositories(database: MemoryDatabase): Repositories {
   return {
+    controlledVectors: {
+      async insert(organizationId, projectId, connectorId, locator, embedding) {
+        const key = JSON.stringify([organizationId, projectId, connectorId, locator]);
+        if (database.controlledVectors.has(key)) throw conflict(ERROR_MESSAGES.ControlledVectorExists);
+        database.controlledVectors.set(key, [...embedding]);
+      },
+    },
     organizations: {
       async insert(organization) {
         database.organizations.set(organization.id, structuredClone(organization));

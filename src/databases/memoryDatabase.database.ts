@@ -22,6 +22,7 @@ export type MemoryDatabase = {
   sources: Map<string, Source>;
   connectors: Map<string, Connector>;
   artifacts: Map<string, Artifact>;
+  controlledVectors: Map<string, number[]>;
   deletions: Map<string, Deletion>;
   deletionAttempts: Map<string, DeletionAttempt>;
   deletionJobs: Map<string, DeletionJob>;
@@ -40,6 +41,7 @@ export function createMemoryDatabase(): MemoryDatabase {
     sources: new Map(),
     connectors: new Map(),
     artifacts: new Map(),
+    controlledVectors: new Map(),
     deletions: new Map(),
     deletionAttempts: new Map(),
     deletionJobs: new Map(),
@@ -61,6 +63,7 @@ export function snapshotMemoryDatabase(database: MemoryDatabase): MemoryDatabase
     sources: copy(database.sources),
     connectors: copy(database.connectors),
     artifacts: copy(database.artifacts),
+    controlledVectors: copy(database.controlledVectors),
     deletions: copy(database.deletions),
     deletionAttempts: copy(database.deletionAttempts),
     deletionJobs: copy(database.deletionJobs),

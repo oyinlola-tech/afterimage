@@ -122,3 +122,5 @@ Do not mark an item complete based only on documentation or a local preview. The
 - Added a tenant-scoped PostgreSQL controlled-record deletion and presence adapter for explicitly marked database/vector connectors. Migration 0006 defines the isolated record store with RLS. This checks exact locator presence, not semantic retrieval; ingestion and vector query integration remain pending. No database migration or runtime checks were run locally.
 
 - Added bounded cosine ranking and a scoped controlled vector search adapter with deterministic ties and synthetic unit cases. Verification still checks exact locator presence; no semantic probe input or ingestion API is wired. GitHub checks remain pending.
+
+- Artifact registration now accepts an optional nonzero embedding for the controlled vector connector and stores it in the same tenant-scoped transaction as lineage. Embeddings are excluded from response schemas. Vector query exposure and semantic verification remain pending; CI and database behavior remain unverified.

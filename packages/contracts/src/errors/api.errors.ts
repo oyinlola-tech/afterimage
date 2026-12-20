@@ -46,6 +46,7 @@ export const ERROR_MESSAGES = {
   ResurrectionAlreadyResolved: "Resurrection event has already been resolved",
   ControlledVectorBounds: "Controlled vector search exceeds supported bounds",
   ControlledVectorScope: "Controlled vector connector scope is invalid",
+  ControlledVectorExists: "Controlled vector already exists",
   VerificationScopeMissingIdentity: "Verification scope must include the source identity",
   VerificationScopeTooLarge: "Verification scope exceeds the configured maximum",
   ArtifactProjectMismatch: "Source, connector, and project must share the same tenant and project",

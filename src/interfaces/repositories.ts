@@ -81,6 +81,7 @@ export type FeatureRouteDependencies = {
 };
 
 export interface Repositories {
+  controlledVectors: ControlledVectorRepository;
   organizations: OrganizationRepository;
   memberships: MembershipRepository;
   projects: ProjectRepository;
@@ -194,7 +195,12 @@ export interface VerificationUnitOfWork {
   ): Promise<T>;
 }
 
+export type ControlledVectorRepository = {
+  insert(organizationId: string, projectId: string, connectorId: string, locator: string, embedding: number[]): Promise<void>;
+};
+
 export type CatalogRepositories = {
+  controlledVectors: ControlledVectorRepository;
   projects: Pick<ProjectRepository, "insert" | "findById" | "list" | "lockForUpdate">;
   sources: Pick<TenantRepository<Source>, "insert" | "update" | "findAll" | "list">;
   connectors: Pick<TenantRepository<Connector>, "insert" | "findById" | "list">;

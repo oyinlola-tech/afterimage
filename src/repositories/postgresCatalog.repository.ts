@@ -24,7 +24,8 @@ import { createPostgresDeletionAttemptRepository } from "./postgresDeletionAttem
 import { createPostgresDeletionJobRepository } from "./postgresDeletionJob.repository";
 import { findPostgresUser } from "./postgresIdentity.repository";
 import { createPostgresSourceRepository } from "./postgresSource.repository";
-import { deletionRequests, organizationMembers, users } from "../databases/schema";
+import { controlledRetrievalRecords, deletionRequests, organizationMembers, users } from "../databases/schema";
+import { conflict, ERROR_MESSAGES } from "../errors";
 
 export function createPostgresCatalogPorts(database: PostgresDatabase): {
   memberships: MembershipRepository;
@@ -151,6 +152,14 @@ function createMembershipRepository(database: PostgresDatabase): MembershipRepos
 export function createPostgresSourceRepositories(transaction: PostgresTransaction): CatalogRepositories {
   const deletionRepositories = createPostgresDeletionRepositories(transaction);
   return {
+    controlledVectors: {
+      async insert(organizationId, projectId, connectorId, locator, embedding) {
+        const inserted = await transaction.insert(controlledRetrievalRecords).values({
+          organizationId, projectId, connectorId, locator, embedding,
+        }).onConflictDoNothing().returning({ locator: controlledRetrievalRecords.locator });
+        if (!inserted.length) throw conflict(ERROR_MESSAGES.ControlledVectorExists);
+      },
+    },
     projects: createPostgresProjectRepository(transaction),
     connectors: createPostgresConnectorRepository(transaction),
     artifacts: createPostgresArtifactRepository(transaction),

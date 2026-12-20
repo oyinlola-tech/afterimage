@@ -1482,6 +1482,12 @@ components:
           items: { type: string, format: uuid }
         kind: { type: string, enum: [source_document, parsed_text, chunk, embedding, index_entry, cache_entry, summary] }
         locator: { type: string, minLength: 1, maxLength: 512, description: Non-secret artifact reference; do not include document contents or credentials. }
+        embedding:
+          type: array
+          minItems: 1
+          maxItems: 1536
+          items: { type: number }
+          description: Optional nonzero vector for the controlled vector connector. Stored privately and excluded from responses.
     ArtifactView:
       type: object
       additionalProperties: false
