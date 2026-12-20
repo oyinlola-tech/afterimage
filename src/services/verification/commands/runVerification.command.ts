@@ -1,5 +1,6 @@
 import { evaluateVerification } from "../../../../packages/engine/src";
 import { LIMITS, ROLE_PERMISSIONS } from "../../../constants";
+import { ConnectorCapability } from "../../../enums";
 import { AuditAction, ObservationOutcome, Permission } from "../../../enums";
 import { ERROR_MESSAGES, forbidden, invalid, notFound } from "../../../errors";
 import type { Clock, ConnectorProbe, IdGenerator, SourceProbe, VerificationUnitOfWork } from "../../../interfaces";
@@ -99,6 +100,7 @@ async function observeSource(
   probe: SourceProbe,
 ) {
   if (!connector) return ObservationOutcome.Unreachable;
+  if (!connector.capabilities.includes(ConnectorCapability.Verify)) return ObservationOutcome.Unreachable;
   try {
     return await probe.observe({ organizationId: context.organizationId, source, connector });
   } catch {
@@ -115,6 +117,7 @@ async function observeArtifact(
   const artifact = scope.artifacts.get(artifactId);
   const connector = artifact ? scope.connectors.get(artifact.connectorId) : undefined;
   if (!artifact || !connector) return ObservationOutcome.Unreachable;
+  if (!connector.capabilities.includes(ConnectorCapability.Verify)) return ObservationOutcome.Unreachable;
   try {
     return await probe.observe({ organizationId: context.organizationId, connector, artifact });
   } catch {

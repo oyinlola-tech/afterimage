@@ -18,6 +18,7 @@ export function createPostgresConnectorRepository(transaction: PostgresTransacti
         name: connector.name,
         systemKind: connector.systemKind,
         endpointRef: connector.endpointRef,
+        capabilities: connector.capabilities,
         createdAt: new Date(connector.createdAt),
       });
     },
@@ -63,6 +64,7 @@ function mapConnector(row: typeof connectors.$inferSelect): Connector {
     name: row.name,
     systemKind: systemKindSchema.parse(row.systemKind),
     endpointRef: row.endpointRef,
+    capabilities: row.capabilities,
     createdAt: row.createdAt.toISOString(),
   };
 }

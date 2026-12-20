@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { LineageRelationship, MembershipStatus, ResourceStatus, SourceType } from "@afterimage/contracts";
+import { ConnectorCapability, LineageRelationship, MembershipStatus, ResourceStatus, SourceType } from "@afterimage/contracts";
 import {
   boolean, check, foreignKey, index, integer, jsonb, pgTable, primaryKey, text, timestamp, unique, uuid,
 } from "drizzle-orm/pg-core";
@@ -30,7 +30,7 @@ export const projects = pgTable("projects", {
 export const connectors = pgTable("connectors", {
   id: id(), organizationId: uuid("organization_id").notNull(), projectId: uuid("project_id").notNull(),
   name: text("name").notNull(), systemKind: text("system_kind").notNull(), endpointRef: text("endpoint_ref").notNull(),
-  capabilities: jsonb("capabilities").notNull().default({}), status: text("status").notNull().default(ResourceStatus.Configured),
+  capabilities: jsonb("capabilities").$type<ConnectorCapability[]>().notNull().default([]), status: text("status").notNull().default(ResourceStatus.Configured),
   secretRef: text("secret_ref"), lastHealthAt: timestamp("last_health_at", { withTimezone: true }),
   createdAt: created(), updatedAt: updated(),
 }, (table) => [

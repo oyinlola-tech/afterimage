@@ -12,6 +12,7 @@ import type {
   ResurrectionDisposition,
   RetryState,
   SystemKind,
+  ConnectorCapability,
   VerificationStatus,
 } from "../enums";
 
@@ -38,6 +39,7 @@ export type Connector = TenantRecord & {
   name: string;
   systemKind: SystemKind;
   endpointRef: string;
+  capabilities: ConnectorCapability[];
   createdAt: string;
 };
 

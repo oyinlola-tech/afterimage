@@ -54,6 +54,7 @@ function toConnectorView(connector: {
   name: string;
   systemKind: ConnectorView["systemKind"];
   endpointRef: string;
+  capabilities: ConnectorView["capabilities"];
   createdAt: string;
 }): ConnectorView {
   return {
@@ -62,6 +63,7 @@ function toConnectorView(connector: {
     name: connector.name,
     systemKind: connector.systemKind,
     endpointRef: connector.endpointRef,
+    capabilities: connector.capabilities,
     createdAt: connector.createdAt,
   };
 }

@@ -25,6 +25,7 @@ export async function registerConnectorCommand(
       name: request.name,
       systemKind: request.systemKind,
       endpointRef: request.endpointRef,
+      capabilities: request.capabilities,
       createdAt: dependencies.clock.now().toISOString(),
     };
     await connectors.insert(connector);

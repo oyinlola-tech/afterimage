@@ -13,6 +13,7 @@ import {
   RetryState,
   Role,
   SystemKind,
+  ConnectorCapability,
 } from "../enums";
 
 const id = z.uuid();
@@ -22,6 +23,7 @@ export const fingerprintDigestSchema = z.string().regex(/^[a-f0-9]{64}$/i);
 
 export const roleSchema = z.enum(Role);
 export const systemKindSchema = z.enum(SystemKind);
+export const connectorCapabilitySchema = z.enum(ConnectorCapability);
 export const artifactKindSchema = z.enum(ArtifactKind);
 export const observationOutcomeSchema = z.enum(ObservationOutcome);
 
@@ -60,6 +62,7 @@ export const registerConnectorSchema = z.strictObject({
   name,
   systemKind: systemKindSchema,
   endpointRef: externalRef,
+  capabilities: z.array(connectorCapabilitySchema).max(LIMITS.connectorCapabilitiesMax).default([]),
 });
 
 export const recordArtifactSchema = z.strictObject({
@@ -169,6 +172,7 @@ export const connectorViewSchema = z.strictObject({
   name,
   systemKind: systemKindSchema,
   endpointRef: externalRef,
+  capabilities: z.array(connectorCapabilitySchema),
   createdAt: z.string().datetime(),
 });
 export const connectorResponseSchema = z.strictObject({

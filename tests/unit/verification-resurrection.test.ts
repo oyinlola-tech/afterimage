@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { createMemoryDatabase } from "../../src/databases";
 import {
   ArtifactKind,
+  ConnectorCapability,
   ArtifactVerdict,
   DeletionStatus,
   ObservationOutcome,
@@ -59,6 +60,7 @@ async function setup() {
     name: "Synthetic vector index",
     systemKind: SystemKind.VectorIndex,
     endpointRef: "fixture/vector-03",
+    capabilities: [ConnectorCapability.Verify],
     createdAt: clock.now().toISOString(),
   });
   await repositories.artifacts.insert({

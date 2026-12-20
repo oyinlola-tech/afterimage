@@ -1,5 +1,5 @@
 import { createMemoryDatabase } from "../../../src/databases";
-import { ObservationOutcome, Role, RuntimeEnvironment, SystemKind } from "../../../src/enums";
+import { ConnectorCapability, ObservationOutcome, Role, RuntimeEnvironment, SystemKind } from "../../../src/enums";
 import { createLocalSimulationDeletionRegistry } from "../../../src/connectors";
 import type { Repositories, UnitOfWork } from "../../../src/interfaces";
 import { createLocalHmacSigner, sha256Hasher } from "../../../src/lib";
@@ -69,6 +69,7 @@ export async function createApiFixture(
     name: "Synthetic connector",
     systemKind: SystemKind.ObjectStore,
     endpointRef: "fixture/source-store",
+    capabilities: [ConnectorCapability.Delete],
     createdAt: "2026-01-01T00:00:00.000Z",
   });
   let nextId = 0;

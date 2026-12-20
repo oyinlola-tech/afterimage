@@ -4,6 +4,7 @@ import { API_PATHS, HEADERS } from "../../packages/contracts/src";
 import { SIMULATED_CONNECTOR_ENDPOINTS } from "../../src/constants";
 import {
   ArtifactKind,
+  ConnectorCapability,
   DeletionAttemptResult,
   DeletionJobStatus,
   DeletionStatus,
@@ -34,6 +35,7 @@ describe("deletion execution API and shared SDK", () => {
       name: "Synthetic retain-once adapter",
       systemKind: SystemKind.Simulation,
       endpointRef: SIMULATED_CONNECTOR_ENDPOINTS.RetainOnce,
+      capabilities: [ConnectorCapability.Delete],
       createdAt: "2026-01-01T00:00:00.000Z",
     });
     await fixture.repositories.sources.insert({

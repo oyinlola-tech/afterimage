@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { createMemoryDatabase } from "../../src/databases";
-import { DeletionStatus, Role, SystemKind, ArtifactKind } from "../../src/enums";
+import { ConnectorCapability, DeletionStatus, Role, SystemKind, ArtifactKind } from "../../src/enums";
 import { createMemoryRepositories, createMemoryUnitOfWork } from "../../src/repositories";
 import { requestDeletionCommand } from "../../src/services/deletions";
 import { getSourceLineageQuery, recordArtifactCommand } from "../../src/services/lineage";
@@ -51,6 +51,7 @@ function fixture() {
     name: "Synthetic object store",
     systemKind: SystemKind.ObjectStore,
     endpointRef: "demo-object-store",
+    capabilities: [ConnectorCapability.Delete, ConnectorCapability.Verify],
     createdAt: clock.now().toISOString(),
   };
   const project = {

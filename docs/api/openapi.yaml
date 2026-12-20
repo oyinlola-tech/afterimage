@@ -1391,16 +1391,24 @@ components:
         name: { type: string, minLength: 1, maxLength: 120 }
         systemKind: { type: string, enum: [object_store, vector_index, search_index, cache, database, simulation] }
         endpointRef: { type: string, minLength: 1, maxLength: 512, description: Non-secret reference; do not put credentials here. }
+        capabilities:
+          type: array
+          maxItems: 2
+          items: { type: string, enum: [delete, verify] }
+          description: Operator-declared operations; not evidence of provider connectivity or implementation.
     ConnectorView:
       type: object
       additionalProperties: false
-      required: [id, projectId, name, systemKind, endpointRef, createdAt]
+      required: [id, projectId, name, systemKind, endpointRef, capabilities, createdAt]
       properties:
         id: { type: string, format: uuid }
         projectId: { type: string, format: uuid }
         name: { type: string }
         systemKind: { type: string, enum: [object_store, vector_index, search_index, cache, database, simulation] }
         endpointRef: { type: string }
+        capabilities:
+          type: array
+          items: { type: string, enum: [delete, verify] }
         createdAt: { type: string, format: date-time }
     ConnectorResponse:
       type: object

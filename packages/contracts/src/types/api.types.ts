@@ -7,6 +7,7 @@ import type {
   Role,
   ResurrectionDisposition,
   SystemKind,
+  ConnectorCapability,
   VerificationStatus,
 } from "../enums";
 import type * as schemas from "../schemas";
@@ -22,7 +23,7 @@ export type ListProjectsInput = z.input<typeof schemas.listProjectsSchema>;
 export type ListConnectorsInput = z.input<typeof schemas.listConnectorsSchema>;
 export type RegisterSourceInput = z.infer<typeof schemas.registerSourceSchema>;
 export type ListSourcesInput = z.input<typeof schemas.listSourcesSchema>;
-export type RegisterConnectorInput = z.infer<typeof schemas.registerConnectorSchema>;
+export type RegisterConnectorInput = z.input<typeof schemas.registerConnectorSchema>;
 export type RecordArtifactInput = z.input<typeof schemas.recordArtifactSchema>;
 export type GetSourceLineageInput = z.infer<typeof schemas.getSourceLineageSchema>;
 export type RequestDeletionInput = z.infer<typeof schemas.requestDeletionSchema>;
@@ -84,6 +85,7 @@ export type ConnectorView = {
   name: string;
   systemKind: SystemKind;
   endpointRef: string;
+  capabilities: ConnectorCapability[];
   createdAt: string;
 };
 export type ArtifactView = {

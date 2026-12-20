@@ -3,6 +3,7 @@ import type { ObjectStoreDeletionClient, ObjectStorePresenceClient } from "../..
 import type { Artifact, Connector, Source } from "../../src/models";
 import {
   DeletionAttemptResult,
+  ConnectorCapability,
   ObservationOutcome,
   S3VersioningStatus,
   SystemKind,
@@ -20,6 +21,7 @@ const connector: Connector = {
   name: "Synthetic object store",
   systemKind: SystemKind.ObjectStore,
   endpointRef: `afterimage-fixtures/${S3_TENANT_PREFIX}/${organizationId}/projects/${projectId}/`,
+  capabilities: [ConnectorCapability.Delete],
   createdAt: "2026-01-01T00:00:00.000Z",
 };
 const artifact: Artifact = {

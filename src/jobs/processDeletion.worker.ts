@@ -1,5 +1,6 @@
 import {
   AuditAction,
+  ConnectorCapability,
   DeletionAttemptErrorClass,
   DeletionAttemptResult,
   DeletionJobStatus,
@@ -42,22 +43,26 @@ export async function processDeletionJob(
   const claim = await claimJob(organizationId, jobId, startedAt, leaseExpiredAt, dependencies);
   if (claim.outcome !== "claimed" || !claim.job || !claim.connector) return claim.outcome;
 
-  const adapter = dependencies.connectors.forSystem(claim.connector.systemKind);
   let result: DeletionAttemptResult;
-  try {
-    result = adapter
-      ? await adapter.deleteArtifact({
-        organizationId,
-        connector: claim.connector,
-        artifact: claim.job.artifact,
-        attemptNumber: claim.job.attemptNumber,
-        idempotencyKey: `${claim.job.executionKey}:${claim.job.scopeKey}`,
-      })
-      : DeletionAttemptResult.Unsupported;
-  } catch (error) {
-    const shouldRetry = await retryOrFail(claim.job, startedAt, dependencies);
-    if (shouldRetry) throw error;
-    return "processed";
+  if (!claim.connector.capabilities.includes(ConnectorCapability.Delete)) {
+    result = DeletionAttemptResult.Unsupported;
+  } else {
+    const adapter = dependencies.connectors.forSystem(claim.connector.systemKind);
+    try {
+      result = adapter
+        ? await adapter.deleteArtifact({
+          organizationId,
+          connector: claim.connector,
+          artifact: claim.job.artifact,
+          attemptNumber: claim.job.attemptNumber,
+          idempotencyKey: `${claim.job.executionKey}:${claim.job.scopeKey}`,
+        })
+        : DeletionAttemptResult.Unsupported;
+    } catch (error) {
+      const shouldRetry = await retryOrFail(claim.job, startedAt, dependencies);
+      if (shouldRetry) throw error;
+      return "processed";
+    }
   }
   if (result === DeletionAttemptResult.Failed) {
     const shouldRetry = await retryOrFail(claim.job, startedAt, dependencies);

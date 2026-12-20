@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { AfterimageClient } from "../../packages/sdk/src";
-import { Role, SystemKind } from "../../src/enums";
+import { ConnectorCapability, Role, SystemKind } from "../../src/enums";
 import { routeApiRequest } from "../../src/routes";
 import { API_FIXTURE_IDS, createApiFixture } from "./fixtures";
 
@@ -24,6 +24,7 @@ describe("connector inventory API and shared SDK", () => {
       name: "Synthetic vector index",
       systemKind: SystemKind.VectorIndex,
       endpointRef: "fixture/vector-index",
+      capabilities: [ConnectorCapability.Verify],
     });
     const listed = await client.listConnectors({ projectId: API_FIXTURE_IDS.project });
 
@@ -31,6 +32,7 @@ describe("connector inventory API and shared SDK", () => {
       name: "Synthetic vector index",
       systemKind: SystemKind.VectorIndex,
       endpointRef: "fixture/vector-index",
+      capabilities: [ConnectorCapability.Verify],
     });
     expect(listed.data.items).toHaveLength(2);
     expect(fixture.database.auditEvents.size).toBe(1);
