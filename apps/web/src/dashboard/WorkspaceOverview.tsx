@@ -21,9 +21,11 @@ type Activity = AuditEventListResponse["data"];
 export function WorkspaceOverview({
   configuration,
   organizationId,
+  canManageSourceHolds,
 }: {
   configuration: DashboardConfiguration;
   organizationId: string;
+  canManageSourceHolds: boolean;
 }) {
   const [projects, setProjects] = useState<Projects | null>(null);
   const [sources, setSources] = useState<Sources | null>(null);
@@ -165,6 +167,7 @@ export function WorkspaceOverview({
         key={`resources-${organizationId}-${projects.items[0].id}`}
         organizationId={organizationId}
         projects={projects.items}
+        canManageSourceHolds={canManageSourceHolds}
         onSourceRegistered={() => setRefreshKey((current) => current + 1)}
       /> : null}
       <section className="console-record-section" id="activity">

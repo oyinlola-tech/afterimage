@@ -3,7 +3,7 @@ export { login, logout } from "./auth.command";
 export { createConnector, listConnectors } from "./connector.command";
 export { connectorKinds } from "./connector.command";
 export { listProjects, createProject } from "./project.command";
-export { listSources } from "./source.command";
+export { listSources, setSourceLegalHold } from "./source.command";
 export { recordLineageArtifact, showLineage } from "./lineage.command";
 export { executeDeletion, listDeletions, previewDeletionScope, requestDeletion, showDeletion, showDeletionAttempts } from "./deletion.command";
 export { registerDeletionCommands } from "./deletion.cli";

@@ -4,7 +4,7 @@ This document describes intended product behavior and identifies what is current
 
 ## 1. Inventory and lineage
 
-A connector or an authorized operator registers a source in an organization/project. The API records its provider reference and SHA-256 digest without accepting document text. Operators or clients register derived artifacts and parent relationships; the current catalog does not discover them from providers. Repository queries return only records authorized for the caller's trusted tenant context. The dashboard labels the lineage as registered metadata and does not imply complete provider inventory.
+A connector or an authorized operator registers a source in an organization/project. The API records its provider reference and SHA-256 digest without accepting document text. Owners and administrators can set or release source legal holds through the tenant-scoped API. Hold changes and deletion requests lock the same project row, serializing the policy change with request creation; hold transitions are audited with enabled/released action names. Operators or clients register derived artifacts and parent relationships; the current catalog does not discover them from providers. Repository queries return only records authorized for the caller's trusted tenant context. The dashboard labels the lineage as registered metadata and does not imply complete provider inventory.
 
 ```mermaid
 flowchart TD

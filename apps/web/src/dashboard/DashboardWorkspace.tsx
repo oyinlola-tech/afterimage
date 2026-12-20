@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState, type FormEvent } from "react";
-import type { OrganizationListResponse } from "@afterimage/contracts";
+import { Role, type OrganizationListResponse } from "@afterimage/contracts";
 import type { DashboardConfiguration } from "../config";
 import { DASHBOARD_ERROR_MESSAGES, dashboardRequestError } from "../errors";
 import { createDashboardClient } from "../auth";
@@ -66,6 +66,9 @@ export function DashboardWorkspace({
     }
   }
 
+  const selectedOrganization = organizations.find(({ id }) => id === organizationId);
+  const canManageSourceHolds = selectedOrganization?.role === Role.Owner || selectedOrganization?.role === Role.Admin;
+
   return (
     <main className="console-shell">
       <header className="console-header">
@@ -121,7 +124,12 @@ export function DashboardWorkspace({
               </button>
             </form>
           ) : organizationId ? (
-            <WorkspaceOverview configuration={configuration} key={organizationId} organizationId={organizationId} />
+            <WorkspaceOverview
+              canManageSourceHolds={canManageSourceHolds}
+              configuration={configuration}
+              key={organizationId}
+              organizationId={organizationId}
+            />
           ) : (
             <div className="console-empty">Select an organization to load its records.</div>
           )}

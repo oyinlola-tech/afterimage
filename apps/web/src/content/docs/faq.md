@@ -22,7 +22,7 @@ Yes, in source: both use the shared API and SDK for the same tenant-scoped recor
 
 ## What happens when a legal hold applies?
 
-Source legal holds are checked before a deletion request is recorded. Provider retention/Object Lock policies are not preflighted by the S3 adapter; provider errors are retried and eventually recorded as failure.
+Owners and administrators can set or release a source legal hold from the dashboard or CLI. State changes are audited and serialized with deletion request creation. Provider retention/Object Lock policies are not preflighted by the S3 adapter; provider errors are retried and eventually recorded as failure.
 
 ## Which systems are supported?
 

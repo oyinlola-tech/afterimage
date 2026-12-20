@@ -29,3 +29,13 @@ export async function listSources(options: ListOptions): Promise<void> {
   }
   console.log(`Showing ${response.data.items.length} of ${response.data.total} sources.`);
 }
+
+export async function setSourceLegalHold(sourceId: string, options: { held: boolean; json?: boolean }): Promise<void> {
+  const { client } = await createAuthenticatedClient();
+  const response = await client.setSourceLegalHold({ sourceId, held: options.held });
+  if (options.json) {
+    console.log(JSON.stringify(response));
+    return;
+  }
+  console.log(`Source ${response.data.id}: legal hold ${response.data.legalHold ? "enabled" : "released"}.`);
+}

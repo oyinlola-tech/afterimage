@@ -127,6 +127,25 @@ export function useProjectResources({
     }
   }
 
+  async function setSourceLegalHold(sourceId: string, held: boolean) {
+    const message = held
+      ? "Place this source on legal hold? New deletion requests will be blocked."
+      : "Release this source legal hold? New deletion requests may be allowed.";
+    if (!window.confirm(message)) return;
+    setBusy(true);
+    setError("");
+    setNotice("");
+    try {
+      await createDashboardClient(configuration, organizationId).setSourceLegalHold({ sourceId, held });
+      setNotice(held ? "Legal hold enabled and recorded in the audit history." : "Legal hold released and recorded in the audit history.");
+      await loadResources();
+    } catch (cause) {
+      setError(dashboardRequestError(cause, DASHBOARD_ERROR_MESSAGES.RequestFailed));
+    } finally {
+      setBusy(false);
+    }
+  }
+
   function selectProject(nextProjectId: string) {
     resourceRequestSequence.current += 1;
     setProjectId(nextProjectId);
@@ -173,6 +192,7 @@ export function useProjectResources({
     selectSourcePage,
     createConnector,
     createSource,
+    setSourceLegalHold,
     setConnectorId,
     setConnectorName,
     setEndpointRef,

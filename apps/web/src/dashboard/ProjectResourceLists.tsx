@@ -9,11 +9,17 @@ export function ProjectResourceLists({
   sources,
   onConnectorPageChange,
   onSourcePageChange,
+  onSetSourceLegalHold,
+  busy,
+  canManageSourceHolds,
 }: {
   connectors: Connectors;
   sources: Sources;
   onConnectorPageChange: (offset: number) => void;
   onSourcePageChange: (offset: number) => void;
+  onSetSourceLegalHold: (sourceId: string, held: boolean) => void;
+  busy: boolean;
+  canManageSourceHolds: boolean;
 }) {
   return (
     <div className="console-resource-lists">
@@ -40,12 +46,23 @@ export function ProjectResourceLists({
           <h3 id="source-list-title">Registered sources</h3>
           <span>{sources.total} total</span>
         </div>
+        {canManageSourceHolds && <p className="console-muted">Legal-hold changes are recorded in the audit history.</p>}
         {sources.items.length ? sources.items.map((source) => (
           <article className="console-record" key={source.id}>
             <div><strong>{source.name}</strong><p>{source.externalRef}</p></div>
             <span className="console-status">
               {source.legalHold ? "Legal hold" : source.deletedAt ? "Deleted" : "Active"}
             </span>
+            {canManageSourceHolds && !source.deletedAt && (
+              <button
+                className="console-button is-quiet"
+                disabled={busy}
+                onClick={() => onSetSourceLegalHold(source.id, !source.legalHold)}
+                type="button"
+              >
+                {source.legalHold ? "Release hold" : "Place on hold"}
+              </button>
+            )}
           </article>
         )) : <p className="console-empty">No sources registered.</p>}
         <RecordPagination

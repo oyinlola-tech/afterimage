@@ -13,11 +13,13 @@ export function ProjectResourcesPanel({
   configuration,
   organizationId,
   projects,
+  canManageSourceHolds,
   onSourceRegistered,
 }: {
   configuration: DashboardConfiguration;
   organizationId: string;
   projects: Project[];
+  canManageSourceHolds: boolean;
   onSourceRegistered: () => void;
 }) {
   const resources = useProjectResources({ configuration, organizationId, projects, onSourceRegistered });
@@ -64,6 +66,9 @@ export function ProjectResourcesPanel({
           sources={resources.sources}
           onConnectorPageChange={resources.selectConnectorPage}
           onSourcePageChange={resources.selectSourcePage}
+          onSetSourceLegalHold={(sourceId, held) => void resources.setSourceLegalHold(sourceId, held)}
+          busy={resources.busy}
+          canManageSourceHolds={canManageSourceHolds}
         />
       ) : null}
       {!resources.loading && <SourceLineagePanel

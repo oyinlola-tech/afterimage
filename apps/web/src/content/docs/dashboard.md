@@ -8,7 +8,7 @@ The overview shows project, source, and audit totals returned by the API. Deleti
 
 ## Sources
 
-The catalog panel can register connector references and source metadata for a project. These are metadata records only: provider credentials are not collected, source bytes are not uploaded, and registering a connector does not connect it. Source registration sends a SHA-256 digest and external reference. Project connectors and sources are shown in API-backed pages with total counts; the connector selector follows the current connector page. Search, connector health, latest version, and last-seen history are not implemented in the console.
+The catalog panel can register connector references and source metadata for a project. These are metadata records only: provider credentials are not collected, source bytes are not uploaded, and registering a connector does not connect it. Source registration sends a SHA-256 digest and external reference. Organization owners and administrators can set or release source legal holds; each state change is audited. Project connectors and sources are shown in API-backed pages with total counts; the connector selector follows the current connector page. Search, connector health, latest version, and last-seen history are not implemented in the console.
 
 ## Lineage
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { Command } from "commander";
+import { Command, Option } from "commander";
 import { readFile } from "node:fs/promises";
 import { ArtifactKind, LIMITS } from "@afterimage/contracts";
 import {
@@ -14,6 +14,7 @@ import {
   listProjects,
   listResurrections,
   listSources,
+  setSourceLegalHold,
   registerDeletionCommands,
   getVerificationRun,
   listVerificationRuns,
@@ -90,15 +91,26 @@ tombstoneCommand.command("list")
   .option("--offset <number>", "Page offset", "0")
   .option("--json", "Print machine-readable JSON")
   .action(listProjectTombstones);
-program.command("sources")
-  .description("Manage registered source inventory")
-  .command("list")
+const sourceCommand = program.command("sources").description("Manage registered source inventory");
+sourceCommand.command("list")
   .description("List source metadata in the selected organization")
   .option("--project-id <id>", "Filter by project ID")
   .option("--limit <number>", `Page size (1-${LIMITS.pageSizeMax})`, String(LIMITS.pageSizeDefault))
   .option("--offset <number>", "Page offset", "0")
   .option("--json", "Print machine-readable JSON")
   .action(listSources);
+sourceCommand.command("legal-hold <source-id>")
+  .description("Set or release an administrator-managed source legal hold")
+  .addOption(
+    new Option("--held <true|false>", "Whether to enable or release the hold")
+      .choices(["true", "false"])
+      .makeOptionMandatory(),
+  )
+  .option("--json", "Print machine-readable JSON")
+  .action((sourceId, options) => setSourceLegalHold(sourceId, {
+    held: options.held === "true",
+    json: options.json,
+  }));
 const connectorCommand = program.command("connectors").description("Manage configured connector inventory");
 connectorCommand.command("list")
   .description("List connectors for a project")
