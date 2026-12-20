@@ -8,11 +8,11 @@ The overview shows project, source, and audit totals returned by the API. The li
 
 ## Sources
 
-The catalog panel can register connector references and source metadata for a project. These are metadata records only: provider credentials are not collected, source bytes are not uploaded, and registering a connector does not connect it. Source registration sends a SHA-256 digest and external reference. The current list displays source names, references, and legal hold, deleted, or active state. Search, connector health, latest version, and last-seen history are not implemented in the console.
+The catalog panel can register connector references and source metadata for a project. These are metadata records only: provider credentials are not collected, source bytes are not uploaded, and registering a connector does not connect it. Source registration sends a SHA-256 digest and external reference. Project connectors and sources are shown in API-backed pages with total counts; the connector selector follows the current connector page. Search, connector health, latest version, and last-seen history are not implemented in the console.
 
 ## Lineage
 
-The console can record derived-artifact metadata and parent links, then show registered nodes with their parent references. Select an artifact to inspect its details and recursively related upstream and downstream records. Search and type filters narrow the visible list; related nodes are highlighted. This is an accessible connected-record explorer rather than a spatial graph, and every relationship is supplied by a client or operator. Afterimage does not discover them automatically. See [lineage](lineage.md) for the current API and product boundaries.
+The console can record derived-artifact metadata and parent links, then show a layered graph of the registered source and artifact relationships alongside an accessible list. Select an artifact to inspect its details and recursively related upstream and downstream records. Search and type filters highlight matching graph nodes and narrow the list; connected nodes are highlighted. Every relationship is supplied by a client or operator. Afterimage does not discover them automatically. See [lineage](lineage.md) for the current API and product boundaries.
 
 ## Deletion requests
 

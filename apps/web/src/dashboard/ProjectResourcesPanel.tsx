@@ -1,23 +1,13 @@
 "use client";
 
-import { useCallback, useEffect, useState, type FormEvent } from "react";
-import type {
-  ConnectorListResponse,
-  ProjectListResponse,
-  SourceListResponse,
-} from "@afterimage/contracts";
-import { LIMITS, SystemKind, systemKindSchema } from "@afterimage/contracts";
-import { DASHBOARD_PAGE_SIZE } from "../constants";
-import { DASHBOARD_ERROR_MESSAGES, dashboardRequestError } from "../errors";
+import type { ProjectListResponse } from "@afterimage/contracts";
 import type { DashboardConfiguration } from "../config";
-import { createDashboardClient } from "../auth";
+import { ProjectResourceForms } from "./ProjectResourceForms";
 import { ProjectResourceLists } from "./ProjectResourceLists";
 import { SourceLineagePanel } from "./SourceLineagePanel";
+import { useProjectResources } from "./useProjectResources";
 
 type Project = ProjectListResponse["data"]["items"][number];
-type Connector = ConnectorListResponse["data"]["items"][number];
-type Source = SourceListResponse["data"]["items"][number];
-const connectorKinds = Object.values(SystemKind);
 
 export function ProjectResourcesPanel({
   configuration,
@@ -30,97 +20,7 @@ export function ProjectResourcesPanel({
   projects: Project[];
   onSourceRegistered: () => void;
 }) {
-  const [projectId, setProjectId] = useState(projects[0]?.id ?? "");
-  const [connectors, setConnectors] = useState<Connector[]>([]);
-  const [sources, setSources] = useState<Source[]>([]);
-  const [connectorName, setConnectorName] = useState("");
-  const [endpointRef, setEndpointRef] = useState("");
-  const [systemKind, setSystemKind] = useState<(typeof SystemKind)[keyof typeof SystemKind]>(SystemKind.ObjectStore);
-  const [sourceName, setSourceName] = useState("");
-  const [externalRef, setExternalRef] = useState("");
-  const [fingerprintDigest, setFingerprintDigest] = useState("");
-  const [connectorId, setConnectorId] = useState("");
-  const [loading, setLoading] = useState(false);
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
-  const [notice, setNotice] = useState("");
-
-  const loadResources = useCallback(async () => {
-    if (!projectId) return;
-    setLoading(true);
-    setError("");
-    try {
-      const client = createDashboardClient(configuration, organizationId);
-      const [connectorResponse, sourceResponse] = await Promise.all([
-        client.listConnectors({ projectId, limit: DASHBOARD_PAGE_SIZE, offset: 0 }),
-        client.listSources({ projectId, limit: DASHBOARD_PAGE_SIZE, offset: 0 }),
-      ]);
-      setConnectors(connectorResponse.data.items);
-      setSources(sourceResponse.data.items);
-      setConnectorId((current) => current || connectorResponse.data.items[0]?.id || "");
-    } catch (cause) {
-      setError(dashboardRequestError(cause, DASHBOARD_ERROR_MESSAGES.WorkspaceLoad));
-      setConnectors([]);
-      setSources([]);
-      setConnectorId("");
-    } finally {
-      setLoading(false);
-    }
-  }, [configuration, organizationId, projectId]);
-
-  useEffect(() => { void loadResources(); }, [loadResources]);
-  useEffect(() => { setConnectorId(""); }, [projectId]);
-
-  async function createConnector(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    setBusy(true);
-    setError("");
-    setNotice("");
-    try {
-      const response = await createDashboardClient(configuration, organizationId).registerConnector({
-        projectId,
-        name: connectorName,
-        systemKind,
-        endpointRef,
-      });
-      setConnectorName("");
-      setEndpointRef("");
-      setConnectorId(response.data.id);
-      setNotice("Connector reference registered. No credentials or provider connection were configured.");
-      await loadResources();
-    } catch (cause) {
-      setError(dashboardRequestError(cause, DASHBOARD_ERROR_MESSAGES.RequestFailed));
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  async function createSource(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    setBusy(true);
-    setError("");
-    setNotice("");
-    try {
-      await createDashboardClient(configuration, organizationId).registerSource({
-        projectId,
-        connectorId,
-        name: sourceName,
-        externalRef,
-        fingerprintDigest,
-      });
-      setSourceName("");
-      setExternalRef("");
-      setFingerprintDigest("");
-      setNotice("Source metadata registered. Source contents were not uploaded.");
-      await loadResources();
-      onSourceRegistered();
-    } catch (cause) {
-      setError(dashboardRequestError(cause, DASHBOARD_ERROR_MESSAGES.RequestFailed));
-    } finally {
-      setBusy(false);
-    }
-  }
-
+  const resources = useProjectResources({ configuration, organizationId, projects, onSourceRegistered });
   if (!projects.length) return null;
 
   return (
@@ -128,51 +28,51 @@ export function ProjectResourcesPanel({
       <div className="console-section-heading">
         <div><p className="console-kicker">CATALOG</p><h2 id="resources-title">Sources and connectors</h2></div>
         <label className="console-lifecycle-project">Project
-          <select onChange={(event) => {
-            setProjectId(event.target.value);
-            setConnectors([]);
-            setSources([]);
-            setConnectorId("");
-            setError("");
-            setNotice("");
-          }} value={projectId}>
+          <select disabled={resources.busy} onChange={(event) => resources.selectProject(event.target.value)} value={resources.projectId}>
             {projects.map((project) => <option key={project.id} value={project.id}>{project.name}</option>)}
           </select>
         </label>
       </div>
-      {notice && <p className="console-message" role="status">{notice}</p>}
-      {error && <div className="console-error-state"><p className="console-message is-error" role="alert">{error}</p><button className="console-button" onClick={() => void loadResources()} type="button">Retry loading</button></div>}
-      <div className="console-resource-forms">
-        <form className="console-resource-form" onSubmit={createConnector}>
-          <h3>Register a connector reference</h3>
-          <p className="console-muted">This stores metadata only. It does not connect to a provider or store credentials.</p>
-          <label>Name<input maxLength={LIMITS.nameMaxLength} onChange={(event) => setConnectorName(event.target.value)} required value={connectorName} /></label>
-          <label>System<select onChange={(event) => setSystemKind(systemKindSchema.parse(event.target.value))} value={systemKind}>
-            {connectorKinds.map((kind) => <option key={kind} value={kind}>{kind.replaceAll("_", " ")}</option>)}
-          </select></label>
-          <label>Endpoint reference<input maxLength={LIMITS.externalRefMaxLength} onChange={(event) => setEndpointRef(event.target.value)} required value={endpointRef} /></label>
-          <button className="console-button is-primary" disabled={busy} type="submit">Register reference</button>
-        </form>
-        <form className="console-resource-form" onSubmit={createSource}>
-          <h3>Register synthetic source metadata</h3>
-          <p className="console-muted">Send a SHA-256 digest and reference only. Do not paste or upload document contents.</p>
-          <label>Connector<select disabled={!connectors.length} onChange={(event) => setConnectorId(event.target.value)} required value={connectorId}>
-            {connectors.map((connector) => <option key={connector.id} value={connector.id}>{connector.name} · {connector.systemKind}</option>)}
-          </select></label>
-          <label>Name<input maxLength={LIMITS.nameMaxLength} onChange={(event) => setSourceName(event.target.value)} required value={sourceName} /></label>
-          <label>External reference<input maxLength={LIMITS.externalRefMaxLength} onChange={(event) => setExternalRef(event.target.value)} required value={externalRef} /></label>
-          <label>SHA-256 digest<input minLength={64} maxLength={64} onChange={(event) => setFingerprintDigest(event.target.value)} pattern="[A-Fa-f0-9]{64}" required value={fingerprintDigest} /></label>
-          <button className="console-button is-primary" disabled={busy || !connectorId} type="submit">Register source</button>
-        </form>
-      </div>
-      {loading ? <p className="console-empty" role="status">Loading project resources…</p> : <ProjectResourceLists connectors={connectors} sources={sources} />}
-      {!loading && <SourceLineagePanel
+      {resources.notice && <p className="console-message" role="status">{resources.notice}</p>}
+      {resources.error && <div className="console-error-state">
+        <p className="console-message is-error" role="alert">{resources.error}</p>
+        <button className="console-button" onClick={() => void resources.loadResources()} type="button">Retry loading</button>
+      </div>}
+      <ProjectResourceForms
+        connectors={resources.connectors?.items ?? []}
+        connectorId={resources.connectorId}
+        connectorName={resources.connectorName}
+        endpointRef={resources.endpointRef}
+        systemKind={resources.systemKind}
+        sourceName={resources.sourceName}
+        externalRef={resources.externalRef}
+        fingerprintDigest={resources.fingerprintDigest}
+        busy={resources.busy}
+        onConnectorIdChange={resources.setConnectorId}
+        onConnectorNameChange={resources.setConnectorName}
+        onEndpointRefChange={resources.setEndpointRef}
+        onSystemKindChange={resources.setSystemKind}
+        onSourceNameChange={resources.setSourceName}
+        onExternalRefChange={resources.setExternalRef}
+        onFingerprintDigestChange={resources.setFingerprintDigest}
+        onCreateConnector={resources.createConnector}
+        onCreateSource={resources.createSource}
+      />
+      {resources.loading ? <p className="console-empty" role="status">Loading project resources…</p> : resources.connectors && resources.sources ? (
+        <ProjectResourceLists
+          connectors={resources.connectors}
+          sources={resources.sources}
+          onConnectorPageChange={resources.selectConnectorPage}
+          onSourcePageChange={resources.selectSourcePage}
+        />
+      ) : null}
+      {!resources.loading && <SourceLineagePanel
         configuration={configuration}
-        key={`lineage-${projectId}`}
+        key={`lineage-${resources.projectId}`}
         organizationId={organizationId}
-        projectId={projectId}
-        sources={sources}
-        connectors={connectors}
+        projectId={resources.projectId}
+        sources={resources.sources?.items ?? []}
+        connectors={resources.connectors?.items ?? []}
       />}
     </section>
   );

@@ -12,6 +12,7 @@ import type { DashboardConfiguration } from "../config";
 import { createDashboardClient } from "../auth";
 import { DeletionLifecyclePanel } from "./DeletionLifecyclePanel";
 import { ProjectResourcesPanel } from "./ProjectResourcesPanel";
+import { RecordPagination } from "./RecordPagination";
 
 type Projects = ProjectListResponse["data"];
 type Sources = SourceListResponse["data"];
@@ -131,7 +132,13 @@ export function WorkspaceOverview({
             ))}
           </div>
         ) : <p className="console-empty">No projects have been registered yet.</p>}
-        {projects && <Pagination offset={projectOffset} total={projects.total} onChange={setProjectOffset} />}
+        {projects && <RecordPagination
+          label="Projects"
+          limit={DASHBOARD_PAGE_SIZE}
+          offset={projectOffset}
+          onChange={setProjectOffset}
+          total={projects.total}
+        />}
       </section>
       <section className="console-record-section" id="sources">
         <div className="console-section-heading"><h2>Sources</h2><span>{sources ? `${sources.total} total` : "Unavailable"}</span></div>
@@ -145,7 +152,13 @@ export function WorkspaceOverview({
             ))}
           </div>
         ) : <p className="console-empty">No source records have been registered yet.</p>}
-        {sources && <Pagination offset={sourceOffset} total={sources.total} onChange={setSourceOffset} />}
+        {sources && <RecordPagination
+          label="Sources"
+          limit={DASHBOARD_PAGE_SIZE}
+          offset={sourceOffset}
+          onChange={setSourceOffset}
+          total={sources.total}
+        />}
       </section>
       {projects?.items.length ? <ProjectResourcesPanel
         configuration={configuration}
@@ -175,16 +188,6 @@ export function WorkspaceOverview({
         sources={sources?.items ?? []}
       /> : null}
     </div>
-  );
-}
-
-function Pagination({ offset, total, onChange }: { offset: number; total: number; onChange: (offset: number) => void }) {
-  return (
-    <nav className="console-pagination" aria-label="List pages">
-      <button className="console-button is-quiet" disabled={offset === 0} onClick={() => onChange(Math.max(0, offset - DASHBOARD_PAGE_SIZE))} type="button">Previous</button>
-      <span>{Math.min(offset + 1, total)}–{Math.min(offset + DASHBOARD_PAGE_SIZE, total)} of {total}</span>
-      <button className="console-button is-quiet" disabled={offset + DASHBOARD_PAGE_SIZE >= total} onClick={() => onChange(offset + DASHBOARD_PAGE_SIZE)} type="button">Next</button>
-    </nav>
   );
 }
 
