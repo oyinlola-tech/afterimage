@@ -2,6 +2,7 @@ import { artifactKindSchema } from "@afterimage/contracts";
 import { createAuthenticatedClient } from "../lib/apiClient";
 
 type ShowOptions = { json?: boolean };
+type ExportOptions = { json?: boolean };
 type RecordOptions = {
   projectId: string;
   connectorId: string;
@@ -23,6 +24,31 @@ export async function showLineage(sourceId: string, options: ShowOptions): Promi
     console.log(`${artifact.id}\t${artifact.kind}\t${artifact.locator}\tparents=${artifact.parentArtifactIds.join(",")}`);
   }
   console.log(`Found ${response.data.artifacts.length} derived artifacts.`);
+}
+
+export async function exportLineage(sourceId: string, options: ExportOptions): Promise<void> {
+  const { client } = await createAuthenticatedClient();
+  const response = await client.getSourceLineage({ sourceId });
+  if (options.json) {
+    console.log(JSON.stringify(response));
+    return;
+  }
+  const rows = [
+    ["record_type", "id", "parent_ids", "kind", "reference"],
+    ["source", response.data.source.id, "", "source_document", response.data.source.externalRef],
+    ...response.data.artifacts.map((artifact) => [
+      "artifact",
+      artifact.id,
+      artifact.parentArtifactIds.join(" "),
+      artifact.kind,
+      artifact.locator,
+    ]),
+  ];
+  console.log(rows.map((row) => row.map(escapeCsvField).join(",")).join("\n"));
+}
+
+function escapeCsvField(value: string): string {
+  return `"${value.replaceAll('"', '""')}"`;
 }
 
 export async function recordLineageArtifact(sourceId: string, options: RecordOptions): Promise<void> {

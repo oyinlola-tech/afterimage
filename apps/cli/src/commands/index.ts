@@ -4,7 +4,7 @@ export { createConnector, listConnectors } from "./connector.command";
 export { connectorCapabilities, connectorKinds, inspectConnector } from "./connector.command";
 export { listProjects, createProject } from "./project.command";
 export { listSources, registerSource, setSourceLegalHold } from "./source.command";
-export { recordLineageArtifact, showLineage } from "./lineage.command";
+export { exportLineage, recordLineageArtifact, showLineage } from "./lineage.command";
 export { executeDeletion, listDeletions, previewDeletionScope, requestDeletion, showDeletion, showDeletionAttempts } from "./deletion.command";
 export { registerDeletionCommands } from "./deletion.cli";
 export { getVerificationRun, listVerificationRuns, runVerification } from "./verification.command";

@@ -22,6 +22,7 @@ import {
   getVerificationRun,
   listVerificationRuns,
   recordLineageArtifact,
+  exportLineage,
   runDoctor,
   runVerification,
   showLineage,
@@ -158,6 +159,10 @@ lineageCommand.command("show <source-id>")
   .description("Show a source and its registered derived artifacts")
   .option("--json", "Print machine-readable JSON")
   .action(showLineage);
+lineageCommand.command("export <source-id>")
+  .description("Export registered source and artifact lineage as CSV, or JSON with --json")
+  .option("--json", "Print machine-readable JSON")
+  .action(exportLineage);
 lineageCommand.command("record <source-id>")
   .description("Register an artifact derived from a source")
   .requiredOption("--project-id <id>", "Project ID")
