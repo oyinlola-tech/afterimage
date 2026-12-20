@@ -19,13 +19,11 @@ import {
   registerSource,
   setSourceLegalHold,
   registerDeletionCommands,
-  getVerificationRun,
-  listVerificationRuns,
+  registerVerificationCommands,
   recordLineageArtifact,
   exportLineage,
   traceRegisteredLineage,
   runDoctor,
-  runVerification,
   showLineage,
   showStatus,
   issueReceipt,
@@ -178,22 +176,7 @@ lineageCommand.command("record <source-id>")
   .option("--json", "Print machine-readable JSON")
   .action(recordLineageArtifact);
 registerDeletionCommands(program);
-const verificationCommand = program.command("verification").description("Run and inspect retrieval verification");
-verificationCommand.command("list")
-  .description("List persisted verification runs for a project")
-  .requiredOption("--project-id <id>", "Project ID")
-  .option("--limit <number>", `Page size (1-${LIMITS.pageSizeMax})`)
-  .option("--offset <number>", "Number of runs to skip")
-  .option("--json", "Print machine-readable JSON")
-  .action(listVerificationRuns);
-verificationCommand.command("run <deletion-id>")
-  .description("Record retrieval observations for the known deletion scope")
-  .option("--json", "Print machine-readable JSON")
-  .action(runVerification);
-verificationCommand.command("get <run-id>")
-  .description("Inspect a verification run and its per-artifact outcomes")
-  .option("--json", "Print machine-readable JSON")
-  .action(getVerificationRun);
+registerVerificationCommands(program);
 const resurrectionCommand = program.command("resurrection").description("Check and inspect matching re-ingestion events");
 resurrectionCommand.command("check")
   .description("Compare observed SHA-256 fingerprints with active tombstones")

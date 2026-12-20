@@ -17,6 +17,8 @@ export const CLI_ERROR_MESSAGES = {
   InitializationCancelled: "Initialization cancelled",
   ProjectRequired: "Set --project-id or configure a default project with afterimage init",
   ConnectorNotFound: "Connector was not found in the selected project",
+  DestructiveConfirmationRequired: "Refusing deletion without an interactive confirmation; pass --yes to confirm",
+  DestructiveActionCancelled: "Deletion operation cancelled",
   DemoGraphInvalid: "The synthetic demo graph contains an unknown parent artifact",
 } as const;
 

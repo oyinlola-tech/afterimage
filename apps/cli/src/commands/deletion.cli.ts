@@ -15,6 +15,7 @@ export function registerDeletionCommands(program: Command): void {
     .description("Record a scoped deletion request and persistent tombstone")
     .requiredOption("--reason <reason>", "Reason for the deletion request")
     .requiredOption("--idempotency-key <key>", "Stable key for safe request retries")
+    .option("--yes", "Confirm this deletion request in non-interactive mode")
     .option("--json", "Print machine-readable JSON")
     .action(requestDeletion);
   deletionCommand.command("scope <source-id>")
@@ -29,6 +30,7 @@ export function registerDeletionCommands(program: Command): void {
     .description("Queue configured deletion jobs; simulation results are explicitly labeled")
     .requiredOption("--idempotency-key <key>", "Stable key for safe request retries")
     .option("--scope-key <scope-key...>", "Retry only failed, retained, or unsupported scopes")
+    .option("--yes", "Confirm queued provider deletion operations in non-interactive mode")
     .option("--json", "Print machine-readable JSON")
     .action(executeDeletion);
   deletionCommand.command("attempts <deletion-id>")

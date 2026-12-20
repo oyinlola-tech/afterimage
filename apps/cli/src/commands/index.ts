@@ -11,6 +11,7 @@ export { getVerificationRun, listVerificationRuns, runVerification } from "./ver
 export { issueReceipt, showReceipt } from "./receipt.command";
 export { checkResurrections, listResurrections } from "./resurrection.command";
 export { runDoctor, showStatus } from "./status.command";
+export { registerVerificationCommands } from "./verification.cli";
 export { createOrganization, listOrganizations } from "./organization.command";
 export { listAuditEvents } from "./audit.command";
 export { listProjectTombstones } from "./tombstone.command";

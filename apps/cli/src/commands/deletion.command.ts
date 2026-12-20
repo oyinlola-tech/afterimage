@@ -1,6 +1,7 @@
 import { createAuthenticatedClient } from "../lib/apiClient";
+import { confirmDestructiveAction } from "../lib/confirmDestructiveAction";
 
-type RequestOptions = { reason: string; idempotencyKey: string; json?: boolean };
+type RequestOptions = { reason: string; idempotencyKey: string; yes?: boolean; json?: boolean };
 type ShowOptions = { json?: boolean };
 type ListOptions = { projectId: string; limit?: string; offset?: string; json?: boolean };
 
@@ -24,6 +25,10 @@ export async function listDeletions(options: ListOptions): Promise<void> {
 }
 
 export async function requestDeletion(sourceId: string, options: RequestOptions): Promise<void> {
+  await confirmDestructiveAction(
+    `Record a deletion request and tombstone for source ${sourceId}?`,
+    Boolean(options.yes),
+  );
   const { client } = await createAuthenticatedClient();
   const response = await client.requestDeletion({
     sourceId,
@@ -70,8 +75,13 @@ export async function showDeletion(deletionId: string, options: ShowOptions): Pr
 export async function executeDeletion(deletionId: string, options: {
   idempotencyKey: string;
   scopeKey?: string[];
+  yes?: boolean;
   json?: boolean;
 }): Promise<void> {
+  await confirmDestructiveAction(
+    `Queue deletion operations for request ${deletionId}?`,
+    Boolean(options.yes),
+  );
   const { client } = await createAuthenticatedClient();
   const response = await client.executeDeletion({
     deletionId,

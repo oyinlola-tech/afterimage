@@ -35,11 +35,13 @@ node apps/cli/dist/cli.mjs --help
 | `afterimage lineage export <source-id> [--json]` | Export registered source/artifact lineage as CSV or a JSON API response. |
 | `afterimage lineage record <source-id> --project-id <id> --connector-id <id> --kind <kind> --locator <reference>` | Record an artifact and its parent relationships. |
 | `afterimage deletion request <source-id> --reason <reason> --idempotency-key <key>` | Record a scoped deletion request and tombstone. |
+| `afterimage deletion request` / `execute` | Both prompt before mutation; non-interactive automation must pass `--yes`. |
 | `afterimage deletion get <deletion-id>` | Inspect the request state, scope, and recorded checks. |
 | `afterimage deletion list --project-id <id>` | List project deletion requests with pagination. |
 | `afterimage deletion execute <deletion-id> --idempotency-key <key> [--scope-key <scope-key...>]` | Queue all scopes, or retry only latest failed, retained, or unsupported scopes; the worker records outcomes asynchronously. |
 | `afterimage deletion attempts <deletion-id>` | Read persisted per-scope outcomes and worker job states. |
 | `afterimage verification run <deletion-id>` | Record per-scope observations; S3 checks exact object-key presence, while other probes are reported as unreachable. |
+| `afterimage verify <deletion-id>` | Shortcut for `verification run`. |
 | `afterimage sources legal-hold <source-id> --held <true|false>` | Set or release a source legal hold; requires an organization owner or administrator. |
 | `afterimage verification list --project-id <id>` | List persisted verification runs and their check evidence with pagination. |
 | `afterimage verification get <run-id>` | Inspect a persisted verification run. |
