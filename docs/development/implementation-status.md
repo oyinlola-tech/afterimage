@@ -132,3 +132,5 @@ Do not mark an item complete based only on documentation or a local preview. The
 - Added optional KMS asymmetric receipt signing and verification using SHA-256 digests with RSASSA-PSS. Configure RECEIPT_KMS_KEY_ARN with an immutable RSA SIGN_VERIFY key ARN and grant kms:Sign and kms:Verify on that key. Local HMAC remains development-only. Historical keys after rotation need a key registry; KMS access and CI remain unverified.
 
 - Added a configured allowlist of historical KMS receipt verification keys. Signing always uses the active key; unknown key IDs are rejected. Rotation and AWS verification remain unverified.
+
+- Added a Lambda bundling step to the root build for API Gateway, deletion queue, and scheduled verification entrypoints. Packaging instructions are in lambda-build.md. The bundles have not been built or deployed; GitHub Actions must verify the build.

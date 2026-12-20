@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "concurrently --kill-others --names web,api --prefix-colors auto \"pnpm --filter @afterimage/web dev\" \"pnpm api:dev\"",
     "api:dev": "tsx src/apis/localApi.server.ts",
-    "build": "pnpm --filter @afterimage/web build && pnpm --filter @afterimage/cli build",
+    "build": "pnpm build:lambda && pnpm --filter @afterimage/web build && pnpm --filter @afterimage/cli build",
+    "build:lambda": "node scripts/buildLambda.mjs",
     "lint": "eslint .",
     "format:check": "prettier --check .",
     "typecheck": "pnpm exec tsc --noEmit -p tsconfig.backend.json && pnpm --filter @afterimage/web typecheck && pnpm --filter @afterimage/engine typecheck && pnpm --filter @afterimage/contracts typecheck && pnpm --filter @afterimage/sdk typecheck && pnpm --filter @afterimage/cli typecheck",
@@ -21,6 +22,7 @@
     "@types/react": "^19.2.7",
     "@types/react-dom": "^19.2.3",
     "concurrently": "^9.2.1",
+    "esbuild": "^0.28.2",
     "eslint": "^10.17.0",
     "eslint-config-next": "^16.5.1",
     "prettier": "^3.7.4",
