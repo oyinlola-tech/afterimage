@@ -31,8 +31,7 @@ export async function issueReceiptController(
       data: {
         receipt: toReceiptView(result.receipt),
         digestValid: hasher.digest(result.receipt.payload) === result.receipt.digest,
-        signatureValid: signer.keyId === result.receipt.keyId &&
-          await signer.verify(result.receipt.payload, result.receipt.signature),
+        signatureValid: await signer.verify(result.receipt.payload, result.receipt.signature, result.receipt.keyId),
       },
       requestId,
     });

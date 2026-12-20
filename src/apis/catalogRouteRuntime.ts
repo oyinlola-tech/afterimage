@@ -55,7 +55,7 @@ export function createCatalogRouteRuntime() {
     resurrectionUnitOfWork: ports.resurrectionUnitOfWork,
     receiptUnitOfWork: ports.receiptUnitOfWork,
     hasher: sha256Hasher,
-    signer: signing?.kind === "kms" ? createKmsReceiptSigner(signing.keyId, new KMSClient({}))
+    signer: signing?.kind === "kms" ? createKmsReceiptSigner(signing.keyId, new KMSClient({}), signing.historicalKeys)
       : signing?.kind === "local" ? createLocalHmacSigner(signing.keyId, signing.secret) : undefined,
     ids: { next: randomUUID },
     clock: { now: () => new Date() },

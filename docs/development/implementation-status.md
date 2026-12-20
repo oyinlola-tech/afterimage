@@ -130,3 +130,5 @@ Do not mark an item complete based only on documentation or a local preview. The
 - Added an optional scheduled verification Lambda entrypoint and EventBridge rule template for one deletion. Each invocation rechecks the configured actor’s current membership and verification permission. The template includes delivery retries and a delivery DLQ; Lambda execution failure handling needs separate configuration. No resources were deployed. GitHub checks and AWS behavior remain unverified.
 
 - Added optional KMS asymmetric receipt signing and verification using SHA-256 digests with RSASSA-PSS. Configure RECEIPT_KMS_KEY_ARN with an immutable RSA SIGN_VERIFY key ARN and grant kms:Sign and kms:Verify on that key. Local HMAC remains development-only. Historical keys after rotation need a key registry; KMS access and CI remain unverified.
+
+- Added a configured allowlist of historical KMS receipt verification keys. Signing always uses the active key; unknown key IDs are rejected. Rotation and AWS verification remain unverified.

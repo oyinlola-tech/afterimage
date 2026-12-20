@@ -14,7 +14,8 @@ export function createLocalHmacSigner(keyId: string, secret: string) {
   return {
     keyId,
     sign,
-    verify(payload: string, signature: string) {
+    verify(payload: string, signature: string, receiptKeyId = keyId) {
+      if (receiptKeyId !== keyId) return false;
       const expected = Buffer.from(sign(payload));
       const actual = Buffer.from(signature);
       return expected.length === actual.length && timingSafeEqual(expected, actual);

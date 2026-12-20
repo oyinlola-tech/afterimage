@@ -39,4 +39,4 @@ Read [the frontend product brief](frontend-product-brief.md) and [system archite
 
 ### Receipt signing
 
-For development, set RECEIPT_SIGNING_KEY_ID and RECEIPT_SIGNING_SECRET (at least 32 characters). For production, set RECEIPT_KMS_KEY_ARN to an RSA SIGN_VERIFY key ARN supporting RSASSA_PSS_SHA_256 instead. The runtime uses the AWS credential chain and needs kms:Sign and kms:Verify on that key. Keep old keys available and plan verification support before rotation. No key is provisioned by this configuration.
+For development, set RECEIPT_SIGNING_KEY_ID and RECEIPT_SIGNING_SECRET (at least 32 characters). For production, set RECEIPT_KMS_KEY_ARN to an RSA SIGN_VERIFY key ARN supporting RSASSA_PSS_SHA_256 instead. The runtime uses the AWS credential chain and needs kms:Sign and kms:Verify on that key. Set RECEIPT_KMS_VERIFY_KEY_ARNS to a comma separated list of previously trusted key ARNs to verify historical receipts after rotation. Grant kms:Verify on those keys and keep them enabled. Use keys in the configured KMS client region. Unknown key IDs are rejected. No key is provisioned by this configuration.
