@@ -101,6 +101,14 @@ sourceCommand.command("list")
   .option("--offset <number>", "Page offset", "0")
   .option("--json", "Print machine-readable JSON")
   .action(listSources);
+sourceCommand.command("get <source-id>")
+  .description("Get source metadata and its registered lineage")
+  .option("--json", "Print machine-readable JSON")
+  .action(showLineage);
+sourceCommand.command("inspect <source-id>")
+  .description("Inspect source metadata and its registered lineage")
+  .option("--json", "Print machine-readable JSON")
+  .action(showLineage);
 sourceCommand.command("register")
   .description("Register source metadata using a SHA-256 digest; source contents are not uploaded")
   .option("--project-id <id>", "Project ID (defaults to the configured project)")
