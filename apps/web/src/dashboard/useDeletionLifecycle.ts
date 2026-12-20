@@ -6,6 +6,7 @@ import type {
   DeletionExecutionStatusResponse,
   ProjectListResponse,
   ResurrectionListResponse,
+  ResolveResurrectionInput,
   SourceListResponse,
   TombstoneListResponse,
   VerificationRunListResponse,
@@ -216,12 +217,27 @@ export function useDeletionLifecycle({
     }
   }
 
+  async function resolveResurrection(input: ResolveResurrectionInput) {
+    setBusyId(input.eventId);
+    setError("");
+    setNotice("");
+    try {
+      await createDashboardClient(configuration, organizationId).resolveResurrection(input);
+      setNotice("Operator classification recorded.");
+      await loadLifecycle();
+    } catch (cause) {
+      setError(dashboardRequestError(cause, DASHBOARD_ERROR_MESSAGES.RequestFailed));
+    } finally {
+      setBusyId("");
+    }
+  }
+
   return {
     projectId, selectProject, deletions, executionHistory, tombstones, resurrections,
     deletionOffset, setDeletionOffset, tombstoneOffset, setTombstoneOffset,
     resurrectionOffset, setResurrectionOffset,
     verificationRuns, verificationOffset, setVerificationOffset,
     loading, busyId, error, notice, loadLifecycle, requestDeletion, queueExecution,
-    runVerification, issueReceipt, refreshExecutionHistory, receipt,
+    runVerification, issueReceipt, refreshExecutionHistory, receipt, resolveResurrection,
   };
 }

@@ -2,10 +2,12 @@ import type {
   DeletionExecutionStatusResponse,
   DeletionListResponse,
   ResurrectionListResponse,
+  ResolveResurrectionInput,
   TombstoneListResponse,
 } from "@afterimage/contracts";
 import { DeletionRequestRecord } from "./DeletionRequestRecord";
 import { RecordPagination } from "./RecordPagination";
+import { ResurrectionResolutionForm } from "./ResurrectionResolutionForm";
 
 type Deletions = DeletionListResponse["data"];
 type Tombstones = TombstoneListResponse["data"];
@@ -26,6 +28,7 @@ export function LifecycleRecords({
   onDeletionPageChange,
   onTombstonePageChange,
   onResurrectionPageChange,
+  onResolveResurrection,
 }: {
   deletions: Deletions | null;
   tombstones: Tombstones | null;
@@ -40,6 +43,7 @@ export function LifecycleRecords({
   onDeletionPageChange: (offset: number) => void;
   onTombstonePageChange: (offset: number) => void;
   onResurrectionPageChange: (offset: number) => void;
+  onResolveResurrection: (input: ResolveResurrectionInput) => void;
 }) {
   return (
     <div className="console-lifecycle-records">
@@ -117,6 +121,9 @@ export function LifecycleRecords({
                 <div>
                   <strong>Exact fingerprint match</strong>
                   <p>Source {event.sourceId} · tombstone {event.tombstoneId}</p>
+                  {event.resolution && <p>Classification: {event.resolution.replaceAll("_", " ")}</p>}
+                  {!event.resolution && <ResurrectionResolutionForm eventId={event.id}
+                    disabled={Boolean(busyId)} onResolve={onResolveResurrection} />}
                 </div>
                 <time dateTime={event.detectedAt}>{formatDate(event.detectedAt)}</time>
               </article>

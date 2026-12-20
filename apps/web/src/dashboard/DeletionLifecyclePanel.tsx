@@ -111,6 +111,7 @@ export function DeletionLifecyclePanel({
           onDeletionPageChange={lifecycle.setDeletionOffset}
           onTombstonePageChange={lifecycle.setTombstoneOffset}
           onResurrectionPageChange={lifecycle.setResurrectionOffset}
+          onResolveResurrection={(input) => void lifecycle.resolveResurrection(input)}
         />
       ) : !lifecycle.error ? <p className="console-empty">Create a project to view its lifecycle records.</p> : null}
       <VerificationSummary
