@@ -59,6 +59,7 @@ export type SystemKind = (typeof SystemKind)[keyof typeof SystemKind];
 
 export const ArtifactKind = {
   SourceDocument: "source_document",
+  ParsedText: "parsed_text",
   Chunk: "chunk",
   Embedding: "embedding",
   IndexEntry: "index_entry",

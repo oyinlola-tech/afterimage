@@ -14,3 +14,4 @@ export { runDoctor, showStatus } from "./status.command";
 export { createOrganization, listOrganizations } from "./organization.command";
 export { listAuditEvents } from "./audit.command";
 export { listProjectTombstones } from "./tombstone.command";
+export { seedDemoScenario } from "./demo.command";

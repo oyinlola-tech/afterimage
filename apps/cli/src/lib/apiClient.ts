@@ -3,9 +3,12 @@ import { loadConfig } from "../config/cli.config";
 import { CLI_ERROR_CODES, CLI_ERROR_MESSAGES, throwCliError } from "../errors";
 import { loadTokens } from "../auth/tokenStore";
 
-export async function createAuthenticatedClient(requireOrganization = true) {
+export async function createAuthenticatedClient(
+  requireOrganization = true,
+  selectedOrganizationId?: string,
+) {
   const config = await loadConfig();
-  const organizationId = process.env.AFTERIMAGE_ORGANIZATION_ID ?? config.organizationId;
+  const organizationId = selectedOrganizationId ?? process.env.AFTERIMAGE_ORGANIZATION_ID ?? config.organizationId;
   const accessToken = process.env.AFTERIMAGE_TOKEN ?? (await loadTokens())?.accessToken;
   if (requireOrganization && !organizationId) {
     throwCliError(CLI_ERROR_CODES.Configuration, CLI_ERROR_MESSAGES.OrganizationRequired);

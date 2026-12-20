@@ -1332,7 +1332,7 @@ components:
           maxItems: 32
           default: []
           items: { type: string, format: uuid }
-        kind: { type: string, enum: [source_document, chunk, embedding, index_entry, cache_entry, summary] }
+        kind: { type: string, enum: [source_document, parsed_text, chunk, embedding, index_entry, cache_entry, summary] }
         locator: { type: string, minLength: 1, maxLength: 512, description: Non-secret artifact reference; do not include document contents or credentials. }
     ArtifactView:
       type: object
@@ -1346,7 +1346,7 @@ components:
           type: array
           items: { type: string, format: uuid }
         connectorId: { type: string, format: uuid }
-        kind: { type: string, enum: [source_document, chunk, embedding, index_entry, cache_entry, summary] }
+        kind: { type: string, enum: [source_document, parsed_text, chunk, embedding, index_entry, cache_entry, summary] }
         locator: { type: string }
         createdAt: { type: string, format: date-time }
     ArtifactResponse:

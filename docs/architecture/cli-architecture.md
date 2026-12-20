@@ -11,6 +11,7 @@ The package currently provides:
 - `status` to call the unauthenticated API status route.
 - `doctor` to check the Node.js version, configuration, and status route.
 - `organizations list` and `organizations create` to list memberships or bootstrap a workspace for the authenticated identity without an existing organization selector.
+- `demo seed` to create a synthetic `Demo Enterprise` workspace, `Enterprise Knowledge Assistant` project, employee-001 source, and a ten-artifact lineage graph through the shared API. Connector references use the non-production simulation adapter and are labelled as synthetic; the command seeds metadata and does not run provider deletion or retrieval verification.
 - `audit list` to read paginated organization audit history when the caller has audit-read permission.
 - `tombstones list --project-id <id>` to inspect a project's persistent deletion markers without retrieving their fingerprint digests.
 - `sources list` to read the authenticated source inventory through `@afterimage/sdk`, with project filtering and human-readable or JSON output.

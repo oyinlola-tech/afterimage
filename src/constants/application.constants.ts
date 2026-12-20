@@ -1,4 +1,10 @@
-export { HEADERS, LIMITS, RECEIPT_LIMITATIONS, RECEIPT_VERSION } from "@afterimage/contracts";
+export {
+  HEADERS,
+  LIMITS,
+  RECEIPT_LIMITATIONS,
+  RECEIPT_VERSION,
+  SIMULATED_CONNECTOR_ENDPOINTS,
+} from "@afterimage/contracts";
 export { ROLE_PERMISSIONS } from "./permissions";
 
 import { DeletionStatus } from "@afterimage/contracts";
@@ -17,8 +23,3 @@ export const SENSITIVE_LOG_KEYS = [
   "fingerprint",
   "locator",
 ];
-export const SIMULATED_CONNECTOR_ENDPOINTS = {
-  Delete: "simulation://delete",
-  Retain: "simulation://retain",
-  RetainOnce: "simulation://retain-once",
-} as const;

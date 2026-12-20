@@ -1,5 +1,5 @@
 import { createMemoryDatabase } from "../../../src/databases";
-import { Role, RuntimeEnvironment, SystemKind } from "../../../src/enums";
+import { ObservationOutcome, Role, RuntimeEnvironment, SystemKind } from "../../../src/enums";
 import { createLocalSimulationDeletionRegistry } from "../../../src/connectors";
 import type { Repositories, UnitOfWork } from "../../../src/interfaces";
 import { createLocalHmacSigner, sha256Hasher } from "../../../src/lib";
@@ -102,6 +102,8 @@ export async function createApiFixture(
           publishedDeletionJobs.push(...messages);
         },
       },
+      sourceProbe: { observe: async () => ObservationOutcome.Unreachable },
+      connectorProbe: { observe: async () => ObservationOutcome.Unreachable },
       resurrectionUnitOfWork: unitOfWork,
       verificationUnitOfWork: unitOfWork,
       receiptUnitOfWork: unitOfWork,

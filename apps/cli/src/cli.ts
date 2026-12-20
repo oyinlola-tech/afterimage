@@ -28,6 +28,7 @@ import {
   listOrganizations,
   listAuditEvents,
   listProjectTombstones,
+  seedDemoScenario,
 } from "./commands";
 import { formatCliError } from "./errors";
 
@@ -181,6 +182,11 @@ projectCommand.command("create")
   .option("--description <description>", "Project description")
   .option("--json", "Print machine-readable JSON")
   .action(createProject);
+const demoCommand = program.command("demo").description("Create clearly labelled synthetic demo data");
+demoCommand.command("seed")
+  .description("Create a synthetic employee-001 RAG lineage scenario")
+  .option("--json", "Print machine-readable JSON")
+  .action(seedDemoScenario);
 
 try {
   await program.parseAsync(process.argv);

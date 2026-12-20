@@ -23,6 +23,12 @@ export const RETRYABLE_DELETION_RESULTS = [
   DeletionAttemptResult.SimulatedRetained,
 ] as const;
 
+export const SIMULATED_CONNECTOR_ENDPOINTS = {
+  Delete: "simulation://delete",
+  Retain: "simulation://retain",
+  RetainOnce: "simulation://retain-once",
+} as const;
+
 export const RECEIPT_VERSION = "afterimage.receipt.v3";
 export const RECEIPT_LIMITATIONS = {
   PhysicalErasureNotProven: "This receipt does not prove physical erasure.",
