@@ -1,3 +1,3 @@
 export { routeApiRequestWithRuntime } from "./apiRuntime";
 export { applyApiCors } from "./cors";
-export { apiGatewayHandler, deletionQueueHandler } from "./aws";
+export { apiGatewayHandler, deletionQueueHandler, scheduledVerificationHandler } from "./aws";

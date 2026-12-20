@@ -126,3 +126,5 @@ Do not mark an item complete based only on documentation or a local preview. The
 - Artifact registration now accepts an optional nonzero embedding for the controlled vector connector and stores it in the same tenant-scoped transaction as lineage. Embeddings are excluded from response schemas. Vector query exposure and semantic verification remain pending; CI and database behavior remain unverified.
 
 - Added authenticated POST /api/v1/vector-search and shared SDK support for ranked controlled index searches. The endpoint requires verification permission and a scoped controlled connector; it returns locators and scores. Runtime and CI verification remain pending.
+
+- Added an optional scheduled verification Lambda entrypoint and EventBridge rule template for one deletion. Each invocation rechecks the configured actor’s current membership and verification permission. The template includes delivery retries and a delivery DLQ; Lambda execution failure handling needs separate configuration. No resources were deployed. GitHub checks and AWS behavior remain unverified.
