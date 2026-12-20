@@ -6,6 +6,7 @@ import {
   createLocalSimulationDeletionRegistry,
   createS3DeletionRegistry,
   createS3ObjectStoreClient,
+  createControlledRetrievalConnector,
 } from "../connectors";
 import { loadS3DeletionConfig } from "../configs";
 
@@ -20,6 +21,7 @@ export function createDeletionWorkerRuntime() {
     unitOfWork: ports.deletionExecutionUnitOfWork,
     connectors: combineDeletionConnectorRegistries(
       createLocalSimulationDeletionRegistry(environment),
+      createControlledRetrievalConnector(database).deletionRegistry,
       createS3DeletionRegistry({ client: s3Client, allowedBuckets: s3Configuration.allowedBuckets }),
     ),
     ids: { next: randomUUID },

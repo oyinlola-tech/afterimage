@@ -8,10 +8,12 @@ import {
 } from "../repositories";
 import { createLocalHmacSigner, sha256Hasher } from "../lib";
 import { ConfigurationError } from "../errors";
+import { SystemKind } from "../enums";
 import { createCognitoAuthenticator } from "./cognitoAuthenticator";
 import {
   createS3ObjectStoreClient,
   createS3VerificationProbes,
+  createControlledRetrievalConnector,
 } from "../connectors";
 import { createSqsDeletionJobPublisher } from "../queues";
 
@@ -28,6 +30,7 @@ export function createCatalogRouteRuntime() {
     client: s3Client,
     allowedBuckets: s3Configuration.allowedBuckets,
   });
+  const controlled = createControlledRetrievalConnector(database);
   return {
     authenticator: createCognitoAuthenticator(auth.userPoolId, auth.appClientId),
     memberships: ports.memberships,
@@ -37,7 +40,16 @@ export function createCatalogRouteRuntime() {
     deletionExecutionUnitOfWork: ports.deletionExecutionUnitOfWork,
     deletionJobPublisher: readDeletionJobPublisher(),
     verificationUnitOfWork: createPostgresVerificationUnitOfWork(database),
-    ...verificationProbes,
+    sourceProbe: {
+      observe: (request: Parameters<typeof controlled.sourceProbe.observe>[0]) => request.connector.systemKind === SystemKind.Database
+        || request.connector.systemKind === SystemKind.VectorIndex
+        ? controlled.sourceProbe.observe(request) : verificationProbes.sourceProbe.observe(request),
+    },
+    connectorProbe: {
+      observe: (request: Parameters<typeof controlled.connectorProbe.observe>[0]) => request.connector.systemKind === SystemKind.Database
+        || request.connector.systemKind === SystemKind.VectorIndex
+        ? controlled.connectorProbe.observe(request) : verificationProbes.connectorProbe.observe(request),
+    },
     resurrectionUnitOfWork: ports.resurrectionUnitOfWork,
     receiptUnitOfWork: ports.receiptUnitOfWork,
     hasher: sha256Hasher,

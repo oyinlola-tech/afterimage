@@ -118,3 +118,5 @@ Do not mark an item complete based only on documentation or a local preview. The
 - Added an interactive confirmation before CLI deletion requests and worker execution. Non-interactive runs fail closed unless `--yes` is supplied; API calls are not made before confirmation. CLI confirmation behavior remains unverified.
 
 - Added administrator/owner resurrection event classification through PUT /api/v1/resurrections, with tenant-scoped persistence, row locking, audit history, shared SDK and migration 0005. Classifications record operator assessments and do not perform external remediation. Added API coverage; GitHub checks and migration execution remain unverified.
+
+- Added a tenant-scoped PostgreSQL controlled-record deletion and presence adapter for explicitly marked database/vector connectors. Migration 0006 defines the isolated record store with RLS. This checks exact locator presence, not semantic retrieval; ingestion and vector query integration remain pending. No database migration or runtime checks were run locally.

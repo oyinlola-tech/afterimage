@@ -29,6 +29,7 @@ export const SIMULATED_CONNECTOR_ENDPOINTS = {
   Retain: "simulation://retain",
   RetainOnce: "simulation://retain-once",
 } as const;
+export const CONTROLLED_RETRIEVAL_ENDPOINT = "afterimage:controlled-retrieval";
 
 export const RECEIPT_VERSION = "afterimage.receipt.v3";
 export const RECEIPT_LIMITATIONS = {

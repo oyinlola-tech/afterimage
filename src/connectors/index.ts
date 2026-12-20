@@ -1,6 +1,7 @@
 export { createLocalSimulationDeletionRegistry } from "./localSimulation.connector";
 export { unavailableVerificationProbes } from "./unavailableVerification.connector";
 export { createS3DeletionRegistry } from "./s3Deletion.connector";
+export { createControlledRetrievalConnector } from "./controlledRetrieval.connector";
 export { createS3ObjectStoreClient } from "./s3ObjectStore.adapter";
 export { combineDeletionConnectorRegistries } from "./deletionRegistry.connector";
 export { createS3VerificationProbes } from "./s3Verification.connector";
