@@ -36,3 +36,7 @@ The PostgreSQL migrations and Drizzle schema cover catalog, lineage, deletion jo
 ## Frontend implementation guidance
 
 Read [the frontend product brief](frontend-product-brief.md) and [system architecture](../architecture/system-architecture.md) before extending app screens. The marketing visualization remains static. `/console` contains API-backed screens in source but needs configured runtime infrastructure and browser validation. Use clearly labeled synthetic fixtures only for concept screens and avoid presenting fixtures or simulated provider results as live evidence.
+
+### Receipt signing
+
+For development, set RECEIPT_SIGNING_KEY_ID and RECEIPT_SIGNING_SECRET (at least 32 characters). For production, set RECEIPT_KMS_KEY_ARN to an RSA SIGN_VERIFY key ARN supporting RSASSA_PSS_SHA_256 instead. The runtime uses the AWS credential chain and needs kms:Sign and kms:Verify on that key. Keep old keys available and plan verification support before rotation. No key is provisioned by this configuration.

@@ -11,6 +11,9 @@ importers:
       '@afterimage/contracts':
         specifier: workspace:*
         version: link:packages/contracts
+      '@aws-sdk/client-kms':
+        specifier: ^3.1194.0
+        version: 3.1194.0
       '@aws-sdk/client-s3':
         specifier: ^3.1193.0
         version: 3.1193.0
@@ -209,6 +212,10 @@ packages:
 
   '@aws-sdk/client-kinesis@3.1192.0':
     resolution: {integrity: sha512-cDAtt1FgyOXY9IshXNUhewcE5b2VMNGo1GIPy+oTJ3HYltu4yJBevnelu/mip+9xkclwosxQeYK1t065bT3A2g==}
+    engines: {node: '>=20.0.0'}
+
+  '@aws-sdk/client-kms@3.1194.0':
+    resolution: {integrity: sha512-csUtgTqmhhwRhj6KYEoYHDO0C9HrKwSA0/r4DAZG8moq2uLowyVxK5mzCMyZvH3LJhPEaSP4i6sDRRpHd1p1zg==}
     engines: {node: '>=20.0.0'}
 
   '@aws-sdk/client-personalize-events@3.1192.0':
@@ -3550,6 +3557,17 @@ snapshots:
       tslib: 2.9.1
 
   '@aws-sdk/client-kinesis@3.1192.0':
+    dependencies:
+      '@aws-sdk/core': 3.982.2
+      '@aws-sdk/credential-provider-node': 3.973.2
+      '@aws-sdk/types': 3.975.2
+      '@smithy/core': 3.43.2
+      '@smithy/fetch-http-handler': 5.8.1
+      '@smithy/node-http-handler': 4.14.2
+      '@smithy/types': 4.21.0
+      tslib: 2.9.1
+
+  '@aws-sdk/client-kms@3.1194.0':
     dependencies:
       '@aws-sdk/core': 3.982.2
       '@aws-sdk/credential-provider-node': 3.973.2

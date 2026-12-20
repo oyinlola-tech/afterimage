@@ -16,8 +16,8 @@ export interface Hasher {
 
 export interface Signer {
   readonly keyId: string;
-  sign(payload: string): string;
-  verify(payload: string, signature: string): boolean;
+  sign(payload: string): string | Promise<string>;
+  verify(payload: string, signature: string): boolean | Promise<boolean>;
 }
 
 export type ProbeRequest = { organizationId: string; connector: Connector; artifact: Artifact };

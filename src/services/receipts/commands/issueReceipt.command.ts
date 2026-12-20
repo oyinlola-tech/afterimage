@@ -56,11 +56,13 @@ export async function issueReceiptCommand(
         completedAt: run.completedAt,
       })),
     });
-    const existing = (await repositories.receipts.findAll(context.organizationId, { deletionId: deletion.id }))
-      .find((receipt) => receipt.payload === payload &&
-        receipt.keyId === dependencies.signer.keyId &&
-        dependencies.signer.verify(payload, receipt.signature));
-    if (existing) return { receipt: existing, replayed: true };
+    const candidates = await repositories.receipts.findAll(context.organizationId, { deletionId: deletion.id });
+    for (const existing of candidates) {
+      if (existing.payload === payload && existing.keyId === dependencies.signer.keyId
+        && await dependencies.signer.verify(payload, existing.signature)) {
+        return { receipt: existing, replayed: true };
+      }
+    }
     const receipt: Receipt = {
       id: dependencies.ids.next(),
       organizationId: context.organizationId,
@@ -68,7 +70,7 @@ export async function issueReceiptCommand(
       version: RECEIPT_VERSION,
       payload,
       digest: dependencies.hasher.digest(payload),
-      signature: dependencies.signer.sign(payload),
+      signature: await dependencies.signer.sign(payload),
       keyId: dependencies.signer.keyId,
       issuedAt,
     };

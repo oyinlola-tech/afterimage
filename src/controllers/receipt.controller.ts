@@ -32,7 +32,7 @@ export async function issueReceiptController(
         receipt: toReceiptView(result.receipt),
         digestValid: hasher.digest(result.receipt.payload) === result.receipt.digest,
         signatureValid: signer.keyId === result.receipt.keyId &&
-          signer.verify(result.receipt.payload, result.receipt.signature),
+          await signer.verify(result.receipt.payload, result.receipt.signature),
       },
       requestId,
     });

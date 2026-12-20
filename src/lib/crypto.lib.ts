@@ -8,16 +8,16 @@ export const sha256Hasher: Hasher = {
   },
 };
 
-export function createLocalHmacSigner(keyId: string, secret: string): Signer {
+export function createLocalHmacSigner(keyId: string, secret: string) {
   if (secret.length < 32) throw invalidSigningKey();
   const sign = (payload: string) => createHmac("sha256", secret).update(payload, "utf8").digest("base64url");
   return {
     keyId,
     sign,
-    verify(payload, signature) {
+    verify(payload: string, signature: string) {
       const expected = Buffer.from(sign(payload));
       const actual = Buffer.from(signature);
       return expected.length === actual.length && timingSafeEqual(expected, actual);
     },
-  };
+  } satisfies Signer;
 }

@@ -62,7 +62,7 @@ export const CONFIGURATION_ERROR_MESSAGES = {
   Database: "Database environment configuration is invalid",
   DeletionQueue: "Deletion queue environment configuration is invalid",
   S3Deletion: "S3 deletion connector environment configuration is invalid",
-  SigningKey: "Local receipt signing requires a 32-character key and is unavailable in production",
+  SigningKey: "Receipt signing configuration is invalid; production requires a KMS key ARN",
 } as const;
 
 export type ErrorDetail = { path: string; message: string };

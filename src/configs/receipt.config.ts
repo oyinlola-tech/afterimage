@@ -3,6 +3,7 @@ import { RuntimeEnvironment } from "../enums";
 import { invalidSigningKey } from "../errors";
 
 const receiptSigningSchema = z.object({
+  RECEIPT_KMS_KEY_ARN: z.string().trim().min(1).optional(),
   RECEIPT_SIGNING_KEY_ID: z.string().trim().min(1).optional(),
   RECEIPT_SIGNING_SECRET: z.string().optional(),
   NODE_ENV: z.enum(RuntimeEnvironment).default(RuntimeEnvironment.Development),
@@ -11,10 +12,14 @@ const receiptSigningSchema = z.object({
 export function loadReceiptSigningConfig(environment: NodeJS.ProcessEnv = process.env) {
   const parsed = receiptSigningSchema.safeParse(environment);
   if (!parsed.success) throw invalidSigningKey();
-  const { RECEIPT_SIGNING_KEY_ID: keyId, RECEIPT_SIGNING_SECRET: secret, NODE_ENV } = parsed.data;
+  const { RECEIPT_KMS_KEY_ARN: kmsKeyArn, RECEIPT_SIGNING_KEY_ID: keyId, RECEIPT_SIGNING_SECRET: secret, NODE_ENV } = parsed.data;
+  if (kmsKeyArn) {
+    if (keyId || secret) throw invalidSigningKey();
+    return { kind: "kms" as const, keyId: kmsKeyArn };
+  }
   if (!keyId && !secret) return null;
   if (!keyId || !secret || secret.length < 32 || NODE_ENV === RuntimeEnvironment.Production) {
     throw invalidSigningKey();
   }
-  return { keyId, secret };
+  return { kind: "local" as const, keyId, secret };
 }

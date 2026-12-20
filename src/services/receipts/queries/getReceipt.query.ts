@@ -22,6 +22,6 @@ export async function getReceiptQuery(
   return {
     receipt,
     digestValid: dependencies.hasher.digest(receipt.payload) === receipt.digest,
-    signatureValid: dependencies.signer.keyId === receipt.keyId && dependencies.signer.verify(receipt.payload, receipt.signature),
+    signatureValid: dependencies.signer.keyId === receipt.keyId && await dependencies.signer.verify(receipt.payload, receipt.signature),
   };
 }

@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { KMSClient } from "@aws-sdk/client-kms";
 import { loadAuthConfig, loadDeletionQueueConfig, loadReceiptSigningConfig, loadS3DeletionConfig } from "../configs";
 import { createPostgresDatabase } from "../databases";
 import {
@@ -6,7 +7,7 @@ import {
   createPostgresOrganizationUnitOfWork,
   createPostgresVerificationUnitOfWork,
 } from "../repositories";
-import { createLocalHmacSigner, sha256Hasher } from "../lib";
+import { createKmsReceiptSigner, createLocalHmacSigner, sha256Hasher } from "../lib";
 import { ConfigurationError } from "../errors";
 import { SystemKind } from "../enums";
 import { createCognitoAuthenticator } from "./cognitoAuthenticator";
@@ -54,7 +55,8 @@ export function createCatalogRouteRuntime() {
     resurrectionUnitOfWork: ports.resurrectionUnitOfWork,
     receiptUnitOfWork: ports.receiptUnitOfWork,
     hasher: sha256Hasher,
-    signer: signing ? createLocalHmacSigner(signing.keyId, signing.secret) : undefined,
+    signer: signing?.kind === "kms" ? createKmsReceiptSigner(signing.keyId, new KMSClient({}))
+      : signing?.kind === "local" ? createLocalHmacSigner(signing.keyId, signing.secret) : undefined,
     ids: { next: randomUUID },
     clock: { now: () => new Date() },
   };
