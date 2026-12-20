@@ -80,6 +80,16 @@ export const artifactRecordSchema = recordArtifactSchema.omit({ embedding: true 
   organizationId: id,
   createdAt: z.string().datetime(),
 });
+export const searchVectorsSchema = z.strictObject({
+  connectorId: id,
+  embedding: z.array(z.number().finite()).min(1).max(CONTROLLED_VECTOR_LIMITS.dimensions)
+    .refine((values) => values.some((value) => value !== 0)),
+  limit: z.number().int().min(1).max(CONTROLLED_VECTOR_LIMITS.results).default(10),
+});
+export const searchVectorsResponseSchema = z.strictObject({
+  data: z.array(z.strictObject({ locator: externalRef, score: z.number().min(-1).max(1) })),
+  requestId: z.string().min(1),
+});
 export const getSourceLineageSchema = z.strictObject({ sourceId: id });
 
 export const requestDeletionSchema = z.strictObject({

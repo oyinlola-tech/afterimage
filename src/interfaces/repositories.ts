@@ -26,6 +26,7 @@ import type {
   IdGenerator,
   Signer,
   SourceProbe,
+  VectorSearchProvider,
 } from "./ports";
 
 export type Filter<T> = Partial<Pick<T, Exclude<keyof T, "organizationId">>>;
@@ -61,6 +62,7 @@ export interface OrganizationUnitOfWork {
 }
 
 export type FeatureRouteDependencies = {
+  vectorSearch?: VectorSearchProvider;
   authenticator: Authenticator;
   memberships: MembershipRepository;
   unitOfWork: CatalogUnitOfWork;

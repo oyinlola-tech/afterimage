@@ -36,6 +36,7 @@ export function createCatalogRouteRuntime() {
     memberships: ports.memberships,
     organizationUnitOfWork: createPostgresOrganizationUnitOfWork(database),
     unitOfWork: ports.unitOfWork,
+    vectorSearch: controlled,
     deletionUnitOfWork: ports.deletionUnitOfWork,
     deletionExecutionUnitOfWork: ports.deletionExecutionUnitOfWork,
     deletionJobPublisher: readDeletionJobPublisher(),

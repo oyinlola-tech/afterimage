@@ -72,6 +72,7 @@ export const API_PATHS = {
   projects: `${API_V1_PREFIX}/projects`,
   connectors: `${API_V1_PREFIX}/connectors`,
   artifacts: `${API_V1_PREFIX}/artifacts`,
+  vectorSearch: `${API_V1_PREFIX}/vector-search`,
   lineage: `${API_V1_PREFIX}/lineage`,
   deletions: `${API_V1_PREFIX}/deletions`,
   deletionScope: `${API_V1_PREFIX}/deletion-scope`,

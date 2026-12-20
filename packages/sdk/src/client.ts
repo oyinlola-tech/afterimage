@@ -12,6 +12,8 @@ import {
   sourceResponseSchema,
   sourceLineageResponseSchema,
   setLegalHoldSchema,
+  searchVectorsSchema,
+  searchVectorsResponseSchema,
 } from "@afterimage/contracts";
 import type {
   AuditEventListResponse,
@@ -26,6 +28,8 @@ import type {
   ListSourcesInput,
   RegisterConnectorInput,
   RecordArtifactInput,
+  SearchVectorsInput,
+  SearchVectorsResponse,
   ListTombstonesInput,
   DeletionResponse,
   DeletionExecutionResponse,
@@ -143,6 +147,16 @@ export class AfterimageClient extends ApiTransport {
       body: JSON.stringify(request),
     });
     return artifactResponseSchema.parse(response);
+  }
+
+  async searchVectors(input: SearchVectorsInput): Promise<SearchVectorsResponse> {
+    const request = searchVectorsSchema.parse(input);
+    const path = API_PATHS.vectorSearch.slice(API_V1_PREFIX.length);
+    const response = await this.request<unknown>(path, {
+      method: API_METHODS.Post,
+      body: JSON.stringify(request),
+    });
+    return searchVectorsResponseSchema.parse(response);
   }
 
   async getSourceLineage(input: GetSourceLineageInput): Promise<SourceLineageResponse> {

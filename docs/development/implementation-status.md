@@ -124,3 +124,5 @@ Do not mark an item complete based only on documentation or a local preview. The
 - Added bounded cosine ranking and a scoped controlled vector search adapter with deterministic ties and synthetic unit cases. Verification still checks exact locator presence; no semantic probe input or ingestion API is wired. GitHub checks remain pending.
 
 - Artifact registration now accepts an optional nonzero embedding for the controlled vector connector and stores it in the same tenant-scoped transaction as lineage. Embeddings are excluded from response schemas. Vector query exposure and semantic verification remain pending; CI and database behavior remain unverified.
+
+- Added authenticated POST /api/v1/vector-search and shared SDK support for ranked controlled index searches. The endpoint requires verification permission and a scoped controlled connector; it returns locators and scores. Runtime and CI verification remain pending.

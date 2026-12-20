@@ -30,6 +30,7 @@ export function createControlledRetrievalConnector(database: PostgresDatabase): 
   deletionRegistry: DeletionConnectorRegistry;
   connectorProbe: ConnectorProbe;
   sourceProbe: SourceProbe;
+  search(organizationId: string, connector: Connector, query: readonly number[], limit: number): Promise<VectorMatch[]>;
   search: (organizationId: string, connector: Connector, query: readonly number[], limit: number) => Promise<VectorMatch[]>;
 } {
   async function observe(request: ProbeRequest): Promise<ObservationOutcome> {

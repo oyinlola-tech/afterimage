@@ -509,6 +509,52 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/ErrorResponse' }
+  /api/v1/vector-search:
+    post:
+      operationId: searchVectors
+      summary: Search a controlled vector connector
+      description: Requires verification permission and a controlled vector connector. Returns ranked locators and cosine scores. Searches at most 2000 records.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: x-afterimage-organization
+          in: header
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [connectorId, embedding]
+              properties:
+                connectorId: { type: string, format: uuid }
+                embedding: { type: array, minItems: 1, maxItems: 1536, items: { type: number } }
+                limit: { type: integer, minimum: 1, maximum: 100, default: 10 }
+      responses:
+        '200':
+          description: Ranked locators and scores.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data, requestId]
+                properties:
+                  requestId: { type: string }
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      required: [locator, score]
+                      properties:
+                        locator: { type: string }
+                        score: { type: number, minimum: -1, maximum: 1 }
+        '400': { description: Invalid query or unsupported connector. }
+        '403': { description: Permission denied. }
+        '404': { description: Connector not found in the organization. }
+        '503': { description: Vector provider unavailable. }
   /api/v1/artifacts:
     post:
       operationId: recordArtifact

@@ -25,6 +25,10 @@ export type ProbeRequest = { organizationId: string; connector: Connector; artif
 export interface ConnectorProbe {
   observe(request: ProbeRequest): Promise<ObservationOutcome>;
 }
+export interface VectorSearchProvider {
+  search(organizationId: string, connector: Connector, embedding: readonly number[], limit: number):
+    Promise<{ locator: string; score: number }[]>;
+}
 
 export interface ArtifactDeletionConnector {
   deleteArtifact(request: ProbeRequest & { attemptNumber: number; idempotencyKey: string }): Promise<DeletionAttemptResult>;
