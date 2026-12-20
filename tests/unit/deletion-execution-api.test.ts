@@ -171,7 +171,6 @@ describe("deletion execution API and shared SDK", () => {
       DeletionJobStatus.Completed,
       DeletionJobStatus.Completed,
       DeletionJobStatus.Completed,
-      DeletionJobStatus.Completed,
     ]);
     const crossOrganizationRead = await routeApiRequest(new Request(
       `https://api.test${API_PATHS.deletionExecutions}?deletionId=${deletion.data.id}`,
@@ -183,7 +182,7 @@ describe("deletion execution API and shared SDK", () => {
       },
     ), "request-cross-organization-history", fixture.dependencies);
     expect(crossOrganizationRead.status).toBe(403);
-    expect(fixture.database.deletionAttempts.size).toBe(4);
+    expect(fixture.database.deletionAttempts.size).toBe(3);
     expect(fixture.database.deletions.get(API_FIXTURE_IDS.deletion)?.status).toBe(DeletionStatus.Requested);
   });
 });

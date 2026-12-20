@@ -15,9 +15,6 @@ export async function readJsonBody(request: Request): Promise<unknown> {
 }
 
 export function writeErrorResponse(error: unknown, requestId: string): Response {
-  if (process.env.VITEST && !(error instanceof Error && error.name === "AppError")) {
-    console.error(error);
-  }
   const appError = isAppError(error)
     ? error
     : requestFailed();
