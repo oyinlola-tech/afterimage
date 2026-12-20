@@ -8,6 +8,7 @@ import {
   checkConnectorController,
   getSourceLineageController,
   listProjectsController,
+  getProjectController,
   listSourcesController,
   registerSourceController,
   registerConnectorController,
@@ -64,7 +65,9 @@ export async function routeApiRequest(
     return previewDeletionScopeController(request, requestId, dependencies);
   }
   if (request.method === API_METHODS.Get && url.pathname === API_PATHS.projects && dependencies) {
-    return listProjectsController(request, requestId, dependencies);
+    return url.searchParams.has("projectId")
+      ? getProjectController(request, requestId, dependencies)
+      : listProjectsController(request, requestId, dependencies);
   }
   if (request.method === API_METHODS.Get && url.pathname === API_PATHS.connectors && dependencies) {
     return listConnectorsController(request, requestId, dependencies);

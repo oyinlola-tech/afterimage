@@ -3,7 +3,7 @@ export { getIdentityController } from "./identity.controller";
 export { registerSourceController } from "./source.controller";
 export { listSourcesController } from "./sourceList.controller";
 export { setSourceLegalHoldController } from "./sourceLegalHold.controller";
-export { createProjectController, listProjectsController } from "./project.controller";
+export { createProjectController, listProjectsController, getProjectController } from "./project.controller";
 export { listConnectorsController, registerConnectorController } from "./connector.controller";
 export { searchVectorsController } from "./vectorSearch.controller";
 export { checkConnectorController } from "./connectorHealth.controller";

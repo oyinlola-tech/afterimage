@@ -364,13 +364,17 @@ paths:
   /api/v1/projects:
     get:
       operationId: listProjects
-      summary: List projects in the selected organization
+      summary: List projects or inspect one by projectId
       security:
         - bearerAuth: []
       parameters:
         - name: x-afterimage-organization
           in: header
           required: true
+          schema: { type: string, format: uuid }
+        - name: projectId
+          in: query
+          required: false
           schema: { type: string, format: uuid }
         - name: limit
           in: query
@@ -385,7 +389,10 @@ paths:
           description: A page of projects visible to the authenticated organization member.
           content:
             application/json:
-              schema: { $ref: '#/components/schemas/ProjectListResponse' }
+              schema:
+                oneOf:
+                  - $ref: '#/components/schemas/ProjectListResponse'
+                  - $ref: '#/components/schemas/ProjectResponse'
         '401':
           description: Authentication is missing or invalid.
           content:

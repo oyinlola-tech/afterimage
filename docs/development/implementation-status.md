@@ -138,3 +138,5 @@ Do not mark an item complete based only on documentation or a local preview. The
 - Added authenticated identity lookup and CLI whoami through the shared SDK. The server returns the selected organization membership and role. GitHub validation remains pending.
 
 - Added connector health checks via API, SDK and CLI. Controlled PostgreSQL checks table access; allowlisted S3 checks bucket versioning metadata access. Unsupported connectors are reported explicitly. These checks do not establish deletion or retrieval. Runtime and CI remain unverified.
+
+- Added tenant-scoped project inspection via GET /api/v1/projects?projectId=, shared SDK getProject and CLI project inspect. GitHub checks remain unverified.

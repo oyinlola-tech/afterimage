@@ -3,15 +3,24 @@ import {
   API_PATHS,
   API_V1_PREFIX,
   createProjectSchema,
+  getProjectSchema,
   listProjectsSchema,
   projectListResponseSchema,
   projectResponseSchema,
   type CreateProjectInput,
+  type GetProjectInput,
   type ListProjectsInput,
   type ProjectListResponse,
   type ProjectResponse,
 } from "@afterimage/contracts";
 import type { ApiTransport } from "./clientTransport";
+
+export async function getProject(client: ApiTransport, input: GetProjectInput): Promise<ProjectResponse> {
+  const parsed = getProjectSchema.parse(input);
+  const query = new URLSearchParams({ projectId: parsed.projectId });
+  const path = `${API_PATHS.projects.slice(API_V1_PREFIX.length)}?${query}`;
+  return projectResponseSchema.parse(await client.request<unknown>(path));
+}
 
 export async function createProject(
   client: ApiTransport,

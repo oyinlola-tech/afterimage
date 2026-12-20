@@ -25,6 +25,7 @@ export const identityResponseSchema = z.strictObject({
   }),
   requestId: z.string().min(1),
 });
+export const getProjectSchema = z.strictObject({ projectId: z.uuid() });
 export const checkConnectorSchema = z.strictObject({ connectorId: z.uuid() });
 export const connectorHealthResponseSchema = z.strictObject({
   data: z.strictObject({

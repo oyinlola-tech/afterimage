@@ -60,6 +60,7 @@ import type {
   CheckResurrectionResponse,
   ResolveResurrectionInput,
   CreateProjectInput,
+  GetProjectInput,
   ListProjectsInput,
   ProjectListResponse,
   ProjectResponse,
@@ -79,7 +80,7 @@ import { ApiTransport, type ClientOptions } from "./clientTransport";
 import { createOrganization, listOrganizations } from "./organizationClient";
 import { listAuditEvents } from "./auditClient";
 import { listTombstones } from "./tombstoneClient";
-import { createProject as createProjectRequest, listProjects as listProjectsRequest } from "./projectClient";
+import { createProject as createProjectRequest, getProject as getProjectRequest, listProjects as listProjectsRequest } from "./projectClient";
 import {
   checkResurrections as checkResurrectionsRequest,
   resolveResurrection as resolveResurrectionRequest,
@@ -122,6 +123,9 @@ export class AfterimageClient extends ApiTransport {
   }
   createProject(input: CreateProjectInput): Promise<ProjectResponse> {
     return createProjectRequest(this, input);
+  }
+  getProject(input: GetProjectInput): Promise<ProjectResponse> {
+    return getProjectRequest(this, input);
   }
 
   listProjects(input: ListProjectsInput = {}): Promise<ProjectListResponse> {

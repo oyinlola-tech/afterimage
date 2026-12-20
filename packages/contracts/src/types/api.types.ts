@@ -14,6 +14,7 @@ import type {
 import type * as schemas from "../schemas";
 
 export type IdentityResponse = z.infer<typeof schemas.identityResponseSchema>;
+export type GetProjectInput = z.infer<typeof schemas.getProjectSchema>;
 export type CheckConnectorInput = z.infer<typeof schemas.checkConnectorSchema>;
 export type ConnectorHealthResponse = z.infer<typeof schemas.connectorHealthResponseSchema>;
 export type CreateOrganizationInput = z.infer<typeof schemas.createOrganizationSchema>;

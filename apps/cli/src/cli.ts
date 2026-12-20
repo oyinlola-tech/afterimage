@@ -16,6 +16,7 @@ import {
   whoami,
   listConnectors,
   listProjects,
+  inspectProject,
   listResurrections,
   resolveResurrection,
   listSources,
@@ -229,6 +230,10 @@ receiptCommand.command("download <receipt-id>")
   .requiredOption("--output <path>", "New file path for the receipt JSON")
   .action(downloadReceipt);
 const projectCommand = program.command("project").description("Manage projects in the selected organization");
+projectCommand.command("inspect <project-id>")
+  .description("Inspect a project in the selected organization")
+  .option("--json", "Print machine-readable JSON")
+  .action(inspectProject);
 projectCommand.command("list")
   .description("List projects")
   .option("--limit <number>", `Page size (1-${LIMITS.pageSizeMax})`)
