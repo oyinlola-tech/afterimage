@@ -44,6 +44,7 @@ export const Permission = {
   ReceiptRead: "receipt:read",
   ResurrectionRead: "resurrection:read",
   ResurrectionCheck: "resurrection:check",
+  ResurrectionResolve: "resurrection:resolve",
   AuditRead: "audit:read",
 } as const;
 export type Permission = (typeof Permission)[keyof typeof Permission];
@@ -168,6 +169,13 @@ export type VerificationStatus = (typeof VerificationStatus)[keyof typeof Verifi
 export const ResurrectionDisposition = { Detected: "detected" } as const;
 export type ResurrectionDisposition =
   (typeof ResurrectionDisposition)[keyof typeof ResurrectionDisposition];
+export const ResurrectionResolution = {
+  ConfirmedBlocked: "confirmed_blocked",
+  RemovedExternally: "removed_externally",
+  FalsePositive: "false_positive",
+  AcceptedRisk: "accepted_risk",
+} as const;
+export type ResurrectionResolution = (typeof ResurrectionResolution)[keyof typeof ResurrectionResolution];
 
 export const AuditAction = {
   OrganizationCreated: "organization.created",
@@ -184,5 +192,6 @@ export const AuditAction = {
   VerificationCompleted: "verification.completed",
   ReceiptIssued: "receipt.issued",
   ResurrectionDetected: "resurrection.detected",
+  ResurrectionResolved: "resurrection.resolved",
 } as const;
 export type AuditAction = (typeof AuditAction)[keyof typeof AuditAction];

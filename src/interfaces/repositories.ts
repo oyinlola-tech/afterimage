@@ -149,7 +149,7 @@ export interface DeletionExecutionUnitOfWork {
 export type ResurrectionRepositories = {
   projects: Pick<TenantRepository<Project>, "findById">;
   tombstones: Pick<TenantRepository<Tombstone>, "findAll">;
-  resurrectionEvents: Pick<TenantRepository<ResurrectionEvent>, "insert" | "list">;
+  resurrectionEvents: Pick<TenantRepository<ResurrectionEvent>, "insert" | "update" | "findById" | "list">;
   auditEvents: Pick<TenantRepository<AuditEvent>, "insert">;
 };
 

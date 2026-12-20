@@ -8,7 +8,7 @@ export { recordArtifactController, getSourceLineageController } from "./lineage.
 export { requestDeletionController, getDeletionController } from "./deletion.controller";
 export { previewDeletionScopeController } from "./deletionScope.controller";
 export { listDeletionsController } from "./deletionList.controller";
-export { checkResurrectionsController, listResurrectionEventsController } from "./resurrection.controller";
+export { checkResurrectionsController, listResurrectionEventsController, resolveResurrectionController } from "./resurrection.controller";
 export { getReceiptController, issueReceiptController } from "./receipt.controller";
 export { executeDeletionController, getDeletionExecutionController } from "./deletionExecution.controller";
 export { getVerificationRunController, listVerificationRunsController, runVerificationController } from "./verification.controller";

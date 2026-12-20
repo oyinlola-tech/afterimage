@@ -6,6 +6,7 @@ import type {
   ObservationOutcome,
   Role,
   ResurrectionDisposition,
+  ResurrectionResolution,
   SystemKind,
   ConnectorCapability,
   VerificationStatus,
@@ -47,6 +48,7 @@ export type ReceiptPayload = z.infer<typeof schemas.receiptPayloadSchema>;
 export type SetLegalHoldInput = z.infer<typeof schemas.setLegalHoldSchema>;
 export type CheckResurrectionInput = z.infer<typeof schemas.checkResurrectionSchema>;
 export type ListResurrectionEventsInput = z.input<typeof schemas.listResurrectionEventsSchema>;
+export type ResolveResurrectionInput = z.infer<typeof schemas.resolveResurrectionSchema>;
 export type IdParamInput = z.infer<typeof schemas.idParamSchema>;
 export type PageInput = z.infer<typeof schemas.pageSchema>;
 export type ApiStatus = z.infer<typeof schemas.apiStatusSchema>;
@@ -142,5 +144,7 @@ export type ResurrectionView = {
   tombstoneId: string;
   disposition: ResurrectionDisposition;
   detectedAt: string;
+  resolution: ResurrectionResolution | null;
+  resolvedAt: string | null;
 };
 export type AuditEventView = z.infer<typeof schemas.auditEventViewSchema>;

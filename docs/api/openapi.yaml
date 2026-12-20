@@ -998,6 +998,40 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/ErrorResponse' }
   /api/v1/resurrections:
+    put:
+      operationId: resolveResurrection
+      summary: Record an administrator's classification of a detected event
+      description: Records an operator classification; it does not execute or verify external remediation.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: x-afterimage-organization
+          in: header
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [eventId, resolution]
+              properties:
+                eventId: { type: string, format: uuid }
+                resolution: { type: string, enum: [confirmed_blocked, removed_externally, false_positive, accepted_risk] }
+      responses:
+        '200':
+          description: Recorded resolution.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ResurrectionCheckResponse' }
+        '403':
+          description: Resolution permission denied.
+        '404':
+          description: Event not found in the organization.
+        '409':
+          description: Event already resolved.
     post:
       operationId: checkResurrections
       summary: Compare observed fingerprints with project tombstones
@@ -1734,7 +1768,7 @@ components:
     ResurrectionView:
       type: object
       additionalProperties: false
-      required: [id, projectId, sourceId, tombstoneId, disposition, detectedAt]
+      required: [id, projectId, sourceId, tombstoneId, disposition, detectedAt, resolution, resolvedAt]
       properties:
         id: { type: string, format: uuid }
         projectId: { type: string, format: uuid }
@@ -1742,6 +1776,10 @@ components:
         tombstoneId: { type: string, format: uuid }
         disposition: { type: string, enum: [detected] }
         detectedAt: { type: string, format: date-time }
+        resolution:
+          type: [string, 'null']
+          enum: [confirmed_blocked, removed_externally, false_positive, accepted_risk, null]
+        resolvedAt: { type: [string, 'null'], format: date-time }
     ResurrectionCheckResponse:
       type: object
       additionalProperties: false

@@ -45,6 +45,8 @@ export async function registerSourceCommand(
           fingerprintDigest,
           disposition: ResurrectionDisposition.Detected,
           detectedAt,
+          resolution: null,
+          resolvedAt: null,
         });
         await repositories.auditEvents.insert({
           id: dependencies.ids.next(),

@@ -46,6 +46,8 @@ export async function recordArtifactCommand(
           fingerprintDigest: tombstone.fingerprintDigest.toLowerCase(),
           disposition: ResurrectionDisposition.Detected,
           detectedAt,
+          resolution: null,
+          resolvedAt: null,
         });
         await repositories.auditEvents.insert({
           id: dependencies.ids.next(),

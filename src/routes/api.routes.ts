@@ -14,6 +14,7 @@ import {
   requestDeletionController,
   checkResurrectionsController,
   listResurrectionEventsController,
+  resolveResurrectionController,
   getReceiptController,
   issueReceiptController,
   executeDeletionController,
@@ -93,6 +94,9 @@ export async function routeApiRequest(
   }
   if (request.method === API_METHODS.Post && url.pathname === API_PATHS.resurrections && dependencies) {
     return checkResurrectionsController(request, requestId, dependencies);
+  }
+  if (request.method === API_METHODS.Put && url.pathname === API_PATHS.resurrections && dependencies) {
+    return resolveResurrectionController(request, requestId, dependencies);
   }
   if (request.method === API_METHODS.Get && url.pathname === API_PATHS.receipts && dependencies) {
     return getReceiptController(request, requestId, dependencies);

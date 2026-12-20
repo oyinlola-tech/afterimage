@@ -100,6 +100,7 @@ export const verificationResults = pgTable("verification_results", {
 export const resurrectionEvents = pgTable("resurrection_events", {
   id: id(), organizationId: tenantId(), projectId: uuid("project_id").notNull(), tombstoneId: uuid("tombstone_id").notNull(),
   fingerprintDigest: text("fingerprint_digest").notNull(), disposition: text("disposition").notNull(), detectedAt: created(),
+  resolution: text("resolution"),
   resolvedAt: timestamp("resolved_at", { withTimezone: true }),
 }, (table) => [
   unique().on(table.organizationId, table.id), index().on(table.organizationId, table.detectedAt),

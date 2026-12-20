@@ -48,6 +48,7 @@ import type {
   ListVerificationRunsInput,
   ResurrectionListResponse,
   CheckResurrectionResponse,
+  ResolveResurrectionInput,
   CreateProjectInput,
   ListProjectsInput,
   ProjectListResponse,
@@ -71,6 +72,7 @@ import { listTombstones } from "./tombstoneClient";
 import { createProject as createProjectRequest, listProjects as listProjectsRequest } from "./projectClient";
 import {
   checkResurrections as checkResurrectionsRequest,
+  resolveResurrection as resolveResurrectionRequest,
   executeDeletion as executeDeletionRequest,
   getDeletionExecution as getDeletionExecutionRequest,
   getDeletion as getDeletionRequest,
@@ -195,6 +197,10 @@ export class AfterimageClient extends ApiTransport {
 
   checkResurrections(input: CheckResurrectionInput): Promise<CheckResurrectionResponse> {
     return checkResurrectionsRequest(this, input);
+  }
+
+  resolveResurrection(input: ResolveResurrectionInput): Promise<CheckResurrectionResponse> {
+    return resolveResurrectionRequest(this, input);
   }
 
   listResurrections(input: ListResurrectionEventsInput): Promise<ResurrectionListResponse> {

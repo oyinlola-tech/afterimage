@@ -26,6 +26,7 @@ const administer = [
   Permission.ConnectorManage,
   Permission.SourceHoldManage,
   Permission.AuditRead,
+  Permission.ResurrectionResolve,
 ];
 
 export const ROLE_PERMISSIONS: Readonly<Record<Role, readonly Permission[]>> = {

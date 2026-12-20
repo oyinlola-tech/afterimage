@@ -43,6 +43,7 @@ export const ERROR_MESSAGES = {
   DeletionRetryScopeInvalid: "Retry scopes must belong to the deletion request",
   DeletionRetryNotAllowed: "Only the latest failed, retained, or unsupported scope attempt can be retried",
   DeletionQueueUnavailable: "Deletion work could not be dispatched; retry with the same idempotency key",
+  ResurrectionAlreadyResolved: "Resurrection event has already been resolved",
   VerificationScopeMissingIdentity: "Verification scope must include the source identity",
   VerificationScopeTooLarge: "Verification scope exceeds the configured maximum",
   ArtifactProjectMismatch: "Source, connector, and project must share the same tenant and project",

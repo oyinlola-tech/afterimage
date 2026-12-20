@@ -10,6 +10,7 @@ import type {
   ObservationOutcome,
   Role,
   ResurrectionDisposition,
+  ResurrectionResolution,
   RetryState,
   SystemKind,
   ConnectorCapability,
@@ -129,6 +130,8 @@ export type ResurrectionEvent = TenantRecord & {
   fingerprintDigest: string;
   disposition: ResurrectionDisposition;
   detectedAt: string;
+  resolution: ResurrectionResolution | null;
+  resolvedAt: string | null;
 };
 
 export type Receipt = TenantRecord & {

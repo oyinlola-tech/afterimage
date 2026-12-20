@@ -6,8 +6,8 @@ import {
 import type { ResurrectionEvent } from "../models";
 import { resolveTenantContextMiddleware } from "../middlewares/resolveTenantContext.middleware";
 import type { FeatureRouteDependencies } from "../interfaces";
-import { detectResurrectionsCommand, listResurrectionEventsQuery } from "../services/resurrection";
-import { listResurrectionEventsSchema, parseInput } from "../validators";
+import { detectResurrectionsCommand, listResurrectionEventsQuery, resolveResurrectionCommand } from "../services/resurrection";
+import { listResurrectionEventsSchema, parseInput, resolveResurrectionSchema } from "../validators";
 import { readJsonBody, writeErrorResponse } from "./http.controller";
 
 export async function checkResurrectionsController(
@@ -69,6 +69,33 @@ export async function listResurrectionEventsController(
   }
 }
 
+export async function resolveResurrectionController(
+  request: Request,
+  requestId: string,
+  dependencies: FeatureRouteDependencies,
+): Promise<Response> {
+  try {
+    const context = await resolveTenantContextMiddleware(request.headers, {
+      authenticator: dependencies.authenticator,
+      memberships: dependencies.memberships,
+      ids: { next: () => requestId },
+    });
+    const input = parseInput(resolveResurrectionSchema, await readJsonBody(request));
+    const event = await resolveResurrectionCommand(context, input, {
+      unitOfWork: dependencies.resurrectionUnitOfWork,
+      ids: dependencies.ids,
+      clock: dependencies.clock,
+    });
+    const response = resurrectionCheckResponseSchema.parse({
+      data: { items: [toResurrectionView(event)] },
+      requestId,
+    });
+    return Response.json(response, { headers: { [HEADERS.requestId]: requestId } });
+  } catch (error) {
+    return writeErrorResponse(error, requestId);
+  }
+}
+
 function toResurrectionView(event: ResurrectionEvent) {
   return {
     id: event.id,
@@ -77,5 +104,7 @@ function toResurrectionView(event: ResurrectionEvent) {
     tombstoneId: event.tombstoneId,
     disposition: event.disposition,
     detectedAt: event.detectedAt,
+    resolution: event.resolution,
+    resolvedAt: event.resolvedAt,
   };
 }

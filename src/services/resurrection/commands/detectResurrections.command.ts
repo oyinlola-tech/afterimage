@@ -45,6 +45,8 @@ export async function detectResurrectionsCommand(
         fingerprintDigest: match.fingerprintDigest,
         disposition: ResurrectionDisposition.Detected,
         detectedAt,
+        resolution: null,
+        resolvedAt: null,
       }];
     });
     for (const event of events) {

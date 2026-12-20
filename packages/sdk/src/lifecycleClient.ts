@@ -19,6 +19,7 @@ import {
   listVerificationRunsSchema,
   receiptIntegrityResponseSchema,
   requestDeletionSchema,
+  resolveResurrectionSchema,
   previewDeletionScopeSchema,
   resurrectionCheckResponseSchema,
   resurrectionListResponseSchema,
@@ -43,6 +44,7 @@ import {
   type ListDeletionsInput,
   type ReceiptIntegrityResponse,
   type RequestDeletionInput,
+  type ResolveResurrectionInput,
   type PreviewDeletionScopeInput,
   type ResurrectionListResponse,
   type VerificationRunListResponse,
@@ -179,4 +181,17 @@ export async function listResurrections(client: ApiTransport, input: ListResurre
   });
   const path = `${API_PATHS.resurrections.slice(API_V1_PREFIX.length)}?${query}`;
   return resurrectionListResponseSchema.parse(await client.request<unknown>(path));
+}
+
+export async function resolveResurrection(
+  client: ApiTransport,
+  input: ResolveResurrectionInput,
+): Promise<CheckResurrectionResponse> {
+  const request = resolveResurrectionSchema.parse(input);
+  const path = API_PATHS.resurrections.slice(API_V1_PREFIX.length);
+  const response = await client.request<unknown>(path, {
+    method: API_METHODS.Put,
+    body: JSON.stringify(request),
+  });
+  return resurrectionCheckResponseSchema.parse(response);
 }
