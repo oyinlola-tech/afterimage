@@ -6,6 +6,7 @@ export { setSourceLegalHoldController } from "./sourceLegalHold.controller";
 export { createProjectController, listProjectsController } from "./project.controller";
 export { listConnectorsController, registerConnectorController } from "./connector.controller";
 export { searchVectorsController } from "./vectorSearch.controller";
+export { checkConnectorController } from "./connectorHealth.controller";
 export { recordArtifactController, getSourceLineageController } from "./lineage.controller";
 export { requestDeletionController, getDeletionController } from "./deletion.controller";
 export { previewDeletionScopeController } from "./deletionScope.controller";

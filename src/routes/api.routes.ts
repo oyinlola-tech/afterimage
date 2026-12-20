@@ -5,6 +5,7 @@ import {
   getIdentityController,
   listConnectorsController,
   searchVectorsController,
+  checkConnectorController,
   getSourceLineageController,
   listProjectsController,
   listSourcesController,
@@ -70,6 +71,9 @@ export async function routeApiRequest(
   }
   if (request.method === API_METHODS.Post && url.pathname === API_PATHS.vectorSearch && dependencies) {
     return searchVectorsController(request, requestId, dependencies);
+  }
+  if (request.method === API_METHODS.Post && url.pathname === API_PATHS.connectorHealth && dependencies) {
+    return checkConnectorController(request, requestId, dependencies);
   }
   if (request.method === API_METHODS.Get && url.pathname === API_PATHS.lineage && dependencies) {
     return getSourceLineageController(request, requestId, dependencies);

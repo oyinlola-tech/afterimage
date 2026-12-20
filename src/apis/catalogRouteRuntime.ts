@@ -15,6 +15,7 @@ import {
   createS3ObjectStoreClient,
   createS3VerificationProbes,
   createControlledRetrievalConnector,
+  createConnectorHealthProvider,
 } from "../connectors";
 import { createSqsDeletionJobPublisher } from "../queues";
 
@@ -38,6 +39,7 @@ export function createCatalogRouteRuntime() {
     organizationUnitOfWork: createPostgresOrganizationUnitOfWork(database),
     unitOfWork: ports.unitOfWork,
     vectorSearch: controlled,
+    connectorHealth: createConnectorHealthProvider(database, s3Client, s3Configuration.allowedBuckets),
     deletionUnitOfWork: ports.deletionUnitOfWork,
     deletionExecutionUnitOfWork: ports.deletionExecutionUnitOfWork,
     deletionJobPublisher: readDeletionJobPublisher(),

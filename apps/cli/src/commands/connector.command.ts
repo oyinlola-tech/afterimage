@@ -1,10 +1,21 @@
-import { ConnectorCapability, LIMITS, SystemKind, connectorCapabilitySchema, systemKindSchema } from "@afterimage/contracts";
+import { ConnectorCapability, ConnectorHealth, LIMITS, SystemKind, connectorCapabilitySchema, systemKindSchema } from "@afterimage/contracts";
 import { createAuthenticatedClient } from "../lib/apiClient";
 import { CLI_ERROR_CODES, CLI_ERROR_MESSAGES, throwCliError } from "../errors";
 
 type ListOptions = { projectId?: string; limit?: string; offset?: string; json?: boolean };
 type CreateOptions = { projectId?: string; name: string; kind: string; endpointRef: string; capability?: string[]; json?: boolean };
 type InspectOptions = { projectId?: string; json?: boolean };
+
+export async function testConnector(connectorId: string, options: { json?: boolean }): Promise<void> {
+  const { client } = await createAuthenticatedClient();
+  const response = await client.checkConnector({ connectorId });
+  if (response.data.status !== ConnectorHealth.Reachable) process.exitCode = 1;
+  if (options.json) {
+    console.log(JSON.stringify(response));
+    return;
+  }
+  console.log(`Connector ${connectorId}: ${response.data.status} (${response.data.checkedAt})`);
+}
 
 export async function inspectConnector(connectorId: string, options: InspectOptions): Promise<void> {
   const { client, config } = await createAuthenticatedClient();

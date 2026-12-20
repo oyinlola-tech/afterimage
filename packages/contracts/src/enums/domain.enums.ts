@@ -58,6 +58,8 @@ export const SystemKind = {
   Simulation: "simulation",
 } as const;
 export type SystemKind = (typeof SystemKind)[keyof typeof SystemKind];
+export const ConnectorHealth = { Reachable: "reachable", Unavailable: "unavailable", Unsupported: "unsupported" } as const;
+export type ConnectorHealth = (typeof ConnectorHealth)[keyof typeof ConnectorHealth];
 
 export const ConnectorCapability = {
   Connect: "connect",

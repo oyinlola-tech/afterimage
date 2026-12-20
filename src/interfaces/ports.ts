@@ -1,4 +1,4 @@
-import type { DeletionAttemptResult, DomainEventName, ObservationOutcome, S3VersioningStatus } from "../enums";
+import type { ConnectorHealth, DeletionAttemptResult, DomainEventName, ObservationOutcome, S3VersioningStatus } from "../enums";
 import type { Artifact, Connector, Source } from "../models";
 import type { DeletionJobMessage } from "@afterimage/contracts";
 
@@ -28,6 +28,9 @@ export interface ConnectorProbe {
 export interface VectorSearchProvider {
   search(organizationId: string, connector: Connector, embedding: readonly number[], limit: number):
     Promise<{ locator: string; score: number }[]>;
+}
+export interface ConnectorHealthProvider {
+  check(organizationId: string, connector: Connector): Promise<ConnectorHealth>;
 }
 
 export interface ArtifactDeletionConnector {

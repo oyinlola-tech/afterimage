@@ -72,6 +72,7 @@ export const API_PATHS = {
   sourceLegalHold: `${API_V1_PREFIX}/sources/legal-hold`,
   projects: `${API_V1_PREFIX}/projects`,
   connectors: `${API_V1_PREFIX}/connectors`,
+  connectorHealth: `${API_V1_PREFIX}/connector-health`,
   artifacts: `${API_V1_PREFIX}/artifacts`,
   vectorSearch: `${API_V1_PREFIX}/vector-search`,
   lineage: `${API_V1_PREFIX}/lineage`,

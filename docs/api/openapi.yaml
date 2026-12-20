@@ -437,6 +437,47 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/ErrorResponse' }
+  /api/v1/connector-health:
+    post:
+      operationId: checkConnector
+      summary: Check a declared connector health capability
+      description: Checks controlled PostgreSQL table access or allowlisted S3 bucket versioning metadata access. Reachability does not prove deletion or retrieval.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: x-afterimage-organization
+          in: header
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [connectorId]
+              additionalProperties: false
+              properties:
+                connectorId: { type: string, format: uuid }
+      responses:
+        '200':
+          description: Scoped health result.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data, requestId]
+                properties:
+                  requestId: { type: string }
+                  data:
+                    type: object
+                    required: [connectorId, status, checkedAt]
+                    properties:
+                      connectorId: { type: string, format: uuid }
+                      status: { type: string, enum: [reachable, unavailable, unsupported] }
+                      checkedAt: { type: string, format: date-time }
+        '403': { description: Permission denied. }
+        '404': { description: Connector not found. }
   /api/v1/connectors:
     get:
       operationId: listConnectors

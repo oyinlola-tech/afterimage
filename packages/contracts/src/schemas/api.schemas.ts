@@ -14,6 +14,7 @@ import {
   Role,
   SystemKind,
   ConnectorCapability,
+  ConnectorHealth,
 } from "../enums";
 
 export const identityResponseSchema = z.strictObject({
@@ -21,6 +22,15 @@ export const identityResponseSchema = z.strictObject({
     subject: z.string().min(1),
     organizationId: z.uuid(),
     role: z.enum(Role),
+  }),
+  requestId: z.string().min(1),
+});
+export const checkConnectorSchema = z.strictObject({ connectorId: z.uuid() });
+export const connectorHealthResponseSchema = z.strictObject({
+  data: z.strictObject({
+    connectorId: z.uuid(),
+    status: z.enum(ConnectorHealth),
+    checkedAt: z.string().datetime(),
   }),
   requestId: z.string().min(1),
 });

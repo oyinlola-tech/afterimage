@@ -7,6 +7,7 @@ import {
   connectorCapabilities,
   createConnector,
   inspectConnector,
+  testConnector,
   createProject,
   checkResurrections,
   initializeProject,
@@ -140,6 +141,10 @@ sourceCommand.command("legal-hold <source-id>")
     json: options.json,
   }));
 const connectorCommand = program.command("connectors").description("Manage configured connector inventory");
+connectorCommand.command("test <connector-id>")
+  .description("Check the configured connector's supported health probe")
+  .option("--json", "Print machine-readable JSON")
+  .action(testConnector);
 connectorCommand.command("list")
   .description("List connectors for a project")
   .option("--project-id <id>", "Filter by project ID")

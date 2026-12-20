@@ -22,6 +22,7 @@ import type {
   DeletionConnectorRegistry,
   DeletionJobPublisher,
   ConnectorProbe,
+  ConnectorHealthProvider,
   Hasher,
   IdGenerator,
   Signer,
@@ -63,6 +64,7 @@ export interface OrganizationUnitOfWork {
 
 export type FeatureRouteDependencies = {
   vectorSearch?: VectorSearchProvider;
+  connectorHealth?: ConnectorHealthProvider;
   authenticator: Authenticator;
   memberships: MembershipRepository;
   unitOfWork: CatalogUnitOfWork;

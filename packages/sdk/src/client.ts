@@ -3,6 +3,8 @@ import {
   identityResponseSchema,
   artifactResponseSchema,
   connectorListResponseSchema,
+  checkConnectorSchema,
+  connectorHealthResponseSchema,
   connectorResponseSchema,
   getSourceLineageSchema,
   listConnectorsSchema,
@@ -22,6 +24,8 @@ import type {
   IdentityResponse,
   ArtifactResponse,
   ConnectorListResponse,
+  CheckConnectorInput,
+  ConnectorHealthResponse,
   ConnectorResponse,
   CreateOrganizationInput,
   ListAuditEventsInput,
@@ -132,6 +136,16 @@ export class AfterimageClient extends ApiTransport {
       body: JSON.stringify(request),
     });
     return connectorResponseSchema.parse(response);
+  }
+
+  async checkConnector(input: CheckConnectorInput): Promise<ConnectorHealthResponse> {
+    const request = checkConnectorSchema.parse(input);
+    const path = API_PATHS.connectorHealth.slice(API_V1_PREFIX.length);
+    const response = await this.request<unknown>(path, {
+      method: API_METHODS.Post,
+      body: JSON.stringify(request),
+    });
+    return connectorHealthResponseSchema.parse(response);
   }
 
   async listConnectors(input: ListConnectorsInput): Promise<ConnectorListResponse> {

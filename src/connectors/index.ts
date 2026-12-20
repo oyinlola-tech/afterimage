@@ -2,6 +2,7 @@ export { createLocalSimulationDeletionRegistry } from "./localSimulation.connect
 export { unavailableVerificationProbes } from "./unavailableVerification.connector";
 export { createS3DeletionRegistry } from "./s3Deletion.connector";
 export { createControlledRetrievalConnector } from "./controlledRetrieval.connector";
+export { createConnectorHealthProvider } from "./connectorHealth.connector";
 export { rankControlledVectors, type VectorMatch } from "./controlledVectorSearch";
 export { createS3ObjectStoreClient } from "./s3ObjectStore.adapter";
 export { combineDeletionConnectorRegistries } from "./deletionRegistry.connector";
