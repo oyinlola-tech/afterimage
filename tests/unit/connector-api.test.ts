@@ -24,7 +24,7 @@ describe("connector inventory API and shared SDK", () => {
       name: "Synthetic vector index",
       systemKind: SystemKind.VectorIndex,
       endpointRef: "fixture/vector-index",
-      capabilities: [ConnectorCapability.Verify],
+      capabilities: Object.values(ConnectorCapability),
     });
     const listed = await client.listConnectors({ projectId: API_FIXTURE_IDS.project });
 
@@ -32,7 +32,7 @@ describe("connector inventory API and shared SDK", () => {
       name: "Synthetic vector index",
       systemKind: SystemKind.VectorIndex,
       endpointRef: "fixture/vector-index",
-      capabilities: [ConnectorCapability.Verify],
+      capabilities: Object.values(ConnectorCapability),
     });
     expect(listed.data.items).toHaveLength(2);
     expect(fixture.database.auditEvents.size).toBe(1);

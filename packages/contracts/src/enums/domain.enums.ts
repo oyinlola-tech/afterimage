@@ -58,7 +58,16 @@ export const SystemKind = {
 } as const;
 export type SystemKind = (typeof SystemKind)[keyof typeof SystemKind];
 
-export const ConnectorCapability = { Delete: "delete", Verify: "verify" } as const;
+export const ConnectorCapability = {
+  Connect: "connect",
+  HealthCheck: "health_check",
+  Discover: "discover",
+  Register: "register",
+  Delete: "delete",
+  Verify: "verify",
+  Inspect: "inspect",
+  Close: "close",
+} as const;
 export type ConnectorCapability = (typeof ConnectorCapability)[keyof typeof ConnectorCapability];
 
 export const ArtifactKind = {

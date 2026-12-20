@@ -14,7 +14,7 @@ export const LIMITS = {
   apiRequestBytesMax: 1_048_576,
   requestIdMaxLength: 128,
   deletionScopeKeyMaxLength: 64,
-  connectorCapabilitiesMax: 2,
+  connectorCapabilitiesMax: 8,
 } as const;
 
 export const RETRYABLE_DELETION_RESULTS = [

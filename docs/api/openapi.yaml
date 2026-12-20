@@ -1394,7 +1394,7 @@ components:
         capabilities:
           type: array
           maxItems: 2
-          items: { type: string, enum: [delete, verify] }
+          items: { type: string, enum: [connect, health_check, discover, register, delete, verify, inspect, close] }
           description: Operator-declared operations; not evidence of provider connectivity or implementation.
     ConnectorView:
       type: object
@@ -1408,7 +1408,7 @@ components:
         endpointRef: { type: string }
         capabilities:
           type: array
-          items: { type: string, enum: [delete, verify] }
+          items: { type: string, enum: [connect, health_check, discover, register, delete, verify, inspect, close] }
         createdAt: { type: string, format: date-time }
     ConnectorResponse:
       type: object
