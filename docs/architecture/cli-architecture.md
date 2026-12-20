@@ -51,3 +51,5 @@ The CLI may format responses and manage local configuration. Authorization decis
 ## Current limitation
 
 The API and CLI also expose deletion execution with local simulation, persisted verification history whose non-S3 runtime probes currently return unreachable, exact-fingerprint resurrection checks, and signed receipt issue/read. These are recorded workflows, not live provider deletion or universal erasure proof. The CLI OAuth PKCE flow is implemented in source but not CI-verified or exercised against a configured Cognito pool. Secure OS keychain integration, access-token revocation, provider adapters beyond S3, and connected runtime verification remain unfinished.
+
+Use `afterimage connectors search <connector-id> --embedding-file <path>` to query a controlled vector index. The file contains a JSON numeric array. Results contain locators and cosine scores; use `--json` for automation. Search requires verification permission.

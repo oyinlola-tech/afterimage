@@ -10,6 +10,7 @@ export const CLI_ERROR_MESSAGES = {
   NotSignedIn: "No stored Afterimage sign-in was found",
   LocalSignOut: "Local credentials were removed; the issued access token expires on its own",
   InvalidConfig: "Invalid Afterimage configuration at",
+  InvalidEmbeddingFile: "Embedding file must be a JSON vector within the API request size limit",
   SymbolicConfig: "Refusing to write configuration through a symbolic link",
   NodeVersion: "Afterimage CLI requires Node.js 24 or newer",
   ConfigExists: "already exists; use --force to replace it",

@@ -140,3 +140,5 @@ Do not mark an item complete based only on documentation or a local preview. The
 - Added connector health checks via API, SDK and CLI. Controlled PostgreSQL checks table access; allowlisted S3 checks bucket versioning metadata access. Unsupported connectors are reported explicitly. These checks do not establish deletion or retrieval. Runtime and CI remain unverified.
 
 - Added tenant-scoped project inspection via GET /api/v1/projects?projectId=, shared SDK getProject and CLI project inspect. GitHub checks remain unverified.
+
+- Added CLI controlled vector search using a bounded JSON file input and the shared authenticated SDK. GitHub validation remains pending.

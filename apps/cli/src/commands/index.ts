@@ -3,6 +3,7 @@ export { login, logout } from "./auth.command";
 export { whoami } from "./whoami.command";
 export { createConnector, listConnectors } from "./connector.command";
 export { connectorCapabilities, connectorKinds, inspectConnector, testConnector } from "./connector.command";
+export { searchVectors } from "./vectorSearch.command";
 export { listProjects, createProject, inspectProject } from "./project.command";
 export { listSources, registerSource, setSourceLegalHold } from "./source.command";
 export { exportLineage, recordLineageArtifact, showLineage, traceRegisteredLineage } from "./lineage.command";

@@ -1,13 +1,14 @@
 #!/usr/bin/env node
 import { Command, Option } from "commander";
 import { readFile } from "node:fs/promises";
-import { ArtifactKind, LIMITS, ResurrectionResolution } from "@afterimage/contracts";
+import { ArtifactKind, CONTROLLED_VECTOR_LIMITS, LIMITS, ResurrectionResolution } from "@afterimage/contracts";
 import {
   connectorKinds,
   connectorCapabilities,
   createConnector,
   inspectConnector,
   testConnector,
+  searchVectors,
   createProject,
   checkResurrections,
   initializeProject,
@@ -142,6 +143,12 @@ sourceCommand.command("legal-hold <source-id>")
     json: options.json,
   }));
 const connectorCommand = program.command("connectors").description("Manage configured connector inventory");
+connectorCommand.command("search <connector-id>")
+  .description("Search a controlled vector connector")
+  .requiredOption("--embedding-file <path>", "JSON file containing a numeric query vector")
+  .option("--limit <number>", `Maximum matches (1-${CONTROLLED_VECTOR_LIMITS.results})`)
+  .option("--json", "Print machine-readable JSON")
+  .action(searchVectors);
 connectorCommand.command("test <connector-id>")
   .description("Check the configured connector's supported health probe")
   .option("--json", "Print machine-readable JSON")
