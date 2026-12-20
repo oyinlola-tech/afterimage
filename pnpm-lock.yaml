@@ -94,6 +94,9 @@ importers:
 
   apps/web:
     dependencies:
+      '@afterimage/contracts':
+        specifier: workspace:*
+        version: link:../../packages/contracts
       '@afterimage/sdk':
         specifier: workspace:*
         version: link:../../packages/sdk
