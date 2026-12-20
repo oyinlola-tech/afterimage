@@ -16,6 +16,15 @@ import {
   ConnectorCapability,
 } from "../enums";
 
+export const identityResponseSchema = z.strictObject({
+  data: z.strictObject({
+    subject: z.string().min(1),
+    organizationId: z.uuid(),
+    role: z.enum(Role),
+  }),
+  requestId: z.string().min(1),
+});
+
 const id = z.uuid();
 const name = z.string().trim().min(1).max(LIMITS.nameMaxLength);
 const externalRef = z.string().trim().min(1).max(LIMITS.externalRefMaxLength);

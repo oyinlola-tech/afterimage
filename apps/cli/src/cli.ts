@@ -12,6 +12,7 @@ import {
   initializeProject,
   login,
   logout,
+  whoami,
   listConnectors,
   listProjects,
   listResurrections,
@@ -47,6 +48,11 @@ const program = new Command()
   .version(metadata.version)
   .showHelpAfterError()
   .exitOverride();
+
+program.command("whoami")
+  .description("Show the authenticated organization membership")
+  .option("--json", "Print machine-readable JSON")
+  .action(whoami);
 
 program.command("init")
   .description("Create a validated project configuration")

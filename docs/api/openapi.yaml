@@ -6,6 +6,36 @@ info:
 servers:
   - url: https://api.example.invalid
 paths:
+  /api/v1/identity:
+    get:
+      operationId: getIdentity
+      summary: Read the authenticated organization membership
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: x-afterimage-organization
+          in: header
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: Current authenticated subject, organization and role.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data, requestId]
+                properties:
+                  requestId: { type: string }
+                  data:
+                    type: object
+                    required: [subject, organizationId, role]
+                    properties:
+                      subject: { type: string }
+                      organizationId: { type: string, format: uuid }
+                      role: { type: string, enum: [owner, admin, operator, auditor] }
+        '401': { description: Authentication required. }
+        '403': { description: Organization membership required. }
   /api/v1/status:
     get:
       operationId: getApiStatus

@@ -1,5 +1,6 @@
 export { initializeProject } from "./init.command";
 export { login, logout } from "./auth.command";
+export { whoami } from "./whoami.command";
 export { createConnector, listConnectors } from "./connector.command";
 export { connectorCapabilities, connectorKinds, inspectConnector } from "./connector.command";
 export { listProjects, createProject } from "./project.command";

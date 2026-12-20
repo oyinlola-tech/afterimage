@@ -2,6 +2,7 @@ import { API_METHODS, API_PATHS } from "@afterimage/contracts";
 import {
   createProjectController,
   getApiStatus,
+  getIdentityController,
   listConnectorsController,
   searchVectorsController,
   getSourceLineageController,
@@ -42,6 +43,9 @@ export async function routeApiRequest(
   const url = new URL(request.url);
   if (request.method === API_METHODS.Get && url.pathname === API_PATHS.status) {
     return getApiStatus(requestId);
+  }
+  if (request.method === API_METHODS.Get && url.pathname === API_PATHS.identity && dependencies) {
+    return getIdentityController(request, requestId, dependencies);
   }
   if (request.method === API_METHODS.Get && url.pathname === API_PATHS.organizations && dependencies) {
     return listOrganizationsController(request, requestId, dependencies);

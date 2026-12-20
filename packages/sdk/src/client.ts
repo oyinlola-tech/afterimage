@@ -1,5 +1,6 @@
 import {
   apiStatusSchema,
+  identityResponseSchema,
   artifactResponseSchema,
   connectorListResponseSchema,
   connectorResponseSchema,
@@ -18,6 +19,7 @@ import {
 import type {
   AuditEventListResponse,
   ApiStatus,
+  IdentityResponse,
   ArtifactResponse,
   ConnectorListResponse,
   ConnectorResponse,
@@ -109,6 +111,10 @@ export class AfterimageClient extends ApiTransport {
   async getStatus(): Promise<ApiStatus> {
     const path = API_PATHS.status.slice(API_V1_PREFIX.length);
     return apiStatusSchema.parse(await this.request<unknown>(path));
+  }
+  async whoami(): Promise<IdentityResponse> {
+    const path = API_PATHS.identity.slice(API_V1_PREFIX.length);
+    return identityResponseSchema.parse(await this.request<unknown>(path));
   }
   createProject(input: CreateProjectInput): Promise<ProjectResponse> {
     return createProjectRequest(this, input);

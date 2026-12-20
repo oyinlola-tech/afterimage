@@ -134,3 +134,5 @@ Do not mark an item complete based only on documentation or a local preview. The
 - Added a configured allowlist of historical KMS receipt verification keys. Signing always uses the active key; unknown key IDs are rejected. Rotation and AWS verification remain unverified.
 
 - Added a Lambda bundling step to the root build for API Gateway, deletion queue, and scheduled verification entrypoints. Packaging instructions are in lambda-build.md. The bundles have not been built or deployed; GitHub Actions must verify the build.
+
+- Added authenticated identity lookup and CLI whoami through the shared SDK. The server returns the selected organization membership and role. GitHub validation remains pending.

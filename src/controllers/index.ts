@@ -1,4 +1,5 @@
 export { getApiStatus } from "./status.controller";
+export { getIdentityController } from "./identity.controller";
 export { registerSourceController } from "./source.controller";
 export { listSourcesController } from "./sourceList.controller";
 export { setSourceLegalHoldController } from "./sourceLegalHold.controller";

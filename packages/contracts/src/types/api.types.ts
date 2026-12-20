@@ -13,6 +13,7 @@ import type {
 } from "../enums";
 import type * as schemas from "../schemas";
 
+export type IdentityResponse = z.infer<typeof schemas.identityResponseSchema>;
 export type CreateOrganizationInput = z.infer<typeof schemas.createOrganizationSchema>;
 export type ListAuditEventsInput = z.input<typeof schemas.listAuditEventsSchema>;
 export type AuditEventListResponse = z.infer<typeof schemas.auditEventListResponseSchema>;

@@ -67,6 +67,7 @@ export const HTTP_STATUS = {
 } as const;
 export const API_PATHS = {
   status: `${API_V1_PREFIX}/status`,
+  identity: `${API_V1_PREFIX}/identity`,
   sources: `${API_V1_PREFIX}/sources`,
   sourceLegalHold: `${API_V1_PREFIX}/sources/legal-hold`,
   projects: `${API_V1_PREFIX}/projects`,
