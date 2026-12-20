@@ -16,6 +16,7 @@ export const CLI_ERROR_MESSAGES = {
   NonInteractiveInit: "Non-interactive init requires --api-url and --project-name",
   InitializationCancelled: "Initialization cancelled",
   ProjectRequired: "Set --project-id or configure a default project with afterimage init",
+  ConnectorNotFound: "Connector was not found in the selected project",
   DemoGraphInvalid: "The synthetic demo graph contains an unknown parent artifact",
 } as const;
 

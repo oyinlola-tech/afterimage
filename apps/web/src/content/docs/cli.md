@@ -26,6 +26,7 @@ node apps/cli/dist/cli.mjs --help
 | `afterimage project create --name <name>` | Create a project (requires project-management permission). |
 | `afterimage connectors list` | List connector references for the configured or selected project. |
 | `afterimage connectors create --name <name> --kind <kind> --endpoint-ref <reference> [--capability <capability...>]` | Register non-secret connector metadata and operator-declared operations for a project. Declarations do not establish provider connectivity. |
+| `afterimage connectors inspect <connector-id>` | Inspect connector metadata and declared operations in the configured or selected project. |
 | `afterimage sources list` | List source metadata, optionally filtered with `--project-id`. |
 | `afterimage sources get <source-id>` / `afterimage sources inspect <source-id>` | Retrieve source metadata and its registered lineage through the shared source-lineage API. |
 | `afterimage sources register --connector-id <id> --name <name> --external-ref <reference> --fingerprint-digest <sha256>` | Register source metadata only. The command sends a digest and reference, never document contents. |

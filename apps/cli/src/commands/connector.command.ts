@@ -4,6 +4,48 @@ import { CLI_ERROR_CODES, CLI_ERROR_MESSAGES, throwCliError } from "../errors";
 
 type ListOptions = { projectId?: string; limit?: string; offset?: string; json?: boolean };
 type CreateOptions = { projectId?: string; name: string; kind: string; endpointRef: string; capability?: string[]; json?: boolean };
+type InspectOptions = { projectId?: string; json?: boolean };
+
+export async function inspectConnector(connectorId: string, options: InspectOptions): Promise<void> {
+  const { client, config } = await createAuthenticatedClient();
+  const projectId = options.projectId ?? config.project.id;
+  if (!projectId) {
+    throwCliError(CLI_ERROR_CODES.Configuration, CLI_ERROR_MESSAGES.ProjectRequired);
+  }
+  const connector = await findConnector(client, projectId, connectorId);
+  if (!connector) {
+    throwCliError(CLI_ERROR_CODES.Runtime, CLI_ERROR_MESSAGES.ConnectorNotFound);
+  }
+  if (options.json) {
+    console.log(JSON.stringify({ data: connector }));
+    return;
+  }
+  console.log(`Connector: ${connector.name} (${connector.id})`);
+  console.log(`System: ${connector.systemKind}`);
+  console.log(`Endpoint reference: ${connector.endpointRef}`);
+  console.log(`Declared operations: ${connector.capabilities.join(", ") || "none"}`);
+  console.log(`Registered: ${connector.createdAt}`);
+}
+
+async function findConnector(
+  client: Awaited<ReturnType<typeof createAuthenticatedClient>>["client"],
+  projectId: string,
+  connectorId: string,
+) {
+  let offset = 0;
+  while (true) {
+    const response = await client.listConnectors({
+      projectId,
+      limit: LIMITS.pageSizeMax,
+      offset,
+    });
+    const connector = response.data.items.find((item) => item.id === connectorId);
+    if (connector) return connector;
+    if (response.data.items.length === 0) return null;
+    offset += response.data.items.length;
+    if (offset >= response.data.total) return null;
+  }
+}
 
 export async function listConnectors(options: ListOptions): Promise<void> {
   const { client, config } = await createAuthenticatedClient();

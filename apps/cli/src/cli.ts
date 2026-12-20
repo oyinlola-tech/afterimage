@@ -6,6 +6,7 @@ import {
   connectorKinds,
   connectorCapabilities,
   createConnector,
+  inspectConnector,
   createProject,
   checkResurrections,
   initializeProject,
@@ -147,6 +148,11 @@ connectorCommand.command("create")
   .option("--capability <capability...>", `Declared operations (${connectorCapabilities.join(", ")})`)
   .option("--json", "Print machine-readable JSON")
   .action(createConnector);
+connectorCommand.command("inspect <connector-id>")
+  .description("Inspect connector metadata in the selected project")
+  .option("--project-id <id>", "Project ID (defaults to the configured project)")
+  .option("--json", "Print machine-readable JSON")
+  .action(inspectConnector);
 const lineageCommand = program.command("lineage").description("Inspect and record source lineage metadata");
 lineageCommand.command("show <source-id>")
   .description("Show a source and its registered derived artifacts")
