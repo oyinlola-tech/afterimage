@@ -43,7 +43,10 @@ export async function listOrganizationsController(
     const unit = dependencies.organizationUnitOfWork;
     if (!unit) throw featureApiUnavailable();
     const items = await listOrganizationsQuery({ userId: user.userId, requestId }, unit);
-    const body = organizationListResponseSchema.parse({ data: { items }, requestId });
+    const body = organizationListResponseSchema.parse({
+      data: { items: items.map(({ organization, role }) => ({ ...organization, role })) },
+      requestId,
+    });
     return Response.json(body, { headers: { [HEADERS.requestId]: requestId } });
   } catch (error) {
     return writeErrorResponse(error, requestId);

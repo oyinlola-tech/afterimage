@@ -114,7 +114,7 @@ export async function createApiFixture(
         next: () => {
           const id = generatedIds[nextId];
           nextId += 1;
-          return id ?? `10000000-0000-4000-8000-${String(106 + nextId).padStart(12, "0")}`;
+          return id ?? `90000000-0000-4000-8000-${String(nextId).padStart(12, "0")}`;
         },
       },
       clock: { now: () => new Date("2026-01-02T00:00:00.000Z") },

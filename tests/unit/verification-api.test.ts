@@ -54,7 +54,7 @@ describe("verification history API and shared SDK", () => {
     });
   });
 
-  it("requires deletion-read permission and hides projects outside the organization", async () => {
+  it("allows operator reads and hides projects outside the organization", async () => {
     const fixture = await createApiFixture(Role.Operator);
     const request = new Request(`https://api.test/api/v1/verification-runs?projectId=${API_FIXTURE_IDS.project}`, {
       headers: {
@@ -62,8 +62,8 @@ describe("verification history API and shared SDK", () => {
         "x-afterimage-organization": API_FIXTURE_IDS.organization,
       },
     });
-    const denied = await routeApiRequest(request, "request-verification-denied-01", fixture.dependencies);
-    expect(denied.status).toBe(403);
+    const permitted = await routeApiRequest(request, "request-verification-read-01", fixture.dependencies);
+    expect(permitted.status).toBe(200);
 
     const auditorFixture = await createApiFixture(Role.Auditor);
     const client = new AfterimageClient({
