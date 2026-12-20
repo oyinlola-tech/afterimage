@@ -4,7 +4,7 @@ The `/console` route is an early operational dashboard. Cognito sign-in, organiz
 
 ## Workspace overview
 
-The overview shows project, source, and audit totals returned by the API. The lifecycle panel lists up to one page of deletion, tombstone, and resurrection records for the selected project. Worker attempt timelines and automatically scheduled checks are not shown.
+The overview shows project, source, and audit totals returned by the API. Deletion requests, tombstones, resurrection matches, and verification runs have independent API-backed page controls. Worker attempt timelines are available per deletion request; automatically scheduled checks are not implemented.
 
 ## Sources
 

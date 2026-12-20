@@ -14,6 +14,7 @@ import { DASHBOARD_LIFECYCLE_LABELS, DASHBOARD_PAGE_SIZE } from "../constants";
 import { DASHBOARD_ERROR_MESSAGES, dashboardRequestError } from "../errors";
 import type { DashboardConfiguration } from "../config";
 import { createDashboardClient } from "../auth";
+import { loadLifecyclePages } from "./lifecyclePages";
 import { useReceiptLifecycle } from "./useReceiptLifecycle";
 
 type Project = ProjectListResponse["data"]["items"][number];
@@ -36,6 +37,9 @@ export function useDeletionLifecycle({
   const [tombstones, setTombstones] = useState<TombstoneListResponse["data"] | null>(null);
   const [resurrections, setResurrections] = useState<ResurrectionListResponse["data"] | null>(null);
   const [verificationRuns, setVerificationRuns] = useState<VerificationRunListResponse["data"] | null>(null);
+  const [deletionOffset, setDeletionOffset] = useState(0);
+  const [tombstoneOffset, setTombstoneOffset] = useState(0);
+  const [resurrectionOffset, setResurrectionOffset] = useState(0);
   const [verificationOffset, setVerificationOffset] = useState(0);
   const [loading, setLoading] = useState(false);
   const [busyId, setBusyId] = useState("");
@@ -43,6 +47,7 @@ export function useDeletionLifecycle({
   const [notice, setNotice] = useState("");
   const deletionRequestKey = useRef<{ sourceId: string; reason: string; key: string } | null>(null);
   const executionKeys = useRef(new Map<string, string>());
+  const requestSequence = useRef(0);
   const { receipt, issueReceipt } = useReceiptLifecycle({
     configuration,
     organizationId,
@@ -52,18 +57,34 @@ export function useDeletionLifecycle({
     setNotice,
   });
 
-  const loadLifecycle = useCallback(async (nextVerificationOffset = verificationOffset) => {
+  const loadLifecycle = useCallback(async (offsets?: {
+    deletion?: number;
+    tombstone?: number;
+    resurrection?: number;
+    verification?: number;
+  }) => {
     if (!projectId) return;
+    const sequence = ++requestSequence.current;
+    const nextDeletionOffset = offsets?.deletion ?? deletionOffset;
+    const nextTombstoneOffset = offsets?.tombstone ?? tombstoneOffset;
+    const nextResurrectionOffset = offsets?.resurrection ?? resurrectionOffset;
+    const nextVerificationOffset = offsets?.verification ?? verificationOffset;
     setLoading(true);
     setError("");
     try {
       const client = createDashboardClient(configuration, organizationId);
-      const responses = await Promise.allSettled([
-        client.listDeletions({ projectId, limit: DASHBOARD_PAGE_SIZE, offset: 0 }),
-        client.listTombstones({ projectId, limit: DASHBOARD_PAGE_SIZE, offset: 0 }),
-        client.listResurrections({ projectId, limit: DASHBOARD_PAGE_SIZE, offset: 0 }),
-        client.listVerificationRuns({ projectId, limit: DASHBOARD_PAGE_SIZE, offset: nextVerificationOffset }),
-      ]);
+      const responses = await loadLifecyclePages({
+        client,
+        projectId,
+        limit: DASHBOARD_PAGE_SIZE,
+        offsets: {
+          deletion: nextDeletionOffset,
+          tombstone: nextTombstoneOffset,
+          resurrection: nextResurrectionOffset,
+          verification: nextVerificationOffset,
+        },
+      });
+      if (sequence !== requestSequence.current) return;
       const [deletionResponse, tombstoneResponse, resurrectionResponse, verificationResponse] = responses;
       setDeletions(deletionResponse.status === "fulfilled" ? deletionResponse.value.data : null);
       setTombstones(tombstoneResponse.status === "fulfilled" ? tombstoneResponse.value.data : null);
@@ -75,6 +96,7 @@ export function useDeletionLifecycle({
         setError(dashboardRequestError(rejected.reason, DASHBOARD_ERROR_MESSAGES.WorkspaceLoad));
       }
     } catch (cause) {
+      if (sequence !== requestSequence.current) return;
       setError(dashboardRequestError(cause, DASHBOARD_ERROR_MESSAGES.WorkspaceLoad));
       setDeletions(null);
       setExecutionHistory({});
@@ -82,18 +104,22 @@ export function useDeletionLifecycle({
       setResurrections(null);
       setVerificationRuns(null);
     } finally {
-      setLoading(false);
+      if (sequence === requestSequence.current) setLoading(false);
     }
-  }, [configuration, organizationId, projectId, verificationOffset]);
+  }, [configuration, deletionOffset, organizationId, projectId, resurrectionOffset, tombstoneOffset, verificationOffset]);
 
   useEffect(() => { void loadLifecycle(); }, [loadLifecycle]);
   function selectProject(nextProjectId: string) {
+    requestSequence.current += 1;
     setProjectId(nextProjectId);
     setDeletions(null);
     setExecutionHistory({});
     setTombstones(null);
     setResurrections(null);
     setVerificationRuns(null);
+    setDeletionOffset(0);
+    setTombstoneOffset(0);
+    setResurrectionOffset(0);
     setVerificationOffset(0);
     setLoading(true);
     setError("");
@@ -117,7 +143,8 @@ export function useDeletionLifecycle({
       });
       deletionRequestKey.current = null;
       setNotice(`Deletion request ${response.data.id} recorded. It has not been executed yet.`);
-      await loadLifecycle();
+      setDeletionOffset(0);
+      await loadLifecycle({ deletion: 0 });
       return true;
     } catch (cause) {
       setError(dashboardRequestError(cause, DASHBOARD_ERROR_MESSAGES.RequestFailed));
@@ -181,7 +208,7 @@ export function useDeletionLifecycle({
       const status = DASHBOARD_LIFECYCLE_LABELS[response.data.status] ?? response.data.status;
       setNotice(`Verification ${status}: ${response.data.checks.length} check(s) recorded. The result covers configured probes only.`);
       setVerificationOffset(0);
-      await loadLifecycle(0);
+      await loadLifecycle({ verification: 0 });
     } catch (cause) {
       setError(dashboardRequestError(cause, DASHBOARD_ERROR_MESSAGES.RequestFailed));
     } finally {
@@ -191,6 +218,8 @@ export function useDeletionLifecycle({
 
   return {
     projectId, selectProject, deletions, executionHistory, tombstones, resurrections,
+    deletionOffset, setDeletionOffset, tombstoneOffset, setTombstoneOffset,
+    resurrectionOffset, setResurrectionOffset,
     verificationRuns, verificationOffset, setVerificationOffset,
     loading, busyId, error, notice, loadLifecycle, requestDeletion, queueExecution,
     runVerification, issueReceipt, refreshExecutionHistory, receipt,

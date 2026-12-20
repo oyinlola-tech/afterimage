@@ -5,6 +5,7 @@ export { DeletionLifecyclePanel } from "./DeletionLifecyclePanel";
 export { DeletionAttemptHistory } from "./DeletionAttemptHistory";
 export { DeletionRequestRecord } from "./DeletionRequestRecord";
 export { LifecycleRecords } from "./LifecycleRecords";
+export { loadLifecyclePages } from "./lifecyclePages";
 export {
   createLineageGraphLayout,
   filterLineageArtifacts,

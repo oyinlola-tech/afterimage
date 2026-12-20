@@ -82,16 +82,19 @@ export function DeletionLifecyclePanel({
       {!eligibleSources.length && <p className="console-muted">Register an eligible source for this project before requesting deletion. Sources on legal hold or already deleted are excluded.</p>}
       {lifecycle.loading ? <p className="console-empty" role="status">Loading lifecycle records…</p> : lifecycle.deletions || lifecycle.tombstones || lifecycle.resurrections ? (
         <LifecycleRecords
-          deletions={lifecycle.deletions?.items ?? null}
+          deletions={lifecycle.deletions}
           executionHistory={lifecycle.executionHistory}
-          tombstones={lifecycle.tombstones?.items ?? null}
-          resurrections={lifecycle.resurrections?.items ?? null}
+          tombstones={lifecycle.tombstones}
+          resurrections={lifecycle.resurrections}
           busyId={lifecycle.busyId}
           onExecute={lifecycle.queueExecution}
           onRetry={lifecycle.queueExecution}
           onVerify={lifecycle.runVerification}
           onReceipt={lifecycle.issueReceipt}
           onRefreshExecution={lifecycle.refreshExecutionHistory}
+          onDeletionPageChange={lifecycle.setDeletionOffset}
+          onTombstonePageChange={lifecycle.setTombstoneOffset}
+          onResurrectionPageChange={lifecycle.setResurrectionOffset}
         />
       ) : !lifecycle.error ? <p className="console-empty">Create a project to view its lifecycle records.</p> : null}
       <VerificationSummary

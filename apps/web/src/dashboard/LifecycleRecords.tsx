@@ -5,10 +5,11 @@ import type {
   TombstoneListResponse,
 } from "@afterimage/contracts";
 import { DeletionRequestRecord } from "./DeletionRequestRecord";
+import { RecordPagination } from "./RecordPagination";
 
-type Deletion = DeletionListResponse["data"]["items"][number];
-type Tombstone = TombstoneListResponse["data"]["items"][number];
-type Resurrection = ResurrectionListResponse["data"]["items"][number];
+type Deletions = DeletionListResponse["data"];
+type Tombstones = TombstoneListResponse["data"];
+type Resurrections = ResurrectionListResponse["data"];
 type Attempt = DeletionExecutionStatusResponse["data"]["items"][number];
 
 export function LifecycleRecords({
@@ -22,10 +23,13 @@ export function LifecycleRecords({
   onVerify,
   onReceipt,
   onRefreshExecution,
+  onDeletionPageChange,
+  onTombstonePageChange,
+  onResurrectionPageChange,
 }: {
-  deletions: Deletion[] | null;
-  tombstones: Tombstone[] | null;
-  resurrections: Resurrection[] | null;
+  deletions: Deletions | null;
+  tombstones: Tombstones | null;
+  resurrections: Resurrections | null;
   executionHistory: Record<string, Attempt[] | null>;
   busyId: string;
   onExecute: (deletionId: string) => void;
@@ -33,19 +37,22 @@ export function LifecycleRecords({
   onVerify: (deletionId: string) => void;
   onReceipt: (deletionId: string) => void;
   onRefreshExecution: (deletionId: string) => void;
+  onDeletionPageChange: (offset: number) => void;
+  onTombstonePageChange: (offset: number) => void;
+  onResurrectionPageChange: (offset: number) => void;
 }) {
   return (
     <div className="console-lifecycle-records">
       <section aria-labelledby="deletion-records-title">
         <div className="console-section-heading">
           <h3 id="deletion-records-title">Deletion requests</h3>
-          <span>{deletions?.length ?? "—"} shown</span>
+          <span>{deletions?.total ?? "—"} total</span>
         </div>
         {deletions === null ? (
           <p className="console-empty">Deletion requests could not be loaded for this account.</p>
-        ) : deletions.length ? (
+        ) : deletions.items.length ? (
           <div className="console-record-list">
-            {deletions.map((deletion) => (
+            {deletions.items.map((deletion) => (
               <DeletionRequestRecord
                 key={deletion.id}
                 deletion={deletion}
@@ -62,32 +69,50 @@ export function LifecycleRecords({
         ) : (
           <p className="console-empty">No deletion requests for this project.</p>
         )}
+        {deletions && (
+          <RecordPagination
+            label="Deletion requests"
+            limit={deletions.limit}
+            offset={deletions.offset}
+            onChange={onDeletionPageChange}
+            total={deletions.total}
+          />
+        )}
       </section>
       <section aria-labelledby="tombstone-records-title">
         <div className="console-section-heading">
           <h3 id="tombstone-records-title">Persistent tombstones</h3>
-          <span>{tombstones?.length ?? "—"} shown</span>
+          <span>{tombstones?.total ?? "—"} total</span>
         </div>
         {tombstones === null ? (
           <p className="console-empty">Tombstones could not be loaded for this account.</p>
-        ) : tombstones.length ? (
+        ) : tombstones.items.length ? (
           <div className="console-record-list">
-            {tombstones.map((item) => <TombstoneRecord key={item.id} item={item} />)}
+            {tombstones.items.map((item) => <TombstoneRecord key={item.id} item={item} />)}
           </div>
         ) : (
           <p className="console-empty">No tombstones have been recorded.</p>
+        )}
+        {tombstones && (
+          <RecordPagination
+            label="Tombstones"
+            limit={tombstones.limit}
+            offset={tombstones.offset}
+            onChange={onTombstonePageChange}
+            total={tombstones.total}
+          />
         )}
       </section>
       <section aria-labelledby="resurrection-records-title">
         <div className="console-section-heading">
           <h3 id="resurrection-records-title">Matching re-ingestion events</h3>
-          <span>{resurrections?.length ?? "—"} shown</span>
+          <span>{resurrections?.total ?? "—"} total</span>
         </div>
         {resurrections === null ? (
           <p className="console-empty">Re-ingestion matches could not be loaded for this account.</p>
-        ) : resurrections.length ? (
+        ) : resurrections.items.length ? (
           <div className="console-record-list">
-            {resurrections.map((event) => (
+            {resurrections.items.map((event) => (
               <article className="console-record" key={event.id}>
                 <div>
                   <strong>Exact fingerprint match</strong>
@@ -102,6 +127,15 @@ export function LifecycleRecords({
             No matching fingerprints have been reported. This check does not detect paraphrases
             or monitor ingestion automatically.
           </p>
+        )}
+        {resurrections && (
+          <RecordPagination
+            label="Matching re-ingestion events"
+            limit={resurrections.limit}
+            offset={resurrections.offset}
+            onChange={onResurrectionPageChange}
+            total={resurrections.total}
+          />
         )}
       </section>
     </div>
