@@ -34,11 +34,13 @@ import type {
   GetDeletionExecutionInput,
   ListDeletionsInput,
   DeletionListResponse,
+  DeletionScopePreviewResponse,
   GetReceiptInput,
   IdParamInput,
   IssueReceiptInput,
   ReceiptIntegrityResponse,
   RequestDeletionInput,
+  PreviewDeletionScopeInput,
   CheckResurrectionInput,
   ListResurrectionEventsInput,
   ListVerificationRunsInput,
@@ -77,6 +79,7 @@ import {
   issueReceipt as issueReceiptRequest,
   listResurrections as listResurrectionsRequest,
   requestDeletion as requestDeletionRequest,
+  previewDeletionScope as previewDeletionScopeRequest,
   runVerification as runVerificationRequest,
 } from "./lifecycleClient";
 
@@ -147,6 +150,10 @@ export class AfterimageClient extends ApiTransport {
 
   requestDeletion(input: RequestDeletionInput): Promise<DeletionResponse> {
     return requestDeletionRequest(this, input);
+  }
+
+  previewDeletionScope(input: PreviewDeletionScopeInput): Promise<DeletionScopePreviewResponse> {
+    return previewDeletionScopeRequest(this, input);
   }
 
   getDeletion(input: GetDeletionInput): Promise<DeletionResponse> {

@@ -4,6 +4,7 @@ import {
   ArtifactKind,
   ArtifactVerdict,
   DeletionStatus,
+  DeletionScopeBlockReason,
   DeletionJobStatus,
   DeletionAttemptResult,
   DeletionAttemptErrorClass,
@@ -80,6 +81,8 @@ export const requestDeletionSchema = z.strictObject({
   reason: z.string().trim().min(1).max(LIMITS.reasonMaxLength),
   idempotencyKey: z.string().min(1).max(LIMITS.idempotencyKeyMaxLength),
 });
+export const previewDeletionScopeSchema = z.strictObject({ sourceId: id });
+export const deletionScopeBlockReasonSchema = z.enum(DeletionScopeBlockReason);
 export const deletionStatusSchema = z.enum(DeletionStatus);
 export const deletionJobStatusSchema = z.enum(DeletionJobStatus);
 export const deletionOperationSchema = z.enum(DeletionOperation);
@@ -199,6 +202,15 @@ export const sourceLineageResponseSchema = z.strictObject({
   data: z.strictObject({
     source: sourceViewSchema,
     artifacts: z.array(artifactViewSchema),
+  }),
+  requestId: z.string().min(1),
+});
+export const deletionScopePreviewResponseSchema = z.strictObject({
+  data: z.strictObject({
+    source: sourceViewSchema,
+    artifacts: z.array(artifactViewSchema),
+    artifactIds: z.array(id),
+    blockedReason: deletionScopeBlockReasonSchema.nullable(),
   }),
   requestId: z.string().min(1),
 });

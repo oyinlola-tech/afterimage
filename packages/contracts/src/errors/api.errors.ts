@@ -34,6 +34,7 @@ export const ERROR_MESSAGES = {
   PermissionDenied: "Permission denied",
   AuthenticationRequired: "Authentication required",
   SourceLegalHold: "Source is under legal hold",
+  SourceAlreadyDeleted: "Source is already marked deleted",
   SourceAlreadyRegistered: "Source reference is already registered by this connector",
   IdempotencyKeyReused: "Idempotency key was already used for a different request",
   TombstoneAlreadyExists: "A deletion tombstone already exists for this source",

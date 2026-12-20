@@ -84,6 +84,13 @@ export type DeletionOperation = (typeof DeletionOperation)[keyof typeof Deletion
 export const DeletionScopeKind = { Source: "source", Artifact: "artifact" } as const;
 export type DeletionScopeKind = (typeof DeletionScopeKind)[keyof typeof DeletionScopeKind];
 
+export const DeletionScopeBlockReason = {
+  LegalHold: "legal_hold",
+  AlreadyDeleted: "already_deleted",
+  TombstoneExists: "tombstone_exists",
+} as const;
+export type DeletionScopeBlockReason = (typeof DeletionScopeBlockReason)[keyof typeof DeletionScopeBlockReason];
+
 export const VerificationProbeType = { RetrievalPresence: "retrieval_presence" } as const;
 export type VerificationProbeType =
   (typeof VerificationProbeType)[keyof typeof VerificationProbeType];

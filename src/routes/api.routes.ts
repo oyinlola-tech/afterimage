@@ -25,6 +25,7 @@ import {
   listOrganizationsController,
   listAuditEventsController,
   listTombstonesController,
+  previewDeletionScopeController,
 } from "../controllers";
 import { writeErrorResponse } from "../controllers/http.controller";
 import { notFound } from "../errors";
@@ -50,6 +51,9 @@ export async function routeApiRequest(
   }
   if (request.method === API_METHODS.Get && url.pathname === API_PATHS.tombstones && dependencies) {
     return listTombstonesController(request, requestId, dependencies);
+  }
+  if (request.method === API_METHODS.Get && url.pathname === API_PATHS.deletionScope && dependencies) {
+    return previewDeletionScopeController(request, requestId, dependencies);
   }
   if (request.method === API_METHODS.Get && url.pathname === API_PATHS.projects && dependencies) {
     return listProjectsController(request, requestId, dependencies);

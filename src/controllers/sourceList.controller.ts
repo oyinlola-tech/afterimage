@@ -1,5 +1,6 @@
 import { HEADERS } from "@afterimage/contracts";
 import { sourceListResponseSchema } from "@afterimage/contracts";
+import { toSourceView } from "../dtos";
 import { listSourcesQuery } from "../services/sources";
 import { resolveTenantContextMiddleware } from "../middlewares/resolveTenantContext.middleware";
 import type { FeatureRouteDependencies } from "../interfaces";
@@ -22,9 +23,7 @@ export async function listSourcesController(
     const response = sourceListResponseSchema.parse({
       data: {
         ...page,
-        items: page.items.map(({ id, projectId, connectorId, name, externalRef, legalHold, deletedAt, createdAt }) => ({
-          id, projectId, connectorId, name, externalRef, legalHold, deletedAt, createdAt,
-        })),
+        items: page.items.map(toSourceView),
       },
       requestId,
     });

@@ -6,6 +6,7 @@ import {
   deletionExecutionResponseSchema,
   deletionExecutionStatusResponseSchema,
   deletionListResponseSchema,
+  deletionScopePreviewResponseSchema,
   deletionResponseSchema,
   executeDeletionSchema,
   getDeletionSchema,
@@ -18,6 +19,7 @@ import {
   listVerificationRunsSchema,
   receiptIntegrityResponseSchema,
   requestDeletionSchema,
+  previewDeletionScopeSchema,
   resurrectionCheckResponseSchema,
   resurrectionListResponseSchema,
   verificationRunListResponseSchema,
@@ -28,6 +30,7 @@ import {
   type DeletionExecutionResponse,
   type DeletionExecutionStatusResponse,
   type DeletionListResponse,
+  type DeletionScopePreviewResponse,
   type DeletionResponse,
   type ExecuteDeletionInput,
   type GetDeletionInput,
@@ -40,6 +43,7 @@ import {
   type ListDeletionsInput,
   type ReceiptIntegrityResponse,
   type RequestDeletionInput,
+  type PreviewDeletionScopeInput,
   type ResurrectionListResponse,
   type VerificationRunListResponse,
   type RunVerificationInput,
@@ -55,6 +59,16 @@ export async function requestDeletion(client: ApiTransport, input: RequestDeleti
     body: JSON.stringify(request),
   });
   return deletionResponseSchema.parse(response);
+}
+
+export async function previewDeletionScope(
+  client: ApiTransport,
+  input: PreviewDeletionScopeInput,
+): Promise<DeletionScopePreviewResponse> {
+  const parsed = previewDeletionScopeSchema.parse(input);
+  const query = new URLSearchParams({ sourceId: parsed.sourceId });
+  const path = `${API_PATHS.deletionScope.slice(API_V1_PREFIX.length)}?${query}`;
+  return deletionScopePreviewResponseSchema.parse(await client.request<unknown>(path));
 }
 
 export async function getDeletion(client: ApiTransport, input: GetDeletionInput): Promise<DeletionResponse> {

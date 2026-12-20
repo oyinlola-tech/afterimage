@@ -1,6 +1,6 @@
-import { getDescendantIds } from "../../../../packages/engine/src";
+import { getDeletionScopeBlockReason, getDescendantIds } from "../../../../packages/engine/src";
 import { ROLE_PERMISSIONS } from "../../../constants";
-import { AuditAction, DeletionStatus, Permission } from "../../../enums";
+import { AuditAction, DeletionScopeBlockReason, DeletionStatus, Permission } from "../../../enums";
 import { conflict, ERROR_MESSAGES, forbidden, legalHold, notFound } from "../../../errors";
 import type { Clock, DeletionUnitOfWork, IdGenerator } from "../../../interfaces";
 import type { Deletion, Tombstone } from "../../../models";
@@ -47,11 +47,17 @@ export async function requestDeletionCommand(
     }
     const source = await repositories.sources.findById(context.organizationId, request.sourceId);
     if (!source) throw notFound("Source");
-    if (source.legalHold) throw legalHold();
     const priorTombstone = (await repositories.tombstones.findAll(context.organizationId, {
       sourceId: source.id,
     }))[0];
-    if (priorTombstone) throw conflict(ERROR_MESSAGES.TombstoneAlreadyExists);
+    const blockReason = getDeletionScopeBlockReason(source, Boolean(priorTombstone));
+    if (blockReason === DeletionScopeBlockReason.LegalHold) throw legalHold();
+    if (blockReason === DeletionScopeBlockReason.AlreadyDeleted) {
+      throw conflict(ERROR_MESSAGES.SourceAlreadyDeleted);
+    }
+    if (blockReason === DeletionScopeBlockReason.TombstoneExists) {
+      throw conflict(ERROR_MESSAGES.TombstoneAlreadyExists);
+    }
 
     const artifacts = await repositories.artifacts.findAll(context.organizationId, {
       sourceId: source.id,

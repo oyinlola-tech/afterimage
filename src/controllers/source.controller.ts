@@ -1,6 +1,6 @@
 import { HEADERS, HTTP_STATUS } from "@afterimage/contracts";
 import { sourceResponseSchema } from "@afterimage/contracts";
-import type { SourceView } from "@afterimage/contracts";
+import { toSourceView } from "../dtos";
 import { registerSourceCommand } from "../services/sources";
 import { resolveTenantContextMiddleware } from "../middlewares/resolveTenantContext.middleware";
 import type { FeatureRouteDependencies } from "../interfaces";
@@ -19,16 +19,7 @@ export async function registerSourceController(
     });
     const input = await readJsonBody(request);
     const source = await registerSourceCommand(context, input, dependencies);
-    const data: SourceView = {
-      id: source.id,
-      projectId: source.projectId,
-      connectorId: source.connectorId,
-      name: source.name,
-      externalRef: source.externalRef,
-      legalHold: source.legalHold,
-      deletedAt: source.deletedAt,
-      createdAt: source.createdAt,
-    };
+    const data = toSourceView(source);
     const response = sourceResponseSchema.parse({ data, requestId });
     return Response.json(response, { status: HTTP_STATUS.Created, headers: { [HEADERS.requestId]: requestId } });
   } catch (error) {

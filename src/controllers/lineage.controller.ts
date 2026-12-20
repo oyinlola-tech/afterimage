@@ -4,7 +4,7 @@ import {
   getSourceLineageSchema,
   sourceLineageResponseSchema,
 } from "@afterimage/contracts";
-import type { Artifact } from "../models";
+import { toArtifactView, toSourceView } from "../dtos";
 import { resolveTenantContextMiddleware } from "../middlewares/resolveTenantContext.middleware";
 import type { FeatureRouteDependencies } from "../interfaces";
 import { getSourceLineageQuery, recordArtifactCommand } from "../services/lineage";
@@ -52,16 +52,7 @@ export async function getSourceLineageController(
       getSourceLineageQuery(context, input.sourceId, repositories));
     const response = sourceLineageResponseSchema.parse({
       data: {
-        source: {
-          id: lineage.source.id,
-          projectId: lineage.source.projectId,
-          connectorId: lineage.source.connectorId,
-          name: lineage.source.name,
-          externalRef: lineage.source.externalRef,
-          legalHold: lineage.source.legalHold,
-          deletedAt: lineage.source.deletedAt,
-          createdAt: lineage.source.createdAt,
-        },
+        source: toSourceView(lineage.source),
         artifacts: lineage.artifacts.map(toArtifactView),
       },
       requestId,
@@ -70,17 +61,4 @@ export async function getSourceLineageController(
   } catch (error) {
     return writeErrorResponse(error, requestId);
   }
-}
-
-function toArtifactView(artifact: Artifact) {
-  return {
-    id: artifact.id,
-    projectId: artifact.projectId,
-    sourceId: artifact.sourceId,
-    parentArtifactIds: artifact.parentArtifactIds,
-    connectorId: artifact.connectorId,
-    kind: artifact.kind,
-    locator: artifact.locator,
-    createdAt: artifact.createdAt,
-  };
 }

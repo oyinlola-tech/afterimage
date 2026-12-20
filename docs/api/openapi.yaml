@@ -617,6 +617,53 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/ErrorResponse' }
+  /api/v1/deletion-scope:
+    get:
+      operationId: previewDeletionScope
+      summary: Preview the currently registered deletion scope
+      description: Returns the source and registered descendant artifacts plus request blockers. Scope is recalculated when a deletion request is recorded.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: x-afterimage-organization
+          in: header
+          required: true
+          schema: { type: string, format: uuid }
+        - name: sourceId
+          in: query
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: Authenticated tenant-scoped preview of known registered descendants.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/DeletionScopePreviewResponse' }
+        '400':
+          description: Invalid source identifier.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+        '401':
+          description: Authentication is missing or invalid.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+        '403':
+          description: The user lacks deletion-request permission.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+        '404':
+          description: The source does not exist in the selected organization.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+        '503':
+          description: Cognito or database runtime configuration is unavailable.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
     get:
       operationId: getOrListDeletions
       summary: Read one deletion request or list requests for a project
@@ -1370,6 +1417,25 @@ components:
             artifacts:
               type: array
               items: { $ref: '#/components/schemas/ArtifactView' }
+        requestId: { type: string, minLength: 1 }
+    DeletionScopePreviewResponse:
+      type: object
+      additionalProperties: false
+      required: [data, requestId]
+      properties:
+        data:
+          type: object
+          additionalProperties: false
+          required: [source, artifacts, artifactIds, blockedReason]
+          properties:
+            source: { $ref: '#/components/schemas/SourceResponse/properties/data' }
+            artifacts:
+              type: array
+              items: { $ref: '#/components/schemas/ArtifactView' }
+            artifactIds:
+              type: array
+              items: { type: string, format: uuid }
+            blockedReason: { type: [string, 'null'], enum: [legal_hold, already_deleted, tombstone_exists, null] }
         requestId: { type: string, minLength: 1 }
     RequestDeletionRequest:
       type: object

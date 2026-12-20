@@ -70,6 +70,7 @@ export const API_PATHS = {
   artifacts: `${API_V1_PREFIX}/artifacts`,
   lineage: `${API_V1_PREFIX}/lineage`,
   deletions: `${API_V1_PREFIX}/deletions`,
+  deletionScope: `${API_V1_PREFIX}/deletion-scope`,
   deletionExecutions: `${API_V1_PREFIX}/deletion-executions`,
   verificationRuns: `${API_V1_PREFIX}/verification-runs`,
   resurrections: `${API_V1_PREFIX}/resurrections`,

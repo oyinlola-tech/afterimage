@@ -1,4 +1,5 @@
 export * from "./authorization";
+export * from "./deletionScope";
 export * from "./lineage";
 export * from "./errors";
 export * from "./receipt";

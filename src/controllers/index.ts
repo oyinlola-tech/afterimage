@@ -5,6 +5,7 @@ export { createProjectController, listProjectsController } from "./project.contr
 export { listConnectorsController, registerConnectorController } from "./connector.controller";
 export { recordArtifactController, getSourceLineageController } from "./lineage.controller";
 export { requestDeletionController, getDeletionController } from "./deletion.controller";
+export { previewDeletionScopeController } from "./deletionScope.controller";
 export { listDeletionsController } from "./deletionList.controller";
 export { checkResurrectionsController, listResurrectionEventsController } from "./resurrection.controller";
 export { getReceiptController, issueReceiptController } from "./receipt.controller";
