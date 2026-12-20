@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { SystemKind } from "@afterimage/contracts";
+import { ConnectorCapability, SystemKind } from "@afterimage/contracts";
 import type { AfterimageClient } from "@afterimage/sdk";
 import { createAuthenticatedClient } from "../lib/apiClient";
 import {
@@ -93,6 +93,7 @@ async function createDemoConnectors(
       name: definition.name,
       systemKind: SystemKind.Simulation,
       endpointRef: definition.endpointRef,
+      capabilities: [ConnectorCapability.Delete],
     });
   const [source, pipeline, vector, search, cache] = await Promise.all([
     register(DEMO_CONNECTORS.source),

@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import type { ConnectorListResponse, ProjectListResponse, SourceListResponse } from "@afterimage/contracts";
-import { SystemKind } from "@afterimage/contracts";
+import { ConnectorCapability, SystemKind } from "@afterimage/contracts";
 import { DASHBOARD_PAGE_SIZE } from "../constants";
 import { DASHBOARD_ERROR_MESSAGES, dashboardRequestError } from "../errors";
 import type { DashboardConfiguration } from "../config";
@@ -86,6 +86,7 @@ export function useProjectResources({
         name: connectorName,
         systemKind,
         endpointRef,
+        capabilities: [ConnectorCapability.Delete],
       });
       setConnectorName("");
       setEndpointRef("");

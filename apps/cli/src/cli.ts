@@ -4,6 +4,7 @@ import { readFile } from "node:fs/promises";
 import { ArtifactKind, LIMITS } from "@afterimage/contracts";
 import {
   connectorKinds,
+  connectorCapabilities,
   createConnector,
   createProject,
   checkResurrections,
@@ -135,6 +136,7 @@ connectorCommand.command("create")
   .requiredOption("--name <name>", "Connector name")
   .requiredOption("--kind <kind>", `System kind (${connectorKinds.join(", ")})`)
   .requiredOption("--endpoint-ref <reference>", "Non-secret connector endpoint reference")
+  .option("--capability <capability...>", `Declared operations (${connectorCapabilities.join(", ")})`)
   .option("--json", "Print machine-readable JSON")
   .action(createConnector);
 const lineageCommand = program.command("lineage").description("Inspect and record source lineage metadata");

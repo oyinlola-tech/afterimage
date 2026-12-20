@@ -14,7 +14,7 @@ Connectors link Afterimage to the systems that store sources and their derived c
 
 ## Capabilities
 
-Every connector declares what it can do. Afterimage only relies on declared capabilities.
+Every connector reference declares `delete`, `verify`, or both. A declaration is operator-supplied metadata, not evidence that a provider is connected or that the operation is implemented. Execution still requires a compatible server-side adapter.
 
 | Capability | Meaning                                                           |
 | ---------- | ----------------------------------------------------------------- |
@@ -27,7 +27,7 @@ If a connector lacks a capability, the affected systems appear as unsupported in
 
 ## Adding a connector
 
-The API can register and list connector metadata for a project. Registration stores only a non-secret endpoint reference; it does not validate the provider, discover data, or store credentials. The worker's optional S3 adapter uses its AWS role and an explicit bucket allowlist. Other provider operations are not implemented. Integrations must keep secrets server-side and use only the permissions required by their declared capabilities.
+The API can register and list connector metadata for a project, including declared capabilities. Registration stores only a non-secret endpoint reference; it does not validate the provider, discover data, or store credentials. Deletion workers skip references without `delete`; verification records them as unreachable without calling a probe. The worker's optional S3 adapter uses its AWS role and an explicit bucket allowlist. Other provider operations are not implemented. Integrations must keep secrets server-side and use only the permissions required by their declared capabilities.
 
 ## Real and simulated connectors
 

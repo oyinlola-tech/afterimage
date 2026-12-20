@@ -106,3 +106,5 @@ Last reviewed: 2026-12-20. A scaffold or proposed design is not an implemented o
 - [ ] Original work and eligibility/rules verified by entrant.
 
 Do not mark an item complete based only on documentation or a local preview. The deadline and judging schedule in the provided brief should be checked against the live contest rules before planning submission; this document records the supplied brief, not an independently verified current schedule.
+
+- Added shared connector capability declarations (`delete`, `verify`) to the connector contract and API view, normalized the existing JSONB column to an array with migration 0004, and enforced declarations before worker deletion or verification probes. CLI connector creation/listing exposes declared capabilities; the dashboard registers deletion capability and labels declarations as metadata. API/worker behavior, migration execution, UI, and GitHub Actions remain unverified; provider connectivity and unsupported adapter coverage remain distinct from declarations.

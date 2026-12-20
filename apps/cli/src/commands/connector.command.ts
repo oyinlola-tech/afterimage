@@ -1,9 +1,9 @@
-import { LIMITS, SystemKind, systemKindSchema } from "@afterimage/contracts";
+import { ConnectorCapability, LIMITS, SystemKind, connectorCapabilitySchema, systemKindSchema } from "@afterimage/contracts";
 import { createAuthenticatedClient } from "../lib/apiClient";
 import { CLI_ERROR_CODES, CLI_ERROR_MESSAGES, throwCliError } from "../errors";
 
 type ListOptions = { projectId?: string; limit?: string; offset?: string; json?: boolean };
-type CreateOptions = { projectId?: string; name: string; kind: string; endpointRef: string; json?: boolean };
+type CreateOptions = { projectId?: string; name: string; kind: string; endpointRef: string; capability?: string[]; json?: boolean };
 
 export async function listConnectors(options: ListOptions): Promise<void> {
   const { client, config } = await createAuthenticatedClient();
@@ -25,7 +25,7 @@ export async function listConnectors(options: ListOptions): Promise<void> {
     return;
   }
   for (const connector of response.data.items) {
-    console.log(`${connector.id}\t${connector.name}\t${connector.systemKind}\t${connector.endpointRef}`);
+    console.log(`${connector.id}\t${connector.name}\t${connector.systemKind}\t${connector.capabilities.join(",") || "none"}\t${connector.endpointRef}`);
   }
   console.log(`Showing ${response.data.items.length} of ${response.data.total} connectors.`);
 }
@@ -41,6 +41,7 @@ export async function createConnector(options: CreateOptions): Promise<void> {
     name: options.name,
     systemKind: systemKindSchema.parse(options.kind),
     endpointRef: options.endpointRef,
+    capabilities: (options.capability ?? []).map((capability) => connectorCapabilitySchema.parse(capability)),
   });
   if (options.json) {
     console.log(JSON.stringify(response));
@@ -50,3 +51,4 @@ export async function createConnector(options: CreateOptions): Promise<void> {
 }
 
 export const connectorKinds = Object.values(SystemKind);
+export const connectorCapabilities = Object.values(ConnectorCapability);

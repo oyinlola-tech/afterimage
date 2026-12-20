@@ -47,7 +47,8 @@ export function ProjectResourceForms({
     <div className="console-resource-forms">
       <form className="console-resource-form" onSubmit={onCreateConnector}>
         <h3>Register a connector reference</h3>
-        <p className="console-muted">This stores metadata only. It does not connect to a provider or store credentials.</p>
+        <p className="console-muted">This stores metadata only. Declared operations are not provider connections or proof of coverage.</p>
+        <p className="console-muted">The dashboard currently declares deletion support for this reference.</p>
         <label>Name<input maxLength={LIMITS.nameMaxLength} onChange={(event) => onConnectorNameChange(event.target.value)} required value={connectorName} /></label>
         <label>System<select onChange={(event) => onSystemKindChange(systemKindSchema.parse(event.target.value))} value={systemKind}>
           {Object.values(SystemKind).map((kind) => <option key={kind} value={kind}>{kind.replaceAll("_", " ")}</option>)}
