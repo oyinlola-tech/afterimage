@@ -18,7 +18,7 @@ The package currently provides:
 - `project list` and `project create` to manage project records through the same SDK and organization context.
 - `connectors list` and `connectors create` to manage non-secret endpoint references through the same SDK. These commands do not test provider connectivity or perform discovery.
 - `lineage show <source-id>` and `lineage record <source-id>` to read or extend the registered artifact graph through the same API. Artifact locators are references only; contents are never uploaded through these commands.
-- `deletion request <source-id>`, `deletion list --project-id <id>`, and `deletion get <deletion-id>` to create and inspect scoped requests. `deletion execute` queues durable jobs; `deletion attempts <deletion-id>` reads persisted connector outcomes and worker job states through the shared API.
+- `deletion scope <source-id>` previews registered descendants and request blockers through the shared API. `deletion request <source-id>`, `deletion list --project-id <id>`, and `deletion get <deletion-id>` create and inspect scoped requests. The server recalculates scope when recording a request. `deletion execute` queues durable jobs; `deletion attempts <deletion-id>` reads persisted connector outcomes and worker job states through the shared API.
 - `deletion execute/attempts`, `verification run/list/get`, `resurrection check/list`, and `receipt issue/get` use the shared API and report simulation and verification limits explicitly.
 - Human-readable and JSON status and source-list output.
 

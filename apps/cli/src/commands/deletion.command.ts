@@ -38,6 +38,22 @@ export async function requestDeletion(sourceId: string, options: RequestOptions)
   console.log(`Recorded scope: ${response.data.artifactIds.length} source/artifact identifiers.`);
 }
 
+export async function previewDeletionScope(sourceId: string, options: ShowOptions): Promise<void> {
+  const { client } = await createAuthenticatedClient();
+  const response = await client.previewDeletionScope({ sourceId });
+  if (options.json) {
+    console.log(JSON.stringify(response));
+    return;
+  }
+  console.log(`${response.data.source.name} (${response.data.source.externalRef})`);
+  for (const artifact of response.data.artifacts) {
+    console.log(`${artifact.kind}\t${artifact.locator}\t${artifact.id}`);
+  }
+  console.log(`Known scope: ${response.data.artifactIds.length} source/artifact record(s).`);
+  if (response.data.blockedReason) console.log(`Request blocked: ${response.data.blockedReason}.`);
+  console.log("Only registered descendants are included; the API recalculates scope when a request is recorded.");
+}
+
 export async function showDeletion(deletionId: string, options: ShowOptions): Promise<void> {
   const { client } = await createAuthenticatedClient();
   const response = await client.getDeletion({ deletionId });

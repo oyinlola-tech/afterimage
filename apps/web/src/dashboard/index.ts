@@ -4,6 +4,7 @@ export { DashboardWorkspace } from "./DashboardWorkspace";
 export { DeletionLifecyclePanel } from "./DeletionLifecyclePanel";
 export { DeletionAttemptHistory } from "./DeletionAttemptHistory";
 export { DeletionRequestRecord } from "./DeletionRequestRecord";
+export { DeletionScopePreviewCard } from "./DeletionScopePreviewCard";
 export { LifecycleRecords } from "./LifecycleRecords";
 export { loadLifecyclePages } from "./lifecyclePages";
 export {
@@ -28,6 +29,7 @@ export { SourceLineagePanel } from "./SourceLineagePanel";
 export { VerificationSummary } from "./VerificationSummary";
 export { VerificationRunRecord } from "./VerificationRunRecord";
 export { useDeletionLifecycle } from "./useDeletionLifecycle";
+export { useDeletionScopePreview } from "./useDeletionScopePreview";
 export { useReceiptLifecycle } from "./useReceiptLifecycle";
 export { useProjectResources } from "./useProjectResources";
 export { WorkspaceOverview } from "./WorkspaceOverview";

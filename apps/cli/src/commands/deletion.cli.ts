@@ -3,6 +3,7 @@ import { LIMITS } from "@afterimage/contracts";
 import {
   executeDeletion,
   listDeletions,
+  previewDeletionScope,
   requestDeletion,
   showDeletion,
   showDeletionAttempts,
@@ -16,6 +17,10 @@ export function registerDeletionCommands(program: Command): void {
     .requiredOption("--idempotency-key <key>", "Stable key for safe request retries")
     .option("--json", "Print machine-readable JSON")
     .action(requestDeletion);
+  deletionCommand.command("scope <source-id>")
+    .description("Preview registered descendants and deletion request blockers")
+    .option("--json", "Print machine-readable JSON")
+    .action(previewDeletionScope);
   deletionCommand.command("get <deletion-id>")
     .description("Inspect a deletion request, its recorded scope, and checks")
     .option("--json", "Print machine-readable JSON")

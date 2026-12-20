@@ -5,9 +5,11 @@ import type { ProjectListResponse, SourceListResponse } from "@afterimage/contra
 import { LIMITS } from "@afterimage/contracts";
 import type { DashboardConfiguration } from "../config";
 import { LifecycleRecords } from "./LifecycleRecords";
+import { DeletionScopePreviewCard } from "./DeletionScopePreviewCard";
 import { VerificationSummary } from "./VerificationSummary";
 import { ReceiptSummary } from "./ReceiptSummary";
 import { useDeletionLifecycle } from "./useDeletionLifecycle";
+import { useDeletionScopePreview } from "./useDeletionScopePreview";
 
 type Project = ProjectListResponse["data"]["items"][number];
 type Source = SourceListResponse["data"]["items"][number];
@@ -26,6 +28,7 @@ export function DeletionLifecyclePanel({
   const lifecycle = useDeletionLifecycle({ configuration, organizationId, projects, sources });
   const [sourceId, setSourceId] = useState("");
   const [reason, setReason] = useState("");
+  const scopePreview = useDeletionScopePreview({ configuration, organizationId, sourceId });
   const projectId = lifecycle.projectId;
   const projectSources = sources.filter((source) => source.projectId === projectId);
   const eligibleSources = projectSources.filter((source) => !source.deletedAt && !source.legalHold);
@@ -41,8 +44,15 @@ export function DeletionLifecyclePanel({
     event.preventDefault();
     void lifecycle.requestDeletion(sourceId, reason).then((succeeded) => {
       if (succeeded) setReason("");
+      if (succeeded) void scopePreview.reload();
     });
   }
+
+  const selectedSourceIsEligible = eligibleSources.some((source) => source.id === sourceId);
+  const canRequestDeletion = selectedSourceIsEligible &&
+    scopePreview.preview?.source.id === sourceId &&
+    scopePreview.preview.blockedReason === null &&
+    !scopePreview.loading && !scopePreview.error;
 
   return (
     <section className="console-record-section" id="deletions" aria-labelledby="lifecycle-title">
@@ -75,7 +85,13 @@ export function DeletionLifecyclePanel({
             value={reason}
           />
         </label>
-        <button className="console-button is-primary" disabled={Boolean(lifecycle.busyId) || !sourceId} type="submit">
+        <DeletionScopePreviewCard
+          preview={scopePreview.preview}
+          loading={scopePreview.loading}
+          error={scopePreview.error}
+          onRetry={() => void scopePreview.reload()}
+        />
+        <button className="console-button is-primary" disabled={Boolean(lifecycle.busyId) || !canRequestDeletion} type="submit">
           {lifecycle.busyId === "request" ? "Recording…" : "Request deletion"}
         </button>
       </form>

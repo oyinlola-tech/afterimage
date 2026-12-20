@@ -22,6 +22,12 @@ export const DASHBOARD_ATTEMPT_RESULT_LABELS = {
   [DeletionAttemptResult.SimulatedRetained]: "Simulated retention · no provider call",
 } as const;
 
+export const DASHBOARD_SCOPE_BLOCK_LABELS = {
+  legal_hold: "A legal hold blocks this deletion request.",
+  already_deleted: "This source is already marked deleted.",
+  tombstone_exists: "A deletion tombstone already exists for this source.",
+} as const;
+
 export const DASHBOARD_AUTH_COPY = {
   verificationCodeLabel: "Enter the verification code",
   newPasswordLabel: "Choose a new password",

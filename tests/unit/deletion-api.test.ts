@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { AfterimageClient } from "../../packages/sdk/src";
-import { DeletionStatus, Role } from "../../src/enums";
+import { ArtifactKind, DeletionScopeBlockReason, DeletionStatus, Role } from "../../src/enums";
 import { routeApiRequest } from "../../src/routes";
 import { API_FIXTURE_IDS, createApiFixture } from "./fixtures";
 
@@ -23,6 +23,17 @@ describe("deletion request API and shared SDK", () => {
       deletedAt: null,
       createdAt: "2026-01-01T00:00:00.000Z",
     });
+    await fixture.repositories.artifacts.insert({
+      id: API_FIXTURE_IDS.artifact,
+      organizationId: API_FIXTURE_IDS.organization,
+      projectId: API_FIXTURE_IDS.project,
+      sourceId: API_FIXTURE_IDS.source,
+      parentArtifactIds: [API_FIXTURE_IDS.source],
+      connectorId: API_FIXTURE_IDS.connector,
+      kind: ArtifactKind.Chunk,
+      locator: "fixture/source-delete-01/chunk",
+      createdAt: "2026-01-01T00:00:00.000Z",
+    });
     const client = new AfterimageClient({
       baseUrl: "https://api.test",
       requestId: () => "request-deletion-01",
@@ -40,6 +51,10 @@ describe("deletion request API and shared SDK", () => {
       idempotencyKey: "synthetic-delete-key-01",
     };
 
+    const preview = await client.previewDeletionScope({ sourceId: API_FIXTURE_IDS.source });
+    expect(preview.data.blockedReason).toBeNull();
+    expect(preview.data.artifactIds).toEqual([API_FIXTURE_IDS.source, API_FIXTURE_IDS.artifact]);
+    expect(preview.data.artifacts.map(({ id }) => id)).toEqual([API_FIXTURE_IDS.artifact]);
     const created = await client.requestDeletion(input);
     const replayed = await client.requestDeletion(input);
     const read = await client.getDeletion({ deletionId: created.data.id });
@@ -49,7 +64,7 @@ describe("deletion request API and shared SDK", () => {
     expect(replayed.status).toBe(200);
     expect(created.data).toMatchObject({
       status: DeletionStatus.Requested,
-      artifactIds: [API_FIXTURE_IDS.source],
+      artifactIds: [API_FIXTURE_IDS.source, API_FIXTURE_IDS.artifact],
       checks: [],
     });
     expect(replayed.data.id).toBe(created.data.id);
@@ -60,5 +75,7 @@ describe("deletion request API and shared SDK", () => {
     expect(fixture.database.tombstones.size).toBe(1);
     expect(fixture.database.auditEvents.size).toBe(1);
     expect(fixture.getTransactionOrganizationId()).toBe(API_FIXTURE_IDS.organization);
+    const blockedPreview = await client.previewDeletionScope({ sourceId: API_FIXTURE_IDS.source });
+    expect(blockedPreview.data.blockedReason).toBe(DeletionScopeBlockReason.TombstoneExists);
   });
 });
