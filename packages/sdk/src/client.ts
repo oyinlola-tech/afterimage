@@ -41,6 +41,7 @@ import type {
   RequestDeletionInput,
   CheckResurrectionInput,
   ListResurrectionEventsInput,
+  ListVerificationRunsInput,
   ResurrectionListResponse,
   CheckResurrectionResponse,
   CreateProjectInput,
@@ -54,6 +55,7 @@ import type {
   SourceLineageResponse,
   RunVerificationInput,
   VerificationRunResponse,
+  VerificationRunListResponse,
   OrganizationListResponse,
   OrganizationResponse,
 } from "@afterimage/contracts";
@@ -71,6 +73,7 @@ import {
   listDeletions as listDeletionsRequest,
   getReceipt as getReceiptRequest,
   getVerificationRun as getVerificationRunRequest,
+  listVerificationRuns as listVerificationRunsRequest,
   issueReceipt as issueReceiptRequest,
   listResurrections as listResurrectionsRequest,
   requestDeletion as requestDeletionRequest,
@@ -168,6 +171,9 @@ export class AfterimageClient extends ApiTransport {
 
   getVerificationRun(input: IdParamInput): Promise<VerificationRunResponse> {
     return getVerificationRunRequest(this, input);
+  }
+  listVerificationRuns(input: ListVerificationRunsInput): Promise<VerificationRunListResponse> {
+    return listVerificationRunsRequest(this, input);
   }
 
   issueReceipt(input: IssueReceiptInput): Promise<ReceiptIntegrityResponse> {

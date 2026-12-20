@@ -7,7 +7,7 @@ export { listSources } from "./source.command";
 export { recordLineageArtifact, showLineage } from "./lineage.command";
 export { executeDeletion, listDeletions, requestDeletion, showDeletion, showDeletionAttempts } from "./deletion.command";
 export { registerDeletionCommands } from "./deletion.cli";
-export { getVerificationRun, runVerification } from "./verification.command";
+export { getVerificationRun, listVerificationRuns, runVerification } from "./verification.command";
 export { issueReceipt, showReceipt } from "./receipt.command";
 export { checkResurrections, listResurrections } from "./resurrection.command";
 export { runDoctor, showStatus } from "./status.command";

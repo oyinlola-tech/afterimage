@@ -1,6 +1,6 @@
 import { restoreMemoryDatabase, snapshotMemoryDatabase, type MemoryDatabase } from "../databases";
 import type { Filter, Repositories, UnitOfWork } from "../interfaces";
-import type { AuditEvent, Deletion, Membership, Tombstone } from "../models";
+import type { AuditEvent, Deletion, Membership, Tombstone, VerificationRun } from "../models";
 import { createMemoryTenantRepository } from "./memoryTenant.repository";
 import { createMemoryDeletionJobRepository } from "./memoryDeletionJob.repository";
 import type { Page, PageRequest } from "../types";
@@ -41,7 +41,7 @@ export function createMemoryRepositories(database: MemoryDatabase): Repositories
     deletionAttempts: createMemoryTenantRepository(database.deletionAttempts, "Deletion attempt"),
     deletionJobs: createMemoryDeletionJobRepository(database.deletionJobs),
     tombstones: createMemoryTombstoneRepository(database.tombstones),
-    verificationRuns: createMemoryTenantRepository(database.verificationRuns, "Verification run"),
+    verificationRuns: createMemoryVerificationRepository(database.verificationRuns),
     resurrectionEvents: createMemoryTenantRepository(database.resurrectionEvents, "Resurrection event"),
     receipts: createMemoryTenantRepository(database.receipts, "Receipt"),
     auditEvents: createMemoryAuditRepository(database.auditEvents),
@@ -106,6 +106,24 @@ function createMemoryTombstoneRepository(table: Map<string, Tombstone>) {
       return {
         items: tombstones.slice(page.offset, page.offset + page.limit),
         total: tombstones.length,
+        limit: page.limit,
+        offset: page.offset,
+      };
+    },
+  };
+}
+
+function createMemoryVerificationRepository(table: MemoryDatabase["verificationRuns"]) {
+  const repository = createMemoryTenantRepository(table, "Verification run");
+  return {
+    ...repository,
+    async list(organizationId: string, page: PageRequest, filter?: Filter<VerificationRun>): Promise<Page<VerificationRun>> {
+      const runs = await repository.findAll(organizationId, filter);
+      runs.sort((left, right) =>
+        right.startedAt.localeCompare(left.startedAt) || right.id.localeCompare(left.id));
+      return {
+        items: runs.slice(page.offset, page.offset + page.limit),
+        total: runs.length,
         limit: page.limit,
         offset: page.offset,
       };

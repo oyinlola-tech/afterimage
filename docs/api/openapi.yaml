@@ -831,8 +831,9 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/ErrorResponse' }
     get:
-      operationId: getVerificationRun
-      summary: Read a tenant-scoped verification run and its checks
+      operationId: listVerificationRuns
+      summary: List tenant-scoped verification runs or read one run by ID
+      description: Set id to read a single run. Set projectId with limit and offset to list persisted runs newest first with their configured check evidence.
       security:
         - bearerAuth: []
       parameters:
@@ -842,14 +843,34 @@ paths:
           schema: { type: string, format: uuid }
         - name: id
           in: query
-          required: true
+          required: false
           schema: { type: string, format: uuid }
+        - name: projectId
+          in: query
+          required: false
+          schema: { type: string, format: uuid }
+        - name: limit
+          in: query
+          required: false
+          schema: { type: integer, minimum: 1, maximum: 200, default: 50 }
+        - name: offset
+          in: query
+          required: false
+          schema: { type: integer, minimum: 0, default: 0 }
       responses:
         '200':
-          description: Persisted verification result.
+          description: Persisted verification result or paginated project history.
           content:
             application/json:
-              schema: { $ref: '#/components/schemas/VerificationRunResponse' }
+              schema:
+                oneOf:
+                  - { $ref: '#/components/schemas/VerificationRunResponse' }
+                  - { $ref: '#/components/schemas/VerificationRunListResponse' }
+        '400':
+          description: Invalid identifier or missing projectId when listing history.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
         '401':
           description: Authentication is missing or invalid.
           content:
@@ -1523,6 +1544,36 @@ components:
               items: { $ref: '#/components/schemas/ArtifactCheckView' }
             startedAt: { type: string, format: date-time }
             completedAt: { type: string, format: date-time }
+        requestId: { type: string, minLength: 1 }
+    VerificationRunListResponse:
+      type: object
+      additionalProperties: false
+      required: [data, requestId]
+      properties:
+        data:
+          type: object
+          additionalProperties: false
+          required: [items, total, limit, offset]
+          properties:
+            items:
+              type: array
+              items:
+                type: object
+                additionalProperties: false
+                required: [id, projectId, deletionId, status, checks, startedAt, completedAt]
+                properties:
+                  id: { type: string, format: uuid }
+                  projectId: { type: string, format: uuid }
+                  deletionId: { type: string, format: uuid }
+                  status: { type: string, enum: [verified, partially_verified, failed] }
+                  checks:
+                    type: array
+                    items: { $ref: '#/components/schemas/ArtifactCheckView' }
+                  startedAt: { type: string, format: date-time }
+                  completedAt: { type: string, format: date-time }
+            total: { type: integer, minimum: 0 }
+            limit: { type: integer, minimum: 1 }
+            offset: { type: integer, minimum: 0 }
         requestId: { type: string, minLength: 1 }
     CheckResurrectionRequest:
       type: object

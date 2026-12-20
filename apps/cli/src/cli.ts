@@ -16,6 +16,7 @@ import {
   listSources,
   registerDeletionCommands,
   getVerificationRun,
+  listVerificationRuns,
   recordLineageArtifact,
   runDoctor,
   runVerification,
@@ -129,6 +130,13 @@ lineageCommand.command("record <source-id>")
   .action(recordLineageArtifact);
 registerDeletionCommands(program);
 const verificationCommand = program.command("verification").description("Run and inspect retrieval verification");
+verificationCommand.command("list")
+  .description("List persisted verification runs for a project")
+  .requiredOption("--project-id <id>", "Project ID")
+  .option("--limit <number>", `Page size (1-${LIMITS.pageSizeMax})`)
+  .option("--offset <number>", "Number of runs to skip")
+  .option("--json", "Print machine-readable JSON")
+  .action(listVerificationRuns);
 verificationCommand.command("run <deletion-id>")
   .description("Record retrieval observations for the known deletion scope")
   .option("--json", "Print machine-readable JSON")

@@ -178,11 +178,12 @@ export interface ReceiptUnitOfWork {
 }
 
 export type VerificationRepositories = {
+  projects: Pick<ProjectRepository, "findById">;
   deletions: Pick<TenantRepository<Deletion>, "findById" | "update">;
   sources: Pick<TenantRepository<Source>, "findAll">;
   artifacts: Pick<TenantRepository<Artifact>, "findAll">;
   connectors: Pick<TenantRepository<Connector>, "findById">;
-  verificationRuns: Pick<TenantRepository<VerificationRun>, "insert" | "findById">;
+  verificationRuns: Pick<TenantRepository<VerificationRun>, "insert" | "findById" | "list">;
   auditEvents: Pick<TenantRepository<AuditEvent>, "insert">;
 };
 

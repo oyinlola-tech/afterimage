@@ -15,10 +15,12 @@ import {
   issueReceiptSchema,
   listDeletionsSchema,
   listResurrectionEventsSchema,
+  listVerificationRunsSchema,
   receiptIntegrityResponseSchema,
   requestDeletionSchema,
   resurrectionCheckResponseSchema,
   resurrectionListResponseSchema,
+  verificationRunListResponseSchema,
   runVerificationSchema,
   verificationRunResponseSchema,
   type CheckResurrectionInput,
@@ -34,10 +36,12 @@ import {
   type IdParamInput,
   type IssueReceiptInput,
   type ListResurrectionEventsInput,
+  type ListVerificationRunsInput,
   type ListDeletionsInput,
   type ReceiptIntegrityResponse,
   type RequestDeletionInput,
   type ResurrectionListResponse,
+  type VerificationRunListResponse,
   type RunVerificationInput,
   type VerificationRunResponse,
 } from "@afterimage/contracts";
@@ -109,6 +113,20 @@ export async function getVerificationRun(client: ApiTransport, input: IdParamInp
   const query = new URLSearchParams({ id: parsed.id });
   const path = `${API_PATHS.verificationRuns.slice(API_V1_PREFIX.length)}?${query}`;
   return verificationRunResponseSchema.parse(await client.request<unknown>(path));
+}
+
+export async function listVerificationRuns(
+  client: ApiTransport,
+  input: ListVerificationRunsInput,
+): Promise<VerificationRunListResponse> {
+  const parsed = listVerificationRunsSchema.parse(input);
+  const query = new URLSearchParams({
+    projectId: parsed.projectId,
+    limit: String(parsed.limit),
+    offset: String(parsed.offset),
+  });
+  const path = `${API_PATHS.verificationRuns.slice(API_V1_PREFIX.length)}?${query}`;
+  return verificationRunListResponseSchema.parse(await client.request<unknown>(path));
 }
 
 export async function issueReceipt(client: ApiTransport, input: IssueReceiptInput): Promise<ReceiptIntegrityResponse> {

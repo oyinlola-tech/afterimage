@@ -18,7 +18,7 @@ No source document contents are accepted by the source-registration API. When co
 
 ## Can I use the dashboard and the CLI together?
 
-Partially. The CLI and dashboard share the same API. The dashboard currently manages organizations and projects and reads source and audit records; it does not yet include lifecycle screens. Optional S3 checks report object-key presence only, other verification probes are unreachable, and resurrection checks are manual rather than automatic.
+Yes, in source: both use the shared API and SDK for the same tenant-scoped records. The dashboard includes deletion actions, attempt history, persisted verification history, exact-fingerprint resurrection records, and receipt details. Runtime against configured Cognito/PostgreSQL and browser/CLI end-to-end behavior remain unverified. Optional S3 checks report exact object-key presence only, other verification probes are unreachable, and resurrection checks are manual rather than automatic.
 
 ## What happens when a legal hold applies?
 

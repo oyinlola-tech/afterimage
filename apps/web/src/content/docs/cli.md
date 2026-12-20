@@ -35,6 +35,7 @@ node apps/cli/dist/cli.mjs --help
 | `afterimage deletion execute <deletion-id> --idempotency-key <key> [--scope-key <scope-key...>]` | Queue all scopes, or retry only latest failed, retained, or unsupported scopes; the worker records outcomes asynchronously. |
 | `afterimage deletion attempts <deletion-id>` | Read persisted per-scope outcomes and worker job states. |
 | `afterimage verification run <deletion-id>` | Record per-scope observations; S3 checks exact object-key presence, while other probes are reported as unreachable. |
+| `afterimage verification list --project-id <id>` | List persisted verification runs and their check evidence with pagination. |
 | `afterimage verification get <run-id>` | Inspect a persisted verification run. |
 | `afterimage resurrection check --project-id <id> --fingerprint-digest <digest...>` | Compare observed SHA-256 digests with tombstones and record exact matches. |
 | `afterimage resurrection list --project-id <id>` | List recorded resurrection events. |

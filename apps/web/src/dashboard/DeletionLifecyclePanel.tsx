@@ -94,7 +94,12 @@ export function DeletionLifecyclePanel({
           onRefreshExecution={lifecycle.refreshExecutionHistory}
         />
       ) : !lifecycle.error ? <p className="console-empty">Create a project to view its lifecycle records.</p> : null}
-      {lifecycle.verification && <VerificationSummary verification={lifecycle.verification} />}
+      <VerificationSummary
+        history={lifecycle.verificationRuns}
+        loading={lifecycle.loading}
+        onPageChange={lifecycle.setVerificationOffset}
+        onRefresh={() => void lifecycle.loadLifecycle()}
+      />
       {lifecycle.receipt && <ReceiptSummary integrity={lifecycle.receipt} />}
     </section>
   );

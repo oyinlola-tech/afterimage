@@ -1,10 +1,14 @@
-import { HEADERS, HTTP_STATUS } from "@afterimage/contracts";
-import { verificationRunResponseSchema } from "@afterimage/contracts";
+import {
+  HEADERS,
+  HTTP_STATUS,
+  verificationRunListResponseSchema,
+  verificationRunResponseSchema,
+} from "@afterimage/contracts";
 import { featureApiUnavailable } from "../errors";
 import type { FeatureRouteDependencies } from "../interfaces";
 import { resolveTenantContextMiddleware } from "../middlewares/resolveTenantContext.middleware";
-import { getVerificationRunQuery, runVerificationCommand } from "../services/verification";
-import { idParamSchema, parseInput } from "../validators";
+import { getVerificationRunQuery, listVerificationRunsQuery, runVerificationCommand } from "../services/verification";
+import { idParamSchema, listVerificationRunsSchema, parseInput } from "../validators";
 import { readJsonBody, writeErrorResponse } from "./http.controller";
 
 export async function runVerificationController(
@@ -47,6 +51,30 @@ export async function getVerificationRunController(
     return Response.json(verificationRunResponseSchema.parse({ data: toRunView(run), requestId }), {
       headers: { [HEADERS.requestId]: requestId },
     });
+  } catch (error) {
+    return writeErrorResponse(error, requestId);
+  }
+}
+
+export async function listVerificationRunsController(
+  request: Request,
+  requestId: string,
+  dependencies: FeatureRouteDependencies,
+): Promise<Response> {
+  try {
+    const context = await resolveContext(request, requestId, dependencies);
+    if (!dependencies.verificationUnitOfWork) throw featureApiUnavailable();
+    const input = parseInput(
+      listVerificationRunsSchema,
+      Object.fromEntries(new URL(request.url).searchParams.entries()),
+    );
+    const page = await dependencies.verificationUnitOfWork.transaction(context.organizationId, (repositories) =>
+      listVerificationRunsQuery(context, input, repositories));
+    const response = verificationRunListResponseSchema.parse({
+      data: { ...page, items: page.items.map(toRunView) },
+      requestId,
+    });
+    return Response.json(response, { headers: { [HEADERS.requestId]: requestId } });
   } catch (error) {
     return writeErrorResponse(error, requestId);
   }

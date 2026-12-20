@@ -27,3 +27,29 @@ export async function getVerificationRun(runId: string, options: Options): Promi
     console.log(`${check.verdict}\tartifact=${check.artifactId}\toutcome=${check.outcome}`);
   }
 }
+
+export async function listVerificationRuns(options: {
+  projectId: string;
+  limit?: string;
+  offset?: string;
+  json?: boolean;
+}): Promise<void> {
+  const { client } = await createAuthenticatedClient();
+  const response = await client.listVerificationRuns({
+    projectId: options.projectId,
+    ...(options.limit ? { limit: Number(options.limit) } : {}),
+    ...(options.offset ? { offset: Number(options.offset) } : {}),
+  });
+  if (options.json) {
+    console.log(JSON.stringify(response));
+    return;
+  }
+  if (response.data.items.length === 0) {
+    console.log("No verification runs found.");
+    return;
+  }
+  for (const run of response.data.items) {
+    console.log(`${run.startedAt}\t${run.status}\t${run.id}\tdeletion=${run.deletionId}\tchecks=${run.checks.length}`);
+  }
+  console.log(`Showing ${response.data.items.length} of ${response.data.total} run(s).`);
+}

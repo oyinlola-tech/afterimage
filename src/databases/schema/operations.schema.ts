@@ -67,6 +67,12 @@ export const verificationRuns = pgTable("verification_runs", {
   completedAt: timestamp("completed_at", { withTimezone: true }).notNull(),
 }, (table) => [
   unique().on(table.organizationId, table.id), index().on(table.organizationId, table.deletionRequestId, table.startedAt),
+  index("verification_project_started_idx").on(
+    table.organizationId,
+    table.projectId,
+    table.startedAt.desc(),
+    table.id.desc(),
+  ),
   foreignKey({ columns: [table.organizationId, table.projectId], foreignColumns: [projects.organizationId, projects.id] }),
   foreignKey({ columns: [table.organizationId, table.sourceId], foreignColumns: [sources.organizationId, sources.id] }),
   foreignKey({ columns: [table.organizationId, table.deletionRequestId], foreignColumns: [deletionRequests.organizationId, deletionRequests.id] }),

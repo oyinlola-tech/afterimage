@@ -22,7 +22,7 @@ The console reports the API response when work is queued and can refresh the per
 
 ## Verification and resurrection
 
-The lifecycle panel can run configured probes and lists exact-fingerprint resurrection matches. It does not monitor ingestion automatically, detect paraphrases, or provide a detailed verification history screen.
+The lifecycle panel can run configured probes and lists persisted verification runs with their recorded per-artifact observations. The list is paginated and remains available after page refresh. It also lists exact-fingerprint resurrection matches. It does not monitor ingestion automatically, detect paraphrases, or probe unconfigured retrieval systems.
 
 ## Receipts
 

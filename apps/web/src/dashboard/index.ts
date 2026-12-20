@@ -19,5 +19,7 @@ export { ReceiptPayloadDetails } from "./ReceiptPayloadDetails";
 export { ReceiptSummary } from "./ReceiptSummary";
 export { SourceLineagePanel } from "./SourceLineagePanel";
 export { VerificationSummary } from "./VerificationSummary";
+export { VerificationRunRecord } from "./VerificationRunRecord";
 export { useDeletionLifecycle } from "./useDeletionLifecycle";
+export { useReceiptLifecycle } from "./useReceiptLifecycle";
 export { WorkspaceOverview } from "./WorkspaceOverview";

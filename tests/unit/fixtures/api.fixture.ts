@@ -103,6 +103,7 @@ export async function createApiFixture(
         },
       },
       resurrectionUnitOfWork: unitOfWork,
+      verificationUnitOfWork: unitOfWork,
       receiptUnitOfWork: unitOfWork,
       hasher: sha256Hasher,
       signer: createLocalHmacSigner("synthetic-test-key", "synthetic-test-secret-000000000000000000000000"),

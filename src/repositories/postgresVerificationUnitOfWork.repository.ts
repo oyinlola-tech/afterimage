@@ -12,6 +12,7 @@ export function createPostgresVerificationUnitOfWork(database: PostgresDatabase)
         const catalog = createPostgresSourceRepositories(transaction);
         const deletion = createPostgresDeletionRepositories(transaction);
         return work({
+          projects: catalog.projects,
           deletions: deletion.deletions,
           sources: catalog.sources,
           artifacts: catalog.artifacts,

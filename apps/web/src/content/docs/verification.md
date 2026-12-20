@@ -2,6 +2,8 @@
 
 Verification checks, independently of deletion instructions, whether information is present on configured paths. The authenticated API persists verification runs, probe records, per-scope outcomes, and audit events. Optional S3 probes check exact key presence in allowlisted unversioned buckets; that does not test vector, search, cache, conversation memory, or AI retrieval. Other provider probes report `unreachable`. Exact-fingerprint tombstone matching is a separate [resurrection check](resurrection.md) workflow and does not query retrieval systems.
 
+Use `afterimage verification list --project-id <id>` or the dashboard's paginated verification history to review prior persisted runs and their check evidence. The CLI can also inspect an individual run by ID.
+
 ## Checks
 
 The intended product checks target retrieval paths such as a vector index or answer cache. The current S3 check only asks whether an exact object key appears in bucket listing. Planned methods include:

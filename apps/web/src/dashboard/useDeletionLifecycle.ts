@@ -6,15 +6,15 @@ import type {
   DeletionExecutionStatusResponse,
   ProjectListResponse,
   ResurrectionListResponse,
-  ReceiptIntegrityResponse,
   SourceListResponse,
   TombstoneListResponse,
-  VerificationRunResponse,
+  VerificationRunListResponse,
 } from "@afterimage/contracts";
 import { DASHBOARD_LIFECYCLE_LABELS, DASHBOARD_PAGE_SIZE } from "../constants";
 import { DASHBOARD_ERROR_MESSAGES, dashboardRequestError } from "../errors";
 import type { DashboardConfiguration } from "../config";
 import { createDashboardClient } from "../auth";
+import { useReceiptLifecycle } from "./useReceiptLifecycle";
 
 type Project = ProjectListResponse["data"]["items"][number];
 type Source = SourceListResponse["data"]["items"][number];
@@ -35,16 +35,24 @@ export function useDeletionLifecycle({
   const [executionHistory, setExecutionHistory] = useState<Record<string, DeletionExecutionStatusResponse["data"]["items"] | null>>({});
   const [tombstones, setTombstones] = useState<TombstoneListResponse["data"] | null>(null);
   const [resurrections, setResurrections] = useState<ResurrectionListResponse["data"] | null>(null);
-  const [verification, setVerification] = useState<VerificationRunResponse["data"] | null>(null);
-  const [receipt, setReceipt] = useState<ReceiptIntegrityResponse["data"] | null>(null);
+  const [verificationRuns, setVerificationRuns] = useState<VerificationRunListResponse["data"] | null>(null);
+  const [verificationOffset, setVerificationOffset] = useState(0);
   const [loading, setLoading] = useState(false);
   const [busyId, setBusyId] = useState("");
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const deletionRequestKey = useRef<{ sourceId: string; reason: string; key: string } | null>(null);
   const executionKeys = useRef(new Map<string, string>());
+  const { receipt, issueReceipt } = useReceiptLifecycle({
+    configuration,
+    organizationId,
+    projectId,
+    setBusyId,
+    setError,
+    setNotice,
+  });
 
-  const loadLifecycle = useCallback(async () => {
+  const loadLifecycle = useCallback(async (nextVerificationOffset = verificationOffset) => {
     if (!projectId) return;
     setLoading(true);
     setError("");
@@ -54,11 +62,13 @@ export function useDeletionLifecycle({
         client.listDeletions({ projectId, limit: DASHBOARD_PAGE_SIZE, offset: 0 }),
         client.listTombstones({ projectId, limit: DASHBOARD_PAGE_SIZE, offset: 0 }),
         client.listResurrections({ projectId, limit: DASHBOARD_PAGE_SIZE, offset: 0 }),
+        client.listVerificationRuns({ projectId, limit: DASHBOARD_PAGE_SIZE, offset: nextVerificationOffset }),
       ]);
-      const [deletionResponse, tombstoneResponse, resurrectionResponse] = responses;
+      const [deletionResponse, tombstoneResponse, resurrectionResponse, verificationResponse] = responses;
       setDeletions(deletionResponse.status === "fulfilled" ? deletionResponse.value.data : null);
       setTombstones(tombstoneResponse.status === "fulfilled" ? tombstoneResponse.value.data : null);
       setResurrections(resurrectionResponse.status === "fulfilled" ? resurrectionResponse.value.data : null);
+      setVerificationRuns(verificationResponse.status === "fulfilled" ? verificationResponse.value.data : null);
       setExecutionHistory({});
       const rejected = responses.find((response) => response.status === "rejected");
       if (rejected?.status === "rejected") {
@@ -70,24 +80,24 @@ export function useDeletionLifecycle({
       setExecutionHistory({});
       setTombstones(null);
       setResurrections(null);
+      setVerificationRuns(null);
     } finally {
       setLoading(false);
     }
-  }, [configuration, organizationId, projectId]);
+  }, [configuration, organizationId, projectId, verificationOffset]);
 
   useEffect(() => { void loadLifecycle(); }, [loadLifecycle]);
-  useEffect(() => { setVerification(null); setReceipt(null); }, [projectId]);
-
   function selectProject(nextProjectId: string) {
     setProjectId(nextProjectId);
     setDeletions(null);
     setExecutionHistory({});
     setTombstones(null);
     setResurrections(null);
+    setVerificationRuns(null);
+    setVerificationOffset(0);
     setLoading(true);
     setError("");
     setNotice("");
-    setReceipt(null);
   }
 
   async function requestDeletion(sourceId: string, reason: string): Promise<boolean> {
@@ -166,27 +176,12 @@ export function useDeletionLifecycle({
     setBusyId(deletionId);
     setError("");
     setNotice("");
-    setVerification(null);
     try {
       const response = await createDashboardClient(configuration, organizationId).runVerification({ deletionId });
-      setVerification(response.data);
       const status = DASHBOARD_LIFECYCLE_LABELS[response.data.status] ?? response.data.status;
       setNotice(`Verification ${status}: ${response.data.checks.length} check(s) recorded. The result covers configured probes only.`);
-    } catch (cause) {
-      setError(dashboardRequestError(cause, DASHBOARD_ERROR_MESSAGES.RequestFailed));
-    } finally {
-      setBusyId("");
-    }
-  }
-
-  async function issueReceipt(deletionId: string) {
-    setBusyId(deletionId);
-    setError("");
-    setNotice("");
-    try {
-      const response = await createDashboardClient(configuration, organizationId).issueReceipt({ deletionId });
-      setReceipt(response.data);
-      setNotice(`Receipt ${response.data.receipt.id} ${response.data.signatureValid && response.data.digestValid ? "issued and integrity verified" : "issued with an integrity verification failure"}.`);
+      setVerificationOffset(0);
+      await loadLifecycle(0);
     } catch (cause) {
       setError(dashboardRequestError(cause, DASHBOARD_ERROR_MESSAGES.RequestFailed));
     } finally {
@@ -195,7 +190,8 @@ export function useDeletionLifecycle({
   }
 
   return {
-    projectId, selectProject, deletions, executionHistory, tombstones, resurrections, verification,
+    projectId, selectProject, deletions, executionHistory, tombstones, resurrections,
+    verificationRuns, verificationOffset, setVerificationOffset,
     loading, busyId, error, notice, loadLifecycle, requestDeletion, queueExecution,
     runVerification, issueReceipt, refreshExecutionHistory, receipt,
   };

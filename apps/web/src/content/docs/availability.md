@@ -7,8 +7,8 @@ Afterimage is in development. The marketing site is available as a local app; th
 | Capability | Status |
 | --- | --- |
 | Marketing site | Existing responsive site; no public deployment verified |
-| Dashboard | Cognito sign-in, organization creation/listing, project creation/listing, and source/audit reads use the shared API and SDK. Deletion, lineage, connector, verification, resurrection, receipt, and settings screens remain incomplete. |
-| API and CLI | Tenant-authenticated API and CLI cover organizations, projects, connector references, sources, artifact lineage, deletion request/list/read/queue, verification run/read, resurrection check/list, receipts, tombstones, and audit history. Runtime and database behavior are unverified. |
+| Dashboard | Cognito sign-in, organization/project setup, connector/source metadata, registered lineage, audit history, deletion lifecycle, scoped retries, verification history, resurrection records, and receipt details/download use the shared API and SDK. Provider connection management, settings, and connected runtime remain incomplete or unverified. |
+| API and CLI | Tenant-authenticated API and CLI cover organizations, projects, connector references, sources, artifact lineage, deletion request/list/read/queue/attempts/retries, verification run/read/list, resurrection check/list, receipts, tombstones, and audit history. Runtime and database behavior are unverified. |
 | Persistence | Drizzle schema and ordered SQL migrations cover catalog and lifecycle records. The migrations have not been applied to a database. |
 | Deletion worker | SQS publisher, worker, Lambda handler, queue/DLQ template, and non-production simulation exist in source. AWS resources have not been deployed. |
 | S3 adapter | Optional allowlisted object deletion and exact object-key presence checks for unversioned general purpose buckets. Not deployed or runtime-verified. Presence checks do not query downstream AI retrieval. |
