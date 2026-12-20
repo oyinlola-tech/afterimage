@@ -1,4 +1,5 @@
 import type { DeletionExecutionStatusResponse } from "@afterimage/contracts";
+import { DASHBOARD_ATTEMPT_RESULT_LABELS } from "../constants";
 
 type Attempt = DeletionExecutionStatusResponse["data"]["items"][number];
 
@@ -13,7 +14,7 @@ export function DeletionAttemptHistory({ items }: {
     <ol className="console-attempt-list" aria-label="Deletion worker attempts">
       {items.map((attempt) => (
         <li key={attempt.id}>
-          <strong>{attempt.result}</strong>
+          <strong>{DASHBOARD_ATTEMPT_RESULT_LABELS[attempt.result] ?? attempt.result}</strong>
           <span>Scope: {attempt.scopeKey}</span>
           <span>Attempt {attempt.attemptNumber} · retry {attempt.retryState}</span>
           <span>

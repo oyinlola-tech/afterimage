@@ -17,6 +17,6 @@ Afterimage is in development. The marketing site is available as a local app; th
 
 ## Not yet verified
 
-No database migration execution, Cognito runtime, end-to-end browser or CLI session, AWS deployment, public URL, or GitHub Actions result for the current uncommitted revision has been verified. Local automated checks are prohibited by the project handbook; run them in GitHub Actions and inspect the exact revision's results.
+No database migration execution, Cognito runtime, end-to-end browser or CLI session, AWS deployment, public URL, or GitHub Actions result for the current revision has been verified. Local automated checks are prohibited by the project handbook; run them in GitHub Actions and inspect the exact revision's results.
 
 All example records and people are synthetic. Read [verification limits](verification.md) before relying on any outcome.

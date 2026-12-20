@@ -1,4 +1,5 @@
 import type { ReceiptPayload } from "@afterimage/contracts";
+import { DASHBOARD_ATTEMPT_RESULT_LABELS } from "../constants";
 
 export function ReceiptPayloadDetails({ payload }: { payload: ReceiptPayload }) {
   const systemName = (systemId: string) =>
@@ -26,7 +27,9 @@ export function ReceiptPayloadDetails({ payload }: { payload: ReceiptPayload }) 
         {payload.attempts.length ? (
           <ul>{payload.attempts.map((attempt, index) => (
             <li key={`${attempt.scopeKey}-${attempt.attemptNumber}-${index}`}>
-              {systemName(attempt.connectorId)} · {attempt.operation} · {attempt.result}
+              {systemName(attempt.connectorId)} · {attempt.operation} · {
+                DASHBOARD_ATTEMPT_RESULT_LABELS[attempt.result] ?? attempt.result
+              }
               {attempt.artifactId ? ` · artifact ${attempt.artifactId}` : " · source"}
               {attempt.errorClass ? ` · ${attempt.errorClass}` : ""}
             </li>
