@@ -1,6 +1,6 @@
 # Implementation status and build sequence
 
-Last reviewed: 2026-12-19. A scaffold or proposed design is not an implemented or production-verified feature. The existing frontend is user-authored and must be preserved while API-backed behavior is added.
+Last reviewed: 2026-12-20. A scaffold or proposed design is not an implemented or production-verified feature. The existing frontend is user-authored and must be preserved while API-backed behavior is added.
 
 | Capability                                     | State                                                 | Evidence / next step                                                                                                                       |
 | ---------------------------------------------- | ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -84,6 +84,7 @@ Last reviewed: 2026-12-19. A scaffold or proposed design is not an implemented o
 - Extended the dashboard's registered lineage view with searchable and type-filterable nodes, selectable artifact details, recursive upstream/downstream traversal, and connected-record highlighting. Added synthetic unit coverage for filters, branching and diamond-shaped lineage. The accessible list reflects only records returned by the lineage API and does not imply discovery. Browser behavior and tests remain unverified; no automated checks were run locally per `AGENTS.md`.
 - Added explicitly scoped deletion retries through the shared execution API, CLI, and dashboard. The API locks the deletion row, validates that requested scopes belong to the request and remain the latest failed, retained, or unsupported attempts, and rejects pending/successful scopes and idempotency-key scope changes. API attempt reads and CLI output expose scope keys; API regression cases cover pending-scope denial, scoped retry, replay, and altered-scope rejection. Automated checks and PostgreSQL locking behavior remain unverified.
 - Added a tenant-authenticated paginated verification history read filtered by project, backed by shared contracts, the SDK, and `afterimage verification list`. The dashboard now reloads persisted runs after verification and displays paginated per-artifact outcomes across page refreshes. Memory-backed API cases cover newest-first order, evidence, permission denial, and project isolation; GitHub Actions, PostgreSQL behavior, and browser runtime remain unverified.
+- Reconciled local setup and data-flow documentation with the current dashboard, CLI, verification-history, lineage, and simulation behavior. This does not complete the synthetic cross-client demo: Cognito/PostgreSQL runtime, queue deployment, provider behavior, browser checks, and public app availability remain unverified or incomplete.
 
 ## Hackathon submission checklist from the supplied brief
 
