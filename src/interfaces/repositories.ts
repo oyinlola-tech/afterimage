@@ -206,7 +206,7 @@ export type ControlledVectorRepository = {
 export type CatalogRepositories = {
   controlledVectors: ControlledVectorRepository;
   projects: Pick<ProjectRepository, "insert" | "findById" | "list" | "lockForUpdate">;
-  sources: Pick<TenantRepository<Source>, "insert" | "update" | "findAll" | "list">;
+  sources: Pick<TenantRepository<Source>, "insert" | "update" | "findById" | "findAll" | "list">;
   connectors: Pick<TenantRepository<Connector>, "insert" | "findById" | "list">;
   artifacts: Pick<TenantRepository<Artifact>, "insert" | "findAll">;
   tombstones: Pick<TenantRepository<Tombstone>, "findAll">;

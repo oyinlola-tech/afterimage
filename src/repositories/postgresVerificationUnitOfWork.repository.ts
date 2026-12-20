@@ -3,11 +3,11 @@ import { createPostgresConnectorRepository } from "./postgresConnector.repositor
 import { createPostgresDeletionRepositories } from "./postgresDeletion.repository";
 import { createPostgresSourceRepositories } from "./postgresCatalog.repository";
 import { createPostgresVerificationRepository } from "./postgresVerification.repository";
-import type { VerificationUnitOfWork } from "../interfaces";
+import type { VerificationRepositories, VerificationUnitOfWork } from "../interfaces";
 
 export function createPostgresVerificationUnitOfWork(database: PostgresDatabase): VerificationUnitOfWork {
   return {
-    transaction<T>(organizationId, work) {
+    transaction<T>(organizationId: string, work: (repositories: VerificationRepositories) => Promise<T>) {
       return withTenantTransaction(database, organizationId, (transaction) => {
         const catalog = createPostgresSourceRepositories(transaction);
         const deletion = createPostgresDeletionRepositories(transaction);

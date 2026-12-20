@@ -45,6 +45,7 @@ export const roleSchema = z.enum(Role);
 export const systemKindSchema = z.enum(SystemKind);
 export const connectorCapabilitySchema = z.enum(ConnectorCapability);
 export const artifactKindSchema = z.enum(ArtifactKind);
+export const artifactVerdictSchema = z.enum(ArtifactVerdict);
 export const observationOutcomeSchema = z.enum(ObservationOutcome);
 
 export const addMemberSchema = z.strictObject({ userId: externalRef, role: roleSchema });

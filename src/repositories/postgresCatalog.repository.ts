@@ -3,6 +3,8 @@ import { MembershipStatus } from "@afterimage/contracts";
 import { roleSchema } from "@afterimage/contracts";
 import { withTenantTransaction, type PostgresDatabase, type PostgresTransaction } from "../databases";
 import type {
+  DeletionRepositories,
+  DeletionExecutionRepositories,
   DeletionUnitOfWork,
   DeletionExecutionUnitOfWork,
   MembershipRepository,
@@ -25,7 +27,7 @@ import { createPostgresDeletionJobRepository } from "./postgresDeletionJob.repos
 import { findPostgresUser } from "./postgresIdentity.repository";
 import { createPostgresSourceRepository } from "./postgresSource.repository";
 import { controlledRetrievalRecords, deletionRequests, organizationMembers, users } from "../databases/schema";
-import { conflict, ERROR_MESSAGES } from "../errors";
+import { conflict, ERROR_MESSAGES, notFound } from "../errors";
 
 export function createPostgresCatalogPorts(database: PostgresDatabase): {
   memberships: MembershipRepository;
@@ -44,7 +46,7 @@ export function createPostgresCatalogPorts(database: PostgresDatabase): {
       },
     },
     deletionUnitOfWork: {
-      transaction<T>(organizationId, work) {
+      transaction<T>(organizationId: string, work: (repositories: DeletionRepositories) => Promise<T>) {
         return withTenantTransaction(database, organizationId, (transaction) => {
           const catalogRepositories = createPostgresSourceRepositories(transaction);
           return work({
@@ -58,7 +60,7 @@ export function createPostgresCatalogPorts(database: PostgresDatabase): {
       },
     },
     deletionExecutionUnitOfWork: {
-      transaction<T>(organizationId, work) {
+      transaction<T>(organizationId: string, work: (repositories: DeletionExecutionRepositories) => Promise<T>) {
         return withTenantTransaction(database, organizationId, (transaction) => {
           const deletionRepositories = createPostgresDeletionRepositories(transaction);
           const catalogRepositories = createPostgresSourceRepositories(transaction);

@@ -41,7 +41,8 @@ export async function processDeletionJob(
     Date.parse(startedAt) - DELETION_JOB_LIMITS.claimLeaseMilliseconds,
   ).toISOString();
   const claim = await claimJob(organizationId, jobId, startedAt, leaseExpiredAt, dependencies);
-  if (claim.outcome !== "claimed" || !claim.job || !claim.connector) return claim.outcome;
+  if (claim.outcome !== "claimed") return claim.outcome;
+  if (!claim.job || !claim.connector) return "skipped";
 
   let result: DeletionAttemptResult;
   if (!claim.connector.capabilities.includes(ConnectorCapability.Delete)) {
@@ -55,7 +56,7 @@ export async function processDeletionJob(
           connector: claim.connector,
           artifact: claim.job.artifact,
           attemptNumber: claim.job.attemptNumber,
-          idempotencyKey: `${claim.job.executionKey}:${claim.job.scopeKey}`,
+          idempotencyKey: `${claim.job.executionKey}:${claim.job.attemptId}`,
         })
         : DeletionAttemptResult.Unsupported;
     } catch (error) {

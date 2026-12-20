@@ -1,5 +1,6 @@
+import { sql } from "drizzle-orm";
 import {
-  check, foreignKey, index, integer, jsonb, numeric, pgTable, sql, text, timestamp, unique, uuid,
+  check, foreignKey, index, integer, jsonb, numeric, pgTable, text, timestamp, unique, uuid,
 } from "drizzle-orm/pg-core";
 import { DeletionJobStatus } from "@afterimage/contracts";
 import { artifacts, connectors, projects, sources, users } from "./core.schema";

@@ -109,7 +109,7 @@ function getReceiptLimitations(
   unverifiedSystemCount: number,
   attempts: readonly ReceiptAttempt[],
 ): string[] {
-  const limitations = [RECEIPT_LIMITATIONS.PhysicalErasureNotProven,
+  const limitations: string[] = [RECEIPT_LIMITATIONS.PhysicalErasureNotProven,
     RECEIPT_LIMITATIONS.UnregisteredSystemsOutOfScope];
   if (!checkCount) limitations.push(RECEIPT_LIMITATIONS.NoRetrievalChecksRecorded);
   if (unverifiedSystemCount) limitations.push(RECEIPT_LIMITATIONS.UnverifiedRetrievalChecks);
