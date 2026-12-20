@@ -26,6 +26,7 @@ import {
   listAuditEventsController,
   listTombstonesController,
   previewDeletionScopeController,
+  setSourceLegalHoldController,
 } from "../controllers";
 import { writeErrorResponse } from "../controllers/http.controller";
 import { notFound } from "../errors";
@@ -110,6 +111,9 @@ export async function routeApiRequest(
   }
   if (request.method === API_METHODS.Post && url.pathname === API_PATHS.sources && dependencies) {
     return registerSourceController(request, requestId, dependencies);
+  }
+  if (request.method === API_METHODS.Put && url.pathname === API_PATHS.sourceLegalHold && dependencies) {
+    return setSourceLegalHoldController(request, requestId, dependencies);
   }
   return writeErrorResponse(notFound("API route"), requestId);
 }

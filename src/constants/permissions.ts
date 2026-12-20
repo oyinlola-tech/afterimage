@@ -20,7 +20,13 @@ const operate = [
   Permission.ResurrectionCheck,
 ];
 
-const administer = [...operate, Permission.ProjectManage, Permission.ConnectorManage, Permission.AuditRead];
+const administer = [
+  ...operate,
+  Permission.ProjectManage,
+  Permission.ConnectorManage,
+  Permission.SourceHoldManage,
+  Permission.AuditRead,
+];
 
 export const ROLE_PERMISSIONS: Readonly<Record<Role, readonly Permission[]>> = {
   [Role.Owner]: [...administer, Permission.OrganizationManage],

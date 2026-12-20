@@ -46,7 +46,7 @@ export const API_INFO = {
   status: ServiceStatus.Available,
   version: API_VERSION,
 } as const;
-export const API_METHODS = { Get: "GET", Head: "HEAD", Post: "POST", Options: "OPTIONS" } as const;
+export const API_METHODS = { Get: "GET", Head: "HEAD", Post: "POST", Put: "PUT", Options: "OPTIONS" } as const;
 export const HTTP_STATUS = {
   Ok: 200,
   Accepted: 202,
@@ -65,6 +65,7 @@ export const HTTP_STATUS = {
 export const API_PATHS = {
   status: `${API_V1_PREFIX}/status`,
   sources: `${API_V1_PREFIX}/sources`,
+  sourceLegalHold: `${API_V1_PREFIX}/sources/legal-hold`,
   projects: `${API_V1_PREFIX}/projects`,
   connectors: `${API_V1_PREFIX}/connectors`,
   artifacts: `${API_V1_PREFIX}/artifacts`,
@@ -86,7 +87,7 @@ export const HEADERS = {
   requestId: "x-request-id",
   authorization: "authorization",
 } as const;
-export const API_CORS_METHODS = [API_METHODS.Get, API_METHODS.Post, API_METHODS.Options] as const;
+export const API_CORS_METHODS = [API_METHODS.Get, API_METHODS.Post, API_METHODS.Put, API_METHODS.Options] as const;
 export const API_CORS_HEADERS = [
   HEADERS.authorization,
   HEADERS.tenant,

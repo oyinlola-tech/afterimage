@@ -272,6 +272,65 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/ErrorResponse' }
+  /api/v1/sources/legal-hold:
+    put:
+      operationId: setSourceLegalHold
+      summary: Set or release a source legal hold
+      description: Only organization owners and administrators can change a hold. State changes are audited; repeating the current state is a no-op.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: x-afterimage-organization
+          in: header
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [sourceId, held]
+              properties:
+                sourceId: { type: string, format: uuid }
+                held: { type: boolean }
+      responses:
+        '200':
+          description: Updated or unchanged source state.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SourceResponse' }
+        '400':
+          description: Invalid source or hold state.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+        '401':
+          description: Authentication is missing or invalid.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+        '403':
+          description: The user lacks source-hold management permission.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+        '404':
+          description: The source does not exist in the selected organization.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+        '413':
+          description: Request body exceeds the configured size limit.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+        '503':
+          description: Cognito or database runtime configuration is unavailable.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
   /api/v1/projects:
     get:
       operationId: listProjects
@@ -1206,7 +1265,7 @@ components:
         id: { type: string, format: uuid }
         action:
           type: string
-          enum: [organization.created, organization.member_added, project.created, source.registered, connector.registered, lineage.artifact_recorded, deletion.requested, deletion.queued, deletion.execution_completed, verification.completed, receipt.issued, resurrection.detected]
+          enum: [organization.created, organization.member_added, project.created, source.registered, source.legal_hold_enabled, source.legal_hold_released, connector.registered, lineage.artifact_recorded, deletion.requested, deletion.queued, deletion.execution_completed, verification.completed, receipt.issued, resurrection.detected]
         actorId: { type: string, minLength: 1, description: Opaque identity subject. }
         subjectId: { type: string, format: uuid }
         requestId: { type: string, minLength: 1 }

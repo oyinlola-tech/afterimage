@@ -196,7 +196,7 @@ export interface VerificationUnitOfWork {
 
 export type CatalogRepositories = {
   projects: Pick<ProjectRepository, "insert" | "findById" | "list" | "lockForUpdate">;
-  sources: Pick<TenantRepository<Source>, "insert" | "findAll" | "list">;
+  sources: Pick<TenantRepository<Source>, "insert" | "update" | "findAll" | "list">;
   connectors: Pick<TenantRepository<Connector>, "insert" | "findById" | "list">;
   artifacts: Pick<TenantRepository<Artifact>, "insert" | "findAll">;
   tombstones: Pick<TenantRepository<Tombstone>, "findAll">;

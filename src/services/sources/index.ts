@@ -1,2 +1,2 @@
-export { registerSourceCommand } from "./commands";
+export * from "./commands";
 export * from "./queries";

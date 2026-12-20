@@ -14,6 +14,7 @@ export async function routeApiRequestWithRuntime(request: Request, requestId: st
   const url = new URL(request.url);
   const runtimePaths = [
     API_PATHS.sources,
+    API_PATHS.sourceLegalHold,
     API_PATHS.projects,
     API_PATHS.connectors,
     API_PATHS.lineage,
@@ -28,7 +29,7 @@ export async function routeApiRequestWithRuntime(request: Request, requestId: st
     API_PATHS.tombstones,
   ];
   const needsRuntime = runtimePaths.includes(url.pathname) &&
-    (request.method === API_METHODS.Get || request.method === API_METHODS.Post);
+    (request.method === API_METHODS.Get || request.method === API_METHODS.Post || request.method === API_METHODS.Put);
   let response: Response;
   if (!needsRuntime) {
     response = await routeApiRequest(request, requestId);

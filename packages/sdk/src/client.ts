@@ -11,6 +11,7 @@ import {
   sourceListResponseSchema,
   sourceResponseSchema,
   sourceLineageResponseSchema,
+  setLegalHoldSchema,
 } from "@afterimage/contracts";
 import type {
   AuditEventListResponse,
@@ -40,6 +41,7 @@ import type {
   IssueReceiptInput,
   ReceiptIntegrityResponse,
   RequestDeletionInput,
+  SetLegalHoldInput,
   PreviewDeletionScopeInput,
   CheckResurrectionInput,
   ListResurrectionEventsInput,
@@ -217,5 +219,15 @@ export class AfterimageClient extends ApiTransport {
     const queryString = query.toString();
     const path = `${API_PATHS.sources.slice(API_V1_PREFIX.length)}${queryString ? `?${queryString}` : ""}`;
     return sourceListResponseSchema.parse(await this.request<unknown>(path));
+  }
+
+  async setSourceLegalHold(input: SetLegalHoldInput): Promise<SourceResponse> {
+    const request = setLegalHoldSchema.parse(input);
+    const path = API_PATHS.sourceLegalHold.slice(API_V1_PREFIX.length);
+    const response = await this.request<unknown>(path, {
+      method: API_METHODS.Put,
+      body: JSON.stringify(request),
+    });
+    return sourceResponseSchema.parse(response);
   }
 }

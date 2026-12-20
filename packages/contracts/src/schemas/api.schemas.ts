@@ -48,6 +48,7 @@ export const registerSourceSchema = z.strictObject({
   externalRef,
   fingerprintDigest: fingerprintDigestSchema,
 });
+export const setLegalHoldSchema = z.strictObject({ sourceId: id, held: z.boolean() });
 export const listSourcesSchema = z.strictObject({
   projectId: id.optional(),
   limit: z.coerce.number().int().min(1).max(LIMITS.pageSizeMax).default(LIMITS.pageSizeDefault),
@@ -106,7 +107,6 @@ export const tenantIdSchema = z.uuid();
 
 export const issueReceiptSchema = z.strictObject({ deletionId: id });
 export const getReceiptSchema = z.strictObject({ receiptId: id });
-export const setLegalHoldSchema = z.strictObject({ sourceId: id, held: z.boolean() });
 
 export const pageSchema = z.strictObject({
   limit: z.coerce.number().int().min(1).max(LIMITS.pageSizeMax).default(LIMITS.pageSizeDefault),

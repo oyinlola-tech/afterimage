@@ -10,6 +10,7 @@ export { createPostgresDeletionJobRepository } from "./postgresDeletionJob.repos
 export { createPostgresVerificationRepository } from "./postgresVerification.repository";
 export { createPostgresVerificationUnitOfWork } from "./postgresVerificationUnitOfWork.repository";
 export { createPostgresSourceRepositories } from "./postgresCatalog.repository";
+export { createPostgresSourceRepository } from "./postgresSource.repository";
 export { createPostgresCatalogPorts } from "./postgresCatalog.repository";
 export { createMemoryTenantRepository } from "./memoryTenant.repository";
 export { createMemoryDeletionJobRepository } from "./memoryDeletionJob.repository";
