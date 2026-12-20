@@ -47,6 +47,22 @@ export async function exportLineage(sourceId: string, options: ExportOptions): P
   console.log(rows.map((row) => row.map(escapeCsvField).join(",")).join("\n"));
 }
 
+export async function traceRegisteredLineage(sourceId: string, options: ShowOptions): Promise<void> {
+  const { client } = await createAuthenticatedClient();
+  const response = await client.getSourceLineage({ sourceId });
+  if (options.json) {
+    console.log(JSON.stringify({ data: response.data }));
+    return;
+  }
+  console.log(`${response.data.source.name} (${sourceId})`);
+  for (const record of response.data.trace) {
+    const artifact = response.data.artifacts.find(({ id }) => id === record.artifactId);
+    if (!artifact) continue;
+    console.log(`${"  ".repeat(record.depth - 1)}${artifact.kind}\t${artifact.id}\tparents=${record.parentIds.join(",")}`);
+  }
+  console.log(`Traced ${response.data.trace.length} registered descendant(s).`);
+}
+
 function escapeCsvField(value: string): string {
   return `"${value.replaceAll('"', '""')}"`;
 }

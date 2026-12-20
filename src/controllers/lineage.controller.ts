@@ -54,6 +54,7 @@ export async function getSourceLineageController(
       data: {
         source: toSourceView(lineage.source),
         artifacts: lineage.artifacts.map(toArtifactView),
+        trace: lineage.trace,
       },
       requestId,
     });

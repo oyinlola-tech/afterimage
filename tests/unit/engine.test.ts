@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   findResurrections,
   getDescendantIds,
+  traceLineage,
   LineageDepthExceededError,
   type Artifact,
 } from "../../packages/engine/src";
@@ -41,6 +42,24 @@ describe("getDescendantIds", () => {
       { id: "embedding", parentIds: ["chunk"] },
     ];
     expect(() => getDescendantIds(artifacts, "source", 1)).toThrow(LineageDepthExceededError);
+  });
+});
+
+describe("traceLineage", () => {
+  it("returns breadth-first depths and all recorded parents for branching lineage", () => {
+    const artifacts: Artifact[] = [
+      { id: "parsed", parentIds: ["source"] },
+      { id: "chunk-a", parentIds: ["parsed"] },
+      { id: "chunk-b", parentIds: ["parsed"] },
+      { id: "embedding", parentIds: ["chunk-a", "chunk-b"] },
+    ];
+
+    expect(traceLineage(artifacts, "source")).toEqual([
+      { artifactId: "parsed", depth: 1, parentIds: ["source"] },
+      { artifactId: "chunk-a", depth: 2, parentIds: ["parsed"] },
+      { artifactId: "chunk-b", depth: 2, parentIds: ["parsed"] },
+      { artifactId: "embedding", depth: 3, parentIds: ["chunk-a", "chunk-b"] },
+    ]);
   });
 });
 

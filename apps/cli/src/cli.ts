@@ -23,6 +23,7 @@ import {
   listVerificationRuns,
   recordLineageArtifact,
   exportLineage,
+  traceRegisteredLineage,
   runDoctor,
   runVerification,
   showLineage,
@@ -159,6 +160,10 @@ lineageCommand.command("show <source-id>")
   .description("Show a source and its registered derived artifacts")
   .option("--json", "Print machine-readable JSON")
   .action(showLineage);
+lineageCommand.command("trace <source-id>")
+  .description("Trace registered descendants in bounded breadth-first order")
+  .option("--json", "Print machine-readable JSON")
+  .action(traceRegisteredLineage);
 lineageCommand.command("export <source-id>")
   .description("Export registered source and artifact lineage as CSV, or JSON with --json")
   .option("--json", "Print machine-readable JSON")

@@ -1,4 +1,4 @@
-import { getDescendantIds, LineageDepthExceededError } from "../../../../packages/engine/src";
+import { traceLineage, LineageDepthExceededError, type LineageTraceRecord } from "../../../../packages/engine/src";
 import { ROLE_PERMISSIONS } from "../../../constants";
 import { Permission } from "../../../enums";
 import { forbidden, lineageDepthExceeded, notFound } from "../../../errors";
@@ -6,7 +6,7 @@ import type { Repositories } from "../../../interfaces";
 import type { Artifact, Source } from "../../../models";
 import type { TenantContext } from "../../../types";
 
-export type SourceLineage = { source: Source; artifacts: Artifact[] };
+export type SourceLineage = { source: Source; artifacts: Artifact[]; trace: LineageTraceRecord[] };
 
 export async function getSourceLineageQuery(
   context: TenantContext,
@@ -20,9 +20,9 @@ export async function getSourceLineageQuery(
     sourceId,
     projectId: source.projectId,
   });
-  let order: string[];
+  let trace: LineageTraceRecord[];
   try {
-    order = getDescendantIds(
+    trace = traceLineage(
       artifacts.map(({ id, parentArtifactIds }) => ({ id, parentIds: parentArtifactIds })),
       sourceId,
     );
@@ -31,5 +31,9 @@ export async function getSourceLineageQuery(
     throw error;
   }
   const byId = new Map(artifacts.map((artifact) => [artifact.id, artifact]));
-  return { source, artifacts: order.map((id) => byId.get(id)).filter((item): item is Artifact => !!item) };
+  return {
+    source,
+    artifacts: trace.map(({ artifactId }) => byId.get(artifactId)).filter((item): item is Artifact => !!item),
+    trace,
+  };
 }

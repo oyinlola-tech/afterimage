@@ -3,7 +3,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { AfterimageClient } from "../../packages/sdk/src";
 import { ArtifactKind } from "../../packages/contracts/src";
-import { exportLineage } from "../../apps/cli/src/commands/lineage.command";
+import { exportLineage, traceRegisteredLineage } from "../../apps/cli/src/commands/lineage.command";
 import { routeApiRequest } from "../../src/routes";
 import { API_FIXTURE_IDS as ids, createApiFixture } from "./fixtures";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -67,5 +67,10 @@ describe("CLI lineage export", () => {
     expect(csv).toContain('"synthetic, ""file"""');
     expect(csv).toContain(`"${artifact.data.id}"`);
     expect(csv).toContain(`"${ids.source}"`);
+
+    output.mockClear();
+    await traceRegisteredLineage(ids.source, {});
+    expect(output.mock.calls.map(([line]) => String(line)).join("\n"))
+      .toContain(`${ArtifactKind.ParsedText}\t${artifact.data.id}\tparents=${ids.source}`);
   });
 });

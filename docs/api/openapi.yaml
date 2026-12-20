@@ -1478,12 +1478,24 @@ components:
         data:
           type: object
           additionalProperties: false
-          required: [source, artifacts]
+          required: [source, artifacts, trace]
           properties:
             source: { $ref: '#/components/schemas/SourceResponse/properties/data' }
             artifacts:
               type: array
               items: { $ref: '#/components/schemas/ArtifactView' }
+            trace:
+              type: array
+              items:
+                type: object
+                additionalProperties: false
+                required: [artifactId, depth, parentIds]
+                properties:
+                  artifactId: { type: string, format: uuid }
+                  depth: { type: integer, minimum: 1 }
+                  parentIds:
+                    type: array
+                    items: { type: string, format: uuid }
         requestId: { type: string, minLength: 1 }
     DeletionScopePreviewResponse:
       type: object

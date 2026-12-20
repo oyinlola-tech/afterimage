@@ -206,6 +206,11 @@ export const sourceLineageResponseSchema = z.strictObject({
   data: z.strictObject({
     source: sourceViewSchema,
     artifacts: z.array(artifactViewSchema),
+    trace: z.array(z.strictObject({
+      artifactId: id,
+      depth: z.number().int().positive(),
+      parentIds: z.array(id),
+    })),
   }),
   requestId: z.string().min(1),
 });

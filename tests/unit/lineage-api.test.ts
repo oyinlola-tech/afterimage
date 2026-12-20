@@ -45,6 +45,11 @@ describe("source lineage API and shared SDK", () => {
 
     expect(created.data.id).toBe(API_FIXTURE_IDS.artifact);
     expect(lineage.data.source.id).toBe(API_FIXTURE_IDS.source);
+    expect(lineage.data.trace).toEqual([{
+      artifactId: API_FIXTURE_IDS.artifact,
+      depth: 1,
+      parentIds: [API_FIXTURE_IDS.source],
+    }]);
     expect(lineage.data.artifacts).toEqual([expect.objectContaining({
       id: API_FIXTURE_IDS.artifact,
       parentArtifactIds: [API_FIXTURE_IDS.source],

@@ -31,6 +31,7 @@ node apps/cli/dist/cli.mjs --help
 | `afterimage sources get <source-id>` / `afterimage sources inspect <source-id>` | Retrieve source metadata and its registered lineage through the shared source-lineage API. |
 | `afterimage sources register --connector-id <id> --name <name> --external-ref <reference> --fingerprint-digest <sha256>` | Register source metadata only. The command sends a digest and reference, never document contents. |
 | `afterimage lineage show <source-id>` | Show a source and its registered derived artifacts. |
+| `afterimage lineage trace <source-id> [--json]` | Trace registered descendants in breadth-first depth order. |
 | `afterimage lineage export <source-id> [--json]` | Export registered source/artifact lineage as CSV or a JSON API response. |
 | `afterimage lineage record <source-id> --project-id <id> --connector-id <id> --kind <kind> --locator <reference>` | Record an artifact and its parent relationships. |
 | `afterimage deletion request <source-id> --reason <reason> --idempotency-key <key>` | Record a scoped deletion request and tombstone. |
