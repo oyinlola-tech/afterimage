@@ -9,7 +9,7 @@ export { executeDeletion, listDeletions, previewDeletionScope, requestDeletion, 
 export { registerDeletionCommands } from "./deletion.cli";
 export { getVerificationRun, listVerificationRuns, runVerification } from "./verification.command";
 export { downloadReceipt, issueReceipt, showReceipt } from "./receipt.command";
-export { checkResurrections, listResurrections } from "./resurrection.command";
+export { checkResurrections, listResurrections, resolveResurrection } from "./resurrection.command";
 export { runDoctor, showStatus } from "./status.command";
 export { registerVerificationCommands } from "./verification.cli";
 export { createOrganization, listOrganizations } from "./organization.command";

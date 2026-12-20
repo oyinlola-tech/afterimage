@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 import { Command, Option } from "commander";
 import { readFile } from "node:fs/promises";
-import { ArtifactKind, LIMITS } from "@afterimage/contracts";
+import { ArtifactKind, LIMITS, ResurrectionResolution } from "@afterimage/contracts";
 import {
   connectorKinds,
   connectorCapabilities,
@@ -15,6 +15,7 @@ import {
   listConnectors,
   listProjects,
   listResurrections,
+  resolveResurrection,
   listSources,
   registerSource,
   setSourceLegalHold,
@@ -179,6 +180,13 @@ lineageCommand.command("record <source-id>")
 registerDeletionCommands(program);
 registerVerificationCommands(program);
 const resurrectionCommand = program.command("resurrection").description("Check and inspect matching re-ingestion events");
+resurrectionCommand.command("resolve <event-id>")
+  .description("Record an operator classification for a detected event")
+  .addOption(new Option("--resolution <classification>", "Operator classification")
+    .choices(Object.values(ResurrectionResolution)).makeOptionMandatory())
+  .option("--yes", "Confirm classification without prompting")
+  .option("--json", "Print machine-readable JSON")
+  .action(resolveResurrection);
 resurrectionCommand.command("check")
   .description("Compare observed SHA-256 fingerprints with active tombstones")
   .requiredOption("--project-id <id>", "Project ID")
