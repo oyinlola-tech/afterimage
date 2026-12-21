@@ -27,7 +27,6 @@
     "next-env.d.ts",
     "src/**/*.ts",
     "src/**/*.tsx",
-    "vendor/**/*.ts",
     ".next/types/**/*.ts"
   ],
   "exclude": [

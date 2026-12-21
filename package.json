@@ -7,8 +7,8 @@
     "dev": "next dev",
     "build": "next build",
     "typecheck": "tsc --noEmit",
-    "lint": "eslint src vendor",
-    "format:check": "prettier --check src vendor"
+    "lint": "eslint src",
+    "format:check": "prettier --check src"
   },
   "devDependencies": {
     "@types/node": "^22.19.0",
@@ -22,9 +22,6 @@
     "tailwindcss": "^4.3.3"
   },
   "dependencies": {
-    "@afterimage/contracts": "workspace:*",
-    "@afterimage/sdk": "workspace:*",
-    "aws-amplify": "^6.22.3",
     "lucide-react": "^1.91.0",
     "next": "^16.5.1",
     "react": "^19.3.1",

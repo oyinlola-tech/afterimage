@@ -7,9 +7,3 @@ export {
   REDIRECT_COPY,
   type ErrorCopy,
 } from "./error-content";
-export {
-  DASHBOARD_ERROR_MESSAGES,
-  DASHBOARD_AUTH_ERROR_MESSAGES,
-  dashboardAuthError,
-  dashboardRequestError,
-} from "./dashboard.errors";

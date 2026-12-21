@@ -2,7 +2,7 @@ node_modules/
 .next/
 out/
 dist/
-/apps/web/.amplify/
+.amplify/
 coverage/
 playwright-report/
 test-results/

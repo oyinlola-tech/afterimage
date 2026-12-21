@@ -8,15 +8,6 @@ importers:
 
   .:
     dependencies:
-      '@afterimage/contracts':
-        specifier: workspace:*
-        version: link:vendor/contracts
-      '@afterimage/sdk':
-        specifier: workspace:*
-        version: link:vendor/sdk
-      aws-amplify:
-        specifier: ^6.22.3
-        version: 6.22.3
       lucide-react:
         specifier: ^1.91.0
         version: 1.91.0(@types/react@19.3.3)(react@19.3.1)
@@ -33,10 +24,6 @@ importers:
       '@tailwindcss/turbopack':
         specifier: ^4.3.3
         version: 4.3.5
-      tailwindcss:
-        specifier: ^4.3.3
-        version: 4.3.5
-
       '@types/node':
         specifier: ^22.19.0
         version: 22.20.8
@@ -55,21 +42,12 @@ importers:
       prettier:
         specifier: ^3.7.4
         version: 3.10.2
+      tailwindcss:
+        specifier: ^4.3.3
+        version: 4.3.5
       typescript:
         specifier: ^6.0.2
         version: 6.0.3
-
-  vendor/contracts:
-    dependencies:
-      zod:
-        specifier: ^4.1.13
-        version: 4.6.7
-
-  vendor/sdk:
-    dependencies:
-      '@afterimage/contracts':
-        specifier: workspace:*
-        version: link:../contracts
 
 packages:
 
