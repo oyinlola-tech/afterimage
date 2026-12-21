@@ -3,6 +3,6 @@
   "deploy": {
     "install": "npm install --global pnpm@11.24.0 && pnpm install --frozen-lockfile",
     "build": "npx @aws-amplifygen3/adapter-nextjs",
-    "output_directory": "apps/web/.amplify"
+    "output_directory": ".amplify"
   }
 }

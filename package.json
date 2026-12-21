@@ -1,25 +1,33 @@
 {
-  "name": "afterimage",
+  "name": "afterimage-web",
   "version": "0.1.0",
   "private": true,
   "packageManager": "pnpm@11.24.0",
   "scripts": {
-    "dev": "pnpm --filter @afterimage/web dev",
-    "build": "pnpm --filter @afterimage/web build",
-    "typecheck": "pnpm --filter @afterimage/web typecheck",
-    "lint": "eslint apps/web",
-    "format:check": "prettier --check .",
-    "test:e2e": "playwright test"
+    "dev": "next dev",
+    "build": "next build",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint src vendor",
+    "format:check": "prettier --check src vendor"
   },
   "devDependencies": {
-    "@playwright/test": "^1.58.2",
     "@types/node": "^22.19.0",
     "@types/react": "^19.2.7",
     "@types/react-dom": "^19.2.3",
     "eslint": "^10.17.0",
     "eslint-config-next": "^16.5.1",
     "prettier": "^3.7.4",
-    "typescript": "^6.0.2"
+    "typescript": "^6.0.2",
+    "@tailwindcss/turbopack": "^4.3.3",
+    "tailwindcss": "^4.3.3"
   },
-  "dependencies": {}
+  "dependencies": {
+    "@afterimage/contracts": "workspace:*",
+    "@afterimage/sdk": "workspace:*",
+    "aws-amplify": "^6.22.3",
+    "lucide-react": "^1.91.0",
+    "next": "^16.5.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  }
 }

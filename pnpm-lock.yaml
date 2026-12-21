@@ -7,33 +7,6 @@ settings:
 importers:
 
   .:
-    devDependencies:
-      '@playwright/test':
-        specifier: ^1.58.2
-        version: 1.66.0
-      '@types/node':
-        specifier: ^22.19.0
-        version: 22.20.8
-      '@types/react':
-        specifier: ^19.2.7
-        version: 19.3.3
-      '@types/react-dom':
-        specifier: ^19.2.3
-        version: 19.3.0(@types/react@19.3.3)
-      eslint:
-        specifier: ^10.17.0
-        version: 10.17.0(jiti@2.7.0)(supports-color@8.1.1)
-      eslint-config-next:
-        specifier: ^16.5.1
-        version: 16.5.1(@typescript-eslint/parser@8.75.0(eslint@10.17.0(jiti@2.7.0)(supports-color@8.1.1))(supports-color@8.1.1)(typescript@6.0.3))(eslint@10.17.0(jiti@2.7.0)(supports-color@8.1.1))(supports-color@8.1.1)(typescript@6.0.3)
-      prettier:
-        specifier: ^3.7.4
-        version: 3.10.2
-      typescript:
-        specifier: ^6.0.2
-        version: 6.0.3
-
-  apps/web:
     dependencies:
       '@afterimage/contracts':
         specifier: workspace:*
@@ -64,13 +37,35 @@ importers:
         specifier: ^4.3.3
         version: 4.3.5
 
-  apps/web/vendor/contracts:
+      '@types/node':
+        specifier: ^22.19.0
+        version: 22.20.8
+      '@types/react':
+        specifier: ^19.2.7
+        version: 19.3.3
+      '@types/react-dom':
+        specifier: ^19.2.3
+        version: 19.3.0(@types/react@19.3.3)
+      eslint:
+        specifier: ^10.17.0
+        version: 10.17.0(jiti@2.7.0)(supports-color@8.1.1)
+      eslint-config-next:
+        specifier: ^16.5.1
+        version: 16.5.1(@typescript-eslint/parser@8.75.0(eslint@10.17.0(jiti@2.7.0)(supports-color@8.1.1))(supports-color@8.1.1)(typescript@6.0.3))(eslint@10.17.0(jiti@2.7.0)(supports-color@8.1.1))(supports-color@8.1.1)(typescript@6.0.3)
+      prettier:
+        specifier: ^3.7.4
+        version: 3.10.2
+      typescript:
+        specifier: ^6.0.2
+        version: 6.0.3
+
+  vendor/contracts:
     dependencies:
       zod:
         specifier: ^4.1.13
         version: 4.6.7
 
-  apps/web/vendor/sdk:
+  vendor/sdk:
     dependencies:
       '@afterimage/contracts':
         specifier: workspace:*
