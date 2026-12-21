@@ -3,7 +3,6 @@ export { default as RootLayout, metadata as rootMetadata, viewport as rootViewpo
 export { default as NotFoundPage, metadata as notFoundMetadata } from "./not-found";
 export { default as ErrorBoundary } from "./error";
 export { default as GlobalErrorBoundary } from "./global-error";
-export * as DocsRoutes from "./docs";
 export * as ProductRoutes from "./product";
 export * as ConsoleRoutes from "./console";
 export * as RedirectRoutes from "./redirect";

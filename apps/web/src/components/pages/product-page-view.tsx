@@ -1,4 +1,3 @@
-import { DOCS, docHref } from "../../content/docs";
 import { PRODUCT_PAGES, productHref, type ProductPage } from "../../content/product-pages";
 import { PRODUCTS } from "../../content/products";
 import { LINKS } from "../../content/site";
@@ -39,23 +38,13 @@ export function ProductPageView({ page }: { page: ProductPage }) {
         title={page.title}
         subtitle={page.subtitle}
         primary={{ label: "See how it works", href: LINKS.howItWorks }}
-        secondary={{ label: page.docs[0].label, href: page.docs[0].href }}
+        secondary={{ label: "Explore products", href: LINKS.products }}
       />
       <div className="page-visual shell">
         <ProductVisual page={page} />
       </div>
       <FeatureGrid title={`What ${page.name} does`} features={page.features} />
       <StepList title="How it works" steps={page.steps} mono={page.slug === "cli"} />
-      <LinkCards
-        title="Read more"
-        cards={page.docs.map((doc) => ({
-          href: doc.href,
-          icon: "book",
-          eyebrow: "Documentation",
-          title: doc.label,
-          body: DOCS.find((entry) => docHref(entry.slug) === doc.href)?.summary ?? "",
-        }))}
-      />
       <LinkCards
         title="Explore the platform"
         cards={others.map((item) => ({

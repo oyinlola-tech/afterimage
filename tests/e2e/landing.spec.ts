@@ -20,13 +20,6 @@ test("mobile navigation opens product pages", async ({ page }) => {
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
 });
 
-test("documentation pages render inside the site", async ({ page }) => {
-  await page.goto("/docs/quickstart");
-  await expect(page.getByRole("heading", { level: 1, name: "Quickstart" })).toBeVisible();
-  await page.getByRole("main").getByRole("link", { name: "CLI reference" }).first().click();
-  await expect(page).toHaveURL(/\/docs\/cli$/);
-});
-
 test("unknown routes and status pages use the error scene", async ({ page }) => {
   const response = await page.goto("/missing-page");
   expect(response?.status()).toBe(404);

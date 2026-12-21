@@ -1,5 +1,4 @@
 export { DEMO_LABEL, REQUEST_ID, SOURCE_ID, LINEAGE_NODES, LINEAGE_EDGES, CLI_SESSION, VERIFICATION_FEED, PHONE_VIEW, PROBLEM_CARDS, SOLUTION_CARDS } from "./demo";
-export { DOC_GROUPS, DOCS, docHref, type DocEntry } from "./docs";
 export { INTERFACES, CORE, OPERATIONS, REGISTRY_CHIPS, type PlatformItem } from "./platform";
 export { ENGINE_PAGES } from "./product-pages-engine";
 export { PRODUCT_PAGES, productHref, type Feature, type ProductPage } from "./product-pages";
