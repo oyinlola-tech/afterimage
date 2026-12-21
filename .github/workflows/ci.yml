@@ -1,4 +1,4 @@
-name: CI
+name: Frontend CI
 
 on:
   pull_request:
@@ -14,7 +14,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        check: [test, lint, "format:check", typecheck, build, "test:e2e"]
+        check: [lint, "format:check", typecheck, build, "test:e2e"]
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4

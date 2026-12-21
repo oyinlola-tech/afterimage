@@ -4,39 +4,22 @@
   "private": true,
   "packageManager": "pnpm@11.24.0",
   "scripts": {
-    "dev": "concurrently --kill-others --names web,api --prefix-colors auto \"pnpm --filter @afterimage/web dev\" \"pnpm api:dev\"",
-    "api:dev": "tsx src/apis/localApi.server.ts",
-    "build": "pnpm build:lambda && pnpm --filter @afterimage/web build && pnpm --filter @afterimage/cli build",
-    "build:lambda": "node scripts/buildLambda.mjs",
-    "lint": "eslint .",
+    "dev": "pnpm --filter @afterimage/web dev",
+    "build": "pnpm --filter @afterimage/web build",
+    "typecheck": "pnpm --filter @afterimage/web typecheck",
+    "lint": "eslint apps/web",
     "format:check": "prettier --check .",
-    "typecheck": "pnpm exec tsc --noEmit -p tsconfig.backend.json && pnpm --filter @afterimage/web typecheck && pnpm --filter @afterimage/engine typecheck && pnpm --filter @afterimage/contracts typecheck && pnpm --filter @afterimage/sdk typecheck && pnpm --filter @afterimage/cli typecheck",
-    "test": "vitest run",
     "test:e2e": "playwright test"
   },
   "devDependencies": {
     "@playwright/test": "^1.58.2",
-    "@types/aws-lambda": "^8.10.165",
     "@types/node": "^22.19.0",
-    "@types/pg": "^8.23.1",
     "@types/react": "^19.2.7",
     "@types/react-dom": "^19.2.3",
-    "concurrently": "^9.2.1",
-    "esbuild": "^0.28.2",
     "eslint": "^10.17.0",
     "eslint-config-next": "^16.5.1",
     "prettier": "^3.7.4",
-    "tsx": "^4.23.16",
-    "typescript": "^6.0.2",
-    "vitest": "^4.0.15"
+    "typescript": "^6.0.2"
   },
-  "dependencies": {
-    "@afterimage/contracts": "workspace:*",
-    "@aws-sdk/client-kms": "^3.1194.0",
-    "@aws-sdk/client-s3": "^3.1193.0",
-    "@aws-sdk/client-sqs": "^3.1193.0",
-    "aws-jwt-verify": "^5.2.1",
-    "drizzle-orm": "^0.45.4",
-    "pg": "^8.23.1"
-  }
+  "dependencies": {}
 }
